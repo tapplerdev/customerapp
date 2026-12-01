@@ -14,25 +14,6 @@ export default StyleSheet.create({
   },
   photoPreview: { width: 80, height: 80 },
   uploadBorder: { borderWidth: RULE_WEIGHT, borderColor: "#000" },
-  modalOverlay: { backgroundColor: "#000000A6" },
-  closePosition: { top: 50, left: 18 },
-  closeShadow: {
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.3,
-    shadowRadius: 3,
-    elevation: 3,
-  },
-  thumbnailsBottom: { bottom: 40 },
-  thumbnailBase: {
-    width: 60,
-    height: 60,
-    marginHorizontal: 4,
-    borderRadius: 8,
-    overflow: "hidden",
-    borderWidth: 2,
-  },
-  fullSize: { width: "100%", height: "100%" },
   safeArea: {
     backgroundColor: colors.white,
   },
@@ -94,21 +75,5 @@ export default StyleSheet.create({
     borderBottomColor: colors.grey2,
     borderLeftColor: colors.grey2,
     backgroundColor: colors.white,
-  },
-  boxWrap2: {
-    zIndex: 10,
-  },
-  iconWrap3: {
-    width: 32,
-    height: 32,
-    borderTopLeftRadius: 9999,
-    borderTopRightRadius: 9999,
-    borderBottomRightRadius: 9999,
-    borderBottomLeftRadius: 9999,
-    backgroundColor: colors.white,
-  },
-  boxWrap3: {
-    left: 0,
-    right: 0,
   },
 })

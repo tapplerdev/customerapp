@@ -1,22 +1,16 @@
-import React, { useRef, useState } from "react"
-import {
-  Dimensions,
-  Image,
-  Modal,
-  TextInput,
-  TouchableOpacity,
-} from "react-native"
+import React, { useState } from "react"
+import { Image, TextInput } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { useTranslation } from "react-i18next"
 import FastImage from "react-native-fast-image"
 import ImageCropPicker, { ImageOrVideo } from "react-native-image-crop-picker"
-import Carousel, { ICarouselInstance } from "react-native-reanimated-carousel"
 import { requestGalleryPermission } from "@tappler/shared/src/hooks/permissionHooks"
 
 import { DmChecbox, DmView } from "@tappler/shared/src/components/UI"
 import { openPermissionAlert } from "utils/openPermissionAlert"
 import ErrorModal from "components/ErrorModal"
 import { MainModal } from "@tappler/shared/src/components"
+import MediaViewerModal from "@tappler/shared/src/components/MediaViewer/MediaViewerModal"
 import { RootStackScreenProps } from "navigation/types"
 import {
   useCreateReviewMutation,
@@ -32,8 +26,6 @@ import CloseIcon from "assets/icons/close.svg"
 import styles from "./styles"
 import { AppKeyboardAwareScrollView } from "components/scroll"
 import { Text, Button, a, px } from "@tappler/shared/src/ds"
-
-const SCREEN_WIDTH = Dimensions.get("window").width
 
 type Props = RootStackScreenProps<"ReviewFormScreen">
 
@@ -65,7 +57,6 @@ const ReviewFormScreen: React.FC<Props> = ({ route, navigation }) => {
   const [photos, setPhotos] = useState<ImageOrVideo[]>([])
   const [viewerVisible, setViewerVisible] = useState(false)
   const [viewerIndex, setViewerIndex] = useState(0)
-  const carouselRef = useRef<ICarouselInstance>(null)
   const [errorText, setErrorText] = useState<string | null>(null)
   const [isSubmitted, setSubmitted] = useState(false)
 
@@ -377,90 +368,16 @@ const ReviewFormScreen: React.FC<Props> = ({ route, navigation }) => {
         </DmView>
       </AppKeyboardAwareScrollView>
 
-      {/* Photo viewer modal */}
-      <Modal
-        visible={viewerVisible}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setViewerVisible(false)}
-      >
-        <DmView style={[a.flex_1, styles.modalOverlay]}>
-          {/* Close button — white circle, top left */}
-          <DmView
-            style={[a.absolute, styles.boxWrap2, styles.closePosition]}
-            onPress={() => setViewerVisible(false)}
-          >
-            <DmView
-              style={[
-                styles.iconWrap3,
-                a.items_center,
-                a.justify_center,
-                styles.closeShadow,
-              ]}
-            >
-              <CloseIcon width={12} height={12} fill={colors.red} />
-            </DmView>
-          </DmView>
-
-          {/* Main image — swipeable carousel */}
-          <DmView style={[a.flex_1, a.items_center, a.justify_center]}>
-            <Carousel
-              ref={carouselRef}
-              width={SCREEN_WIDTH}
-              height={SCREEN_WIDTH * 0.752}
-              data={photos}
-              defaultIndex={viewerIndex}
-              onSnapToItem={(index) => setViewerIndex(index)}
-              loop={false}
-              renderItem={({ item }) => (
-                <Image
-                  source={{ uri: item.path }}
-                  style={{ width: SCREEN_WIDTH, height: SCREEN_WIDTH * 0.752 }}
-                  resizeMode="cover"
-                />
-              )}
-            />
-          </DmView>
-
-          {/* Thumbnails — centered at bottom */}
-          <DmView
-            style={[
-              a.absolute,
-              styles.boxWrap3,
-              a.items_center,
-              a.justify_center,
-              styles.thumbnailsBottom,
-            ]}
-          >
-            <DmView style={a.flex_row}>
-              {photos.map((photo, idx) => (
-                <TouchableOpacity
-                  key={idx}
-                  onPress={() => {
-                    setViewerIndex(idx)
-                    carouselRef.current?.scrollTo({
-                      index: idx,
-                      animated: true,
-                    })
-                  }}
-                  style={[
-                    styles.thumbnailBase,
-                    {
-                      borderColor: idx === viewerIndex ? "#fff" : "transparent",
-                    },
-                  ]}
-                >
-                  <Image
-                    source={{ uri: photo.path }}
-                    style={styles.fullSize}
-                    resizeMode="cover"
-                  />
-                </TouchableOpacity>
-              ))}
-            </DmView>
-          </DmView>
-        </DmView>
-      </Modal>
+      {/* The shared photo viewer: zoom, swipe down to close, a safe-area X */}
+      <MediaViewerModal
+        isVisible={viewerVisible}
+        onClose={() => setViewerVisible(false)}
+        mediaItems={photos.map((photo) => ({
+          type: "photo" as const,
+          uri: photo.path,
+        }))}
+        initialIndex={viewerIndex}
+      />
       <ErrorModal
         isVisible={!!errorText}
         descr={errorText ?? undefined}

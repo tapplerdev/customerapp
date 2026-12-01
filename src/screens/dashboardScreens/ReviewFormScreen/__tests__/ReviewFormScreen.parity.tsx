@@ -45,10 +45,10 @@ import { JOB_REVIEWABLE } from "../../__fixtures__/jobStates"
  * ready, loading and answered, one to four photos picked (the picker answers
  * with paths here; on a device it is the gallery) and the full-screen viewer a
  * photo opens, at the phone widths the screen reads when it loads (the kit's
- * 402, and a 390 phone: SCREEN_WIDTH sizes the carousel; a form with no viewer
- * draws the same at both, so only the viewer has a 390 row). Every pressable is
- * pressed: the rows reach their states by pressing, and the tests below check
- * what a press does that a tree can't show.
+ * 402, and a 390 phone: the viewer sizes its pages from the window; a form
+ * with no viewer draws the same at both, so only the viewer has a 390 row).
+ * Every pressable is pressed: the rows reach their states by pressing, and the
+ * tests below check what a press does that a tree can't show.
  */
 
 const NAME = "ReviewFormScreen"
@@ -112,6 +112,13 @@ const preview =
     pressIcon(root, { icon: "Image", nth })
   }
 
+/** A thumbnail of the shared viewer's strip, in the order the strip draws them. */
+const stripThumbnail =
+  (nth: number): Step =>
+  (root) => {
+    pressIcon(root, { icon: "FastImage", nth })
+  }
+
 type Case = {
   state: string
   /** The pro the form is for (the kit's JOB_REVIEWABLE has them all). */
@@ -157,9 +164,10 @@ const CASES: Case[] = [
     steps: (env) => [upload(env), preview(2)],
   },
   {
-    // the thumbnails come after the four previews among the screen's pressable images
+    // a strip thumbnail's press goes to the viewer's own gesture controller,
+    // which the kit's stand-in doesn't page: the viewer stays on the first photo
     state: "the viewer on the second thumbnail",
-    steps: (env) => [upload(env), preview(0), preview(5)],
+    steps: (env) => [upload(env), preview(0), stripThumbnail(1)],
   },
   {
     state: "the viewer, a 390 phone",
@@ -373,6 +381,9 @@ describe("ReviewFormScreen: presses", () => {
         expect(viewers()).toBe(1)
         // the four previews' delete crosses come first, the viewer's close last
         await act(session, env, [deletePhoto(4)])
+        // the shared viewer's Modal goes once its close has run (on iOS the
+        // end of the present backstop, which the kit's Modal doesn't report)
+        await session.settle(2500)
         expect(viewers()).toBe(0)
         const images = () =>
           session.root.findAll(
@@ -384,6 +395,37 @@ describe("ReviewFormScreen: presses", () => {
         expect(images()).toBe(4)
         await act(session, env, [deletePhoto(0)])
         expect(images()).toBe(3)
+      } finally {
+        session.unmount()
+      }
+    }
+  )
+
+  it.each(PARITY_MATRIX)(
+    "a picked photo's thumbnail opens the shared viewer on that photo, with every picked photo [$language $platform]",
+    async (env) => {
+      const { session } = await open(env)
+      try {
+        // The shared MediaViewerModal, found by its props (its content has
+        // `mediaItems` too, so the outermost match is the modal).
+        const viewer = () =>
+          session.root.findAll(
+            (node) =>
+              typeof node.type !== "string" && "mediaItems" in node.props
+          )[0]?.props
+        await act(session, env, [upload(env)])
+        expect(viewer()?.isVisible).toBe(false)
+        await act(session, env, [preview(2)])
+        expect(viewer()?.isVisible).toBe(true)
+        expect(viewer()?.initialIndex).toBe(2)
+        expect(viewer()?.mediaItems).toEqual(
+          FOUR.map((uri) => ({ type: "photo", uri }))
+        )
+        await act(session, env, [() => viewer()?.onClose()])
+        expect(viewer()?.isVisible).toBe(false)
+        await act(session, env, [preview(1)])
+        expect(viewer()?.isVisible).toBe(true)
+        expect(viewer()?.initialIndex).toBe(1)
       } finally {
         session.unmount()
       }
