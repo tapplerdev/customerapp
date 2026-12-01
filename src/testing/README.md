@@ -567,8 +567,10 @@ editing them in an area branch.
   never connects. Reanimated has `Animated.View`, `Text`, `ScrollView`, `FlatList`, `Image` and
   `createAnimatedComponent`, with `entering`, `exiting` and `layout` dropped the way the library
   drops them. FlashList and the carousel draw every row. React Native's Modal is its own jest mock
-  (a `Modal` host while visible, nothing after), and on iOS rows a shown modal told to hide calls
-  `onDismiss` right after the closing commit, as UIKit's dismissal does (Android's Modal has none).
+  (a `Modal` host while visible, nothing after), and on iOS rows a modal told to show calls
+  `onShow` right after its commit, and a shown modal told to hide calls `onDismiss` right after
+  the closing commit, as UIKit's present and dismissal do (Android's Modal has no dismissal
+  report).
   customerapp has no payment SDK (both methods are collected on delivery), so there is none to
   stand in for.
 - **The sheet** (`trueSheet.tsx`, both configs). The library's own mock drew the header, children
