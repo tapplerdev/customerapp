@@ -4,12 +4,14 @@ import TestRenderer from "react-test-renderer"
 
 /*
  * A photo in a chat bubble opens the shared MediaViewerModal on that photo,
- * with the bubble's photos as its items: the original upload as `uri` and the
- * 1920px derivative as `uri1920` (the viewer picks between them, and an empty
- * `url1920` of a pending photo goes through as it is). The viewer mounts on
- * a tap and unmounts once its close has finished (its onClosed), so a closed
- * viewer isn't left in the row. The real bubble is drawn; native views, the
- * viewers and the sub-bubbles are stand-ins that keep their props.
+ * with the bubble's photos as its items: the 720px derivative the bubble's
+ * tiles load as `uri` (the viewer's thumbnail strip draws it) and the 1920px
+ * one as `uri1920` (its pages pick that over `uri`). A pending photo has
+ * neither, so its `uri` is the original and its empty `url1920` goes through
+ * as it is. The viewer mounts on a tap and unmounts once its close has
+ * finished (its onClosed), so a closed viewer isn't left in the row. The real
+ * bubble is drawn; native views, the viewers and the sub-bubbles are
+ * stand-ins that keep their props.
  */
 
 type ViewerProps = {
@@ -61,7 +63,7 @@ jest.mock("assets/icons/job-details.svg", () => () => null)
 
 import MessageComponent from "../MessageComponent"
 
-const photo = (n: number, url1920: string | undefined) => ({
+const photo = (n: number, approved = true) => ({
   id: n,
   fileName: `photo-${n}.jpg`,
   extension: "jpg",
@@ -69,15 +71,15 @@ const photo = (n: number, url1920: string | undefined) => ({
   mimeType: "image/jpeg",
   storageKey: `chat/photo-${n}.jpg`,
   url: `https://example.com/chat/photo-${n}.jpg`,
-  url720: `https://example.com/chat/photo-${n}-720.jpg`,
-  url1920,
+  url720: approved ? `https://example.com/chat/photo-${n}-720.jpg` : "",
+  url1920: approved ? `https://example.com/chat/photo-${n}-1920.jpg` : "",
 })
 
 const FILES = [
-  photo(1, "https://example.com/chat/photo-1-1920.jpg"),
-  // a photo still pending approval: the file DTO sends an empty url1920
-  photo(2, ""),
-  photo(3, "https://example.com/chat/photo-3-1920.jpg"),
+  photo(1),
+  // a photo still pending approval: the file DTO sends empty derivatives
+  photo(2, false),
+  photo(3),
 ]
 
 const message = {
@@ -139,7 +141,7 @@ describe("a chat bubble's photos and the shared viewer", () => {
     expect(lastViewer().mediaItems).toEqual([
       {
         type: "photo",
-        uri: "https://example.com/chat/photo-1.jpg",
+        uri: "https://example.com/chat/photo-1-720.jpg",
         uri1920: "https://example.com/chat/photo-1-1920.jpg",
       },
       {
@@ -149,7 +151,7 @@ describe("a chat bubble's photos and the shared viewer", () => {
       },
       {
         type: "photo",
-        uri: "https://example.com/chat/photo-3.jpg",
+        uri: "https://example.com/chat/photo-3-720.jpg",
         uri1920: "https://example.com/chat/photo-3-1920.jpg",
       },
     ])

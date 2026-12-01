@@ -153,10 +153,14 @@ const MessageComponent: React.FC<Props> = React.memo(
     // report as "photos don't show in this chat". Say so instead.
     const isOrphanedAttachment = !item.text && !hasMedia
 
-    // Media items for the viewer, which picks url1920 over url itself
+    // Media items for the viewer. Its thumbnail strip draws `uri`: the 720px
+    // derivative the tiles above already loaded, not the original upload
+    // (several MB off a phone camera). Its pages pick `uri1920` over `uri`. A
+    // pending photo has no derivatives (empty strings), so both fall back to
+    // the original.
     const mediaItems = imageFiles.map((f) => ({
       type: "photo" as const,
-      uri: f.url,
+      uri: f.url720 || f.url,
       uri1920: f.url1920,
     }))
 
