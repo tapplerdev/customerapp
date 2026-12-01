@@ -18,8 +18,8 @@ import type { HostNode } from "testing/hostTreeParity"
  * the row: tappler-shared's isSmallPhone (width under 393) and SCREEN_WIDTH /
  * SCREEN_HEIGHT, and customerapp's own SCREEN_WIDTHs read at import
  * (ReviewFormScreen, MessagesComponent, MessageComponent, TabBar,
- * FoodMenuItemRow, ImageViewerModal). Set at render time only, they stayed the
- * large phone's whatever the row asked for (proapp's finding).
+ * FoodMenuItemRow). Set at render time only, they stayed the large phone's
+ * whatever the row asked for (proapp's finding).
  */
 
 const probe = () => require("../__fixtures__/SmallPhoneProbe")

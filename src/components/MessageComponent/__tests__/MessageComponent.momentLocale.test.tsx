@@ -49,7 +49,10 @@ jest.mock(
   "@tappler/shared/src/components/DocumentViewerModal",
   () => () => null
 )
-jest.mock("components/ImageViewerModal/ImageViewerModal", () => () => null)
+jest.mock(
+  "@tappler/shared/src/components/MediaViewer/MediaViewerModal",
+  () => () => null
+)
 jest.mock("components/SystemEventBubble/SystemEventBubble", () => () => null)
 jest.mock("assets/icons/job-details.svg", () => () => null)
 

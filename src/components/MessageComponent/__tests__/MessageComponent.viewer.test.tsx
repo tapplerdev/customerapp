@@ -1,0 +1,186 @@
+import { beforeEach, describe, expect, it, jest } from "@jest/globals"
+import React, { act } from "react"
+import TestRenderer from "react-test-renderer"
+
+/*
+ * A photo in a chat bubble opens the shared MediaViewerModal on that photo,
+ * with the bubble's photos as its items: the original upload as `uri` and the
+ * 1920px derivative as `uri1920` (the viewer picks between them, and an empty
+ * `url1920` of a pending photo goes through as it is). The viewer mounts on
+ * the first tap, as the document viewer does, and closing it leaves it
+ * mounted. The real bubble is drawn; native views, the viewers and the
+ * sub-bubbles are stand-ins that keep their props.
+ */
+
+type ViewerProps = {
+  isVisible: boolean
+  onClose: () => void
+  mediaItems: { type: string; uri: string; uri1920?: string }[]
+  initialIndex?: number
+}
+
+const mockViewer = jest.fn((_props: ViewerProps) => null)
+
+jest.mock("react-native-localize", () =>
+  jest.requireActual("react-native-localize/mock")
+)
+jest.mock("@tappler/shared/src/components/UI", () => {
+  const { createElement } = jest.requireActual("react") as typeof React
+  const host =
+    (name: string) =>
+    ({ children, ...props }: { children?: React.ReactNode }) =>
+      createElement(name, props, children)
+  return { DmView: host("DmView"), DmText: host("DmText") }
+})
+jest.mock("react-native-fast-image", () =>
+  Object.assign(() => null, { resizeMode: { cover: "cover" } })
+)
+jest.mock("react-native-maps", () => ({
+  __esModule: true,
+  default: () => null,
+}))
+jest.mock("react-native-autolink", () => ({
+  __esModule: true,
+  default: ({ text }: { text: string }) => text,
+}))
+jest.mock("@tappler/shared/src/components/MapPinMarker", () => () => null)
+jest.mock(
+  "@tappler/shared/src/components/DocumentViewerModal",
+  () => () => null
+)
+jest.mock(
+  "@tappler/shared/src/components/MediaViewer/MediaViewerModal",
+  () => ({
+    __esModule: true,
+    default: (props: ViewerProps) => mockViewer(props),
+  })
+)
+jest.mock("components/SystemEventBubble/SystemEventBubble", () => () => null)
+jest.mock("assets/icons/job-details.svg", () => () => null)
+
+import MessageComponent from "../MessageComponent"
+
+const photo = (n: number, url1920: string | undefined) => ({
+  id: n,
+  fileName: `photo-${n}.jpg`,
+  extension: "jpg",
+  originalName: `photo-${n}.jpg`,
+  mimeType: "image/jpeg",
+  storageKey: `chat/photo-${n}.jpg`,
+  url: `https://example.com/chat/photo-${n}.jpg`,
+  url720: `https://example.com/chat/photo-${n}-720.jpg`,
+  url1920,
+})
+
+const FILES = [
+  photo(1, "https://example.com/chat/photo-1-1920.jpg"),
+  // a photo still pending approval: the file DTO sends an empty url1920
+  photo(2, ""),
+  photo(3, "https://example.com/chat/photo-3-1920.jpg"),
+]
+
+const message = {
+  id: 1,
+  chatId: 6001,
+  ownerType: "pro",
+  createdAt: "2026-10-20T12:47:00.000Z",
+  readAt: null,
+  files: FILES,
+} as never
+
+const draw = async (element: React.ReactElement) => {
+  let tree!: TestRenderer.ReactTestRenderer
+  await act(async () => {
+    tree = TestRenderer.create(element)
+  })
+  return tree
+}
+
+/** The photo tiles: the only pressable views in a bubble of photos. */
+const tiles = (tree: TestRenderer.ReactTestRenderer) =>
+  tree.root.findAll(
+    (node) =>
+      (node.type as unknown) === "DmView" &&
+      typeof node.props.onPress === "function"
+  )
+
+const lastViewer = () => {
+  const calls = mockViewer.mock.calls
+  return calls[calls.length - 1][0]
+}
+
+describe("a chat bubble's photos and the shared viewer", () => {
+  beforeEach(() => {
+    mockViewer.mockClear()
+  })
+
+  it("draws no viewer until a photo is tapped", async () => {
+    const tree = await draw(
+      <MessageComponent item={message} isFirstInGroup isLastInGroup />
+    )
+    expect(tiles(tree)).toHaveLength(3)
+    expect(mockViewer).not.toHaveBeenCalled()
+  })
+
+  it("a tapped photo opens the viewer on its index with the bubble's photos as items", async () => {
+    const tree = await draw(
+      <MessageComponent item={message} isFirstInGroup isLastInGroup />
+    )
+    await act(async () => {
+      tiles(tree)[1].props.onPress()
+    })
+    expect(lastViewer().isVisible).toBe(true)
+    expect(lastViewer().initialIndex).toBe(1)
+    expect(lastViewer().mediaItems).toEqual([
+      {
+        type: "photo",
+        uri: "https://example.com/chat/photo-1.jpg",
+        uri1920: "https://example.com/chat/photo-1-1920.jpg",
+      },
+      {
+        type: "photo",
+        uri: "https://example.com/chat/photo-2.jpg",
+        uri1920: "",
+      },
+      {
+        type: "photo",
+        uri: "https://example.com/chat/photo-3.jpg",
+        uri1920: "https://example.com/chat/photo-3-1920.jpg",
+      },
+    ])
+  })
+
+  it("closing hides the viewer, and the next tap opens it on the photo tapped then", async () => {
+    const tree = await draw(
+      <MessageComponent item={message} isFirstInGroup isLastInGroup />
+    )
+    await act(async () => {
+      tiles(tree)[2].props.onPress()
+    })
+    expect(lastViewer().initialIndex).toBe(2)
+    await act(async () => {
+      lastViewer().onClose()
+    })
+    expect(lastViewer().isVisible).toBe(false)
+    await act(async () => {
+      tiles(tree)[0].props.onPress()
+    })
+    expect(lastViewer().isVisible).toBe(true)
+    expect(lastViewer().initialIndex).toBe(0)
+  })
+
+  it("a photo that is still uploading opens nothing", async () => {
+    const tree = await draw(
+      <MessageComponent
+        item={message}
+        isFirstInGroup
+        isLastInGroup
+        isUploading
+      />
+    )
+    await act(async () => {
+      tiles(tree)[0].props.onPress()
+    })
+    expect(mockViewer).not.toHaveBeenCalled()
+  })
+})

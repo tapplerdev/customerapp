@@ -22,7 +22,7 @@ import FastImage from "react-native-fast-image"
 
 import { ChatMessageType, ChatFileType } from "types/chat"
 import colors from "@tappler/shared/src/styles/colors"
-import ImageViewerModal from "components/ImageViewerModal/ImageViewerModal"
+import MediaViewerModal from "@tappler/shared/src/components/MediaViewer/MediaViewerModal"
 import DocumentViewerModal from "@tappler/shared/src/components/DocumentViewerModal"
 
 import DocumentIcon from "assets/icons/job-details.svg"
@@ -119,6 +119,9 @@ const MessageComponent: React.FC<Props> = React.memo(
     // Per-message viewer state
     const [isViewerVisible, setViewerVisible] = useState(false)
     const [viewerIndex, setViewerIndex] = useState(0)
+    // Mounts on this row's first photo tap (every message would otherwise
+    // carry a viewer of its own) and then stays, so its close can fade.
+    const [isViewerMounted, setViewerMounted] = useState(false)
     const [docViewerFile, setDocViewerFile] = useState<ChatFileType | null>(
       null
     )
@@ -148,14 +151,17 @@ const MessageComponent: React.FC<Props> = React.memo(
     // report as "photos don't show in this chat". Say so instead.
     const isOrphanedAttachment = !item.text && !hasMedia
 
-    // Media items for viewer (full res)
+    // Media items for the viewer, which picks url1920 over url itself
     const mediaItems = imageFiles.map((f) => ({
-      uri: f.url1920 || f.url,
+      type: "photo" as const,
+      uri: f.url,
+      uri1920: f.url1920,
     }))
 
     const handleImagePress = (index: number) => {
       if (isUploading) return
       setViewerIndex(index)
+      setViewerMounted(true)
       setViewerVisible(true)
     }
 
@@ -686,12 +692,13 @@ const MessageComponent: React.FC<Props> = React.memo(
           </DmView>
         )}
 
-        {/* Image viewer — per message */}
-        {mediaItems.length > 0 && (
-          <ImageViewerModal
+        {/* Image viewer — per message. Stays mounted once opened, so
+            closing fades it. */}
+        {isViewerMounted && (
+          <MediaViewerModal
             isVisible={isViewerVisible}
             onClose={() => setViewerVisible(false)}
-            images={mediaItems}
+            mediaItems={mediaItems}
             initialIndex={viewerIndex}
           />
         )}

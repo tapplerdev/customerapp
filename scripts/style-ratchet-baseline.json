@@ -23,7 +23,7 @@
     "px": 111,
     "legacy": 264,
     "familySystem": 15,
-    "colorLiteral": 151,
+    "colorLiteral": 148,
     "thinLine": 0,
     "primitives": 0,
     "bridge": 5,
@@ -37,14 +37,14 @@
       "px": 111,
       "legacy": 264,
       "familySystem": 15,
-      "colorLiteral": 151,
+      "colorLiteral": 148,
       "bridge": 5
     },
     "src/components": {
       "px": 30,
       "legacy": 49,
       "familySystem": 1,
-      "colorLiteral": 60,
+      "colorLiteral": 57,
       "bridge": 4
     },
     "src/components/AddressSelectionModal": {
@@ -73,9 +73,6 @@
     "src/components/FoodMenuItemRow": {
       "px": 2,
       "colorLiteral": 1
-    },
-    "src/components/ImageViewerModal": {
-      "colorLiteral": 3
     },
     "src/components/ImageWithCheckmarkButton": {
       "colorLiteral": 3,
@@ -420,9 +417,6 @@
     },
     "src/components/FoodMenuItemRow/styles.ts": {
       "colorLiteral": 1
-    },
-    "src/components/ImageViewerModal/ImageViewerModal.tsx": {
-      "colorLiteral": 3
     },
     "src/components/ImageWithCheckmarkButton/ImageWithCheckmarkButton.tsx": {
       "colorLiteral": 2,
