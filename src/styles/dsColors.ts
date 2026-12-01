@@ -4,10 +4,11 @@
 //
 // Kept by hand. `yarn ds:colors` (scripts/ds-colors.js) generated this file
 // from tailwind.config.js; W3.4 deleted both with the rest of the class-era
-// tools, and they live on at the archive tag archive/ca-pass1-tools. The six
-// values something reads (OfferUpdateCard, CalendarTimePicker
-// and MapPinPicker's styles) are pinned by those components' parity trees: a
-// changed one fails them. grey55Class and blue1 are read by nothing.
+// tools, and they live on at the archive tag archive/ca-pass1-tools. The three
+// values something reads (CalendarTimePicker and MapPinPicker's styles) are
+// pinned by those components' parity trees: a changed one fails them.
+// grey55Class, blue1, whiteAlpha65 and whiteAlpha90 are read by nothing
+// (OfferUpdateCard stopped reading its two in c1a7271).
 export default {
   red7: "#F76363",
   grey55Class: "#C6C6C6", // the grey55 class's colour; shared's grey55 is #00000091
