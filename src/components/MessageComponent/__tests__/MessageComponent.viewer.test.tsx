@@ -61,6 +61,8 @@ jest.mock(
 jest.mock("components/SystemEventBubble/SystemEventBubble", () => () => null)
 jest.mock("assets/icons/job-details.svg", () => () => null)
 
+// The app's i18next instance, as App.tsx loads it: the bubble translates.
+import "locales/i18n"
 import MessageComponent from "../MessageComponent"
 
 const photo = (n: number, approved = true) => ({
