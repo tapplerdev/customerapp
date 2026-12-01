@@ -112,13 +112,6 @@ const preview =
     pressIcon(root, { icon: "Image", nth })
   }
 
-/** A thumbnail of the shared viewer's strip, in the order the strip draws them. */
-const stripThumbnail =
-  (nth: number): Step =>
-  (root) => {
-    pressIcon(root, { icon: "FastImage", nth })
-  }
-
 type Case = {
   state: string
   /** The pro the form is for (the kit's JOB_REVIEWABLE has them all). */
@@ -162,12 +155,6 @@ const CASES: Case[] = [
   {
     state: "the viewer on the third photo",
     steps: (env) => [upload(env), preview(2)],
-  },
-  {
-    // a strip thumbnail's press goes to the viewer's own gesture controller,
-    // which the kit's stand-in doesn't page: the viewer stays on the first photo
-    state: "the viewer on the second thumbnail",
-    steps: (env) => [upload(env), preview(0), stripThumbnail(1)],
   },
   {
     state: "the viewer, a 390 phone",
