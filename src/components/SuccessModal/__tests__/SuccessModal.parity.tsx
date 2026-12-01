@@ -15,7 +15,6 @@ import {
   captureCommit,
   expectParity,
   parityName,
-  type ParityAllowance,
 } from "testing/hostTreeParity"
 import {
   buildProps,
@@ -36,11 +35,13 @@ import {
  *
  * The prop sets are harvested from the call sites (testing/harvest) and
  * frozen in __fixtures__/SuccessModal.cases.json (a `t("key")` is drawn as
- * `t:key`). The trees in __parity__ were captured from the component before
- * its conversion (each case names the commit).
+ * `t:key`). The shown rows' trees in __parity__ are the card as one shared
+ * MainModal, captured on 1f52a0d; the hidden rows draw nothing, as they did
+ * before it (each case names the commit).
  *
  *   DS_HARVEST=1 jest -c jest.parity.config.js <this file>   re-harvest
- *   yarn ds:parity:capture <this file> --force  recapture, on the old code only
+ *   yarn ds:parity:capture <this file> --force -t <rows>   recapture, for a
+ *     change to the card's look made on purpose
  */
 
 const load = () => require("../SuccessModal")
@@ -57,9 +58,6 @@ const OPTIONS: HarvestOptions = {
     descr: "text",
   },
 }
-
-/** Button's listed deltas, for the one ActionBtn the conversion turns into one. */
-const BUTTON: ParityAllowance[] = ["buttonHeight", "buttonAccessibility"]
 
 type Case = { name: string; props: Record<string, unknown> }
 
@@ -95,7 +93,7 @@ if (harvesting()) {
   }))
   const rows = rowsByPlatform([...harvested, ...HAND], PARITY_MATRIX)
 
-  describe("the class-name path draws as before", () => {
+  describe("the card draws as captured", () => {
     it.each(rows)("$name [$env.language $env.platform]", async (row) => {
       const tree = await renderScreen(load, {
         lang: row.env.language,
@@ -103,13 +101,7 @@ if (harvesting()) {
         navigation: "none",
         props: { onClose: () => {}, ...row.props },
       })
-      // OK is an ActionBtn the conversion turned into a Button: its listed
-      // deltas, on the rows that draw it (the hidden ones draw nothing).
-      expectParity(
-        parityName(row.name, row.env),
-        tree,
-        row.props.isVisible ? { allow: BUTTON } : undefined
-      )
+      expectParity(parityName(row.name, row.env), tree)
     })
   })
 
