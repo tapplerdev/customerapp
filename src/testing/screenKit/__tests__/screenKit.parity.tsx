@@ -773,7 +773,7 @@ describe("a real screen", () => {
   })
 })
 
-describe("React Native's Modal reports its present and its dismissal on iOS, as the device does", () => {
+describe("React Native's Modal reports its present, and on iOS its dismissal, as the device does", () => {
   const modalProbe = () => require("../__fixtures__/ModalProbe")
   const shows = (session: ScreenSession, words: string) =>
     JSON.stringify(session.tree()).includes(words)
@@ -802,16 +802,14 @@ describe("React Native's Modal reports its present and its dismissal on iOS, as 
   )
 
   it.each(PLATFORMS)(
-    "an opened Modal calls onShow on iOS only, each time it opens [%s]",
+    "an opened Modal calls onShow, each time it opens [%s]",
     async (platform) => {
       const session = await openScreen(modalProbe, {
         platform,
         navigation: "none",
       })
       try {
-        expect(text(session.tree(), "shown")).toBe(
-          platform === "ios" ? "shown 1" : "shown 0"
-        )
+        expect(text(session.tree(), "shown")).toBe("shown 1")
         await session.act(() => {
           press(session, "close-plain")
         })
@@ -819,9 +817,7 @@ describe("React Native's Modal reports its present and its dismissal on iOS, as 
           press(session, "open-plain")
         })
         expect(shows(session, "plain modal")).toBe(true)
-        expect(text(session.tree(), "shown")).toBe(
-          platform === "ios" ? "shown 2" : "shown 0"
-        )
+        expect(text(session.tree(), "shown")).toBe("shown 2")
       } finally {
         session.unmount()
       }

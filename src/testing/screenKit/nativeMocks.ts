@@ -85,19 +85,20 @@ type ModalClass = new (props: ModalProps) => React.Component<ModalProps>
 /**
  * React Native's Modal as its own jest mock draws it (`base`, from
  * @react-native/jest-preset: a `Modal` host with every prop while visible,
- * nothing once `visible` is false), plus what iOS reports around it: UIKit
- * presents a modal told to show and dismisses one told to hide, and React
- * Native reports the end of each through `onShow` and `onDismiss` (Modal.js).
- * shared's useNativeModalVisibility waits for both: without the reports it
- * waited out its 2 s backstop after every open and every close, so a card
- * closed soon after it opened, or one opened once another closed, needed a
- * long wait. The animations aren't modelled: each report comes right after
- * its commit, in a microtask (the kit's settle flushes it), and only while
- * the modal is still mounted (and, for onShow, still visible). Android stays
- * silent, as the hook expects there: its Modal has no dismiss callback in
- * RN 0.86, and the hook doesn't listen to its onShow. A test can hold the
- * hide report back (holdModalDismiss, interact.ts) to look while a pop-up is
- * still on its way out.
+ * nothing once `visible` is false), plus what the device reports around it.
+ * iOS: UIKit presents a modal told to show and dismisses one told to hide,
+ * and React Native reports the end of each through `onShow` and `onDismiss`
+ * (Modal.js). Android: the dialog reports its show through `onShow` too, but
+ * its Modal has no dismiss callback in RN 0.86 (the JS handler is guarded to
+ * iOS). shared's useNativeModalVisibility waits for both on iOS (it listens
+ * to neither on Android): without the reports it waited out its 2 s backstop
+ * after every open and every close, so a card closed soon after it opened,
+ * or one opened once another closed, needed a long wait. The animations
+ * aren't modelled: each report comes right after its commit, in a microtask
+ * (the kit's settle flushes it), and only while the modal is still mounted
+ * (and, for onShow, still visible). A test can hold the hide report back
+ * (holdModalDismiss, interact.ts) to look while a pop-up is still on its way
+ * out.
  */
 export const modal = (base: { default: ModalClass }) => {
   const Base = base.default
@@ -121,11 +122,10 @@ export const modal = (base: { default: ModalClass }) => {
 
     componentDidUpdate(previous: ModalProps) {
       super.componentDidUpdate?.(previous, this.state)
-      if (!isIOS()) return
       const was = previous.visible !== false
       const now = this.props.visible !== false
       if (!was && now) this.reportShow()
-      if (!was || now) return
+      if (!isIOS() || !was || now) return
       // Held back by a test (holdModalDismiss): the fade still running.
       if ((globalThis as Record<string, unknown>).__swallowModalDismiss) return
       queueMicrotask(() => {
@@ -134,7 +134,6 @@ export const modal = (base: { default: ModalClass }) => {
     }
 
     reportShow() {
-      if (!isIOS()) return
       queueMicrotask(() => {
         if (this.mounted && this.props.visible !== false) this.props.onShow?.()
       })
