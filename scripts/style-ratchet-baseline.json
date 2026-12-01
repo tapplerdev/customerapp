@@ -23,7 +23,7 @@
     "px": 111,
     "legacy": 264,
     "familySystem": 15,
-    "colorLiteral": 152,
+    "colorLiteral": 151,
     "thinLine": 0,
     "primitives": 0,
     "bridge": 5,
@@ -37,14 +37,14 @@
       "px": 111,
       "legacy": 264,
       "familySystem": 15,
-      "colorLiteral": 152,
+      "colorLiteral": 151,
       "bridge": 5
     },
     "src/components": {
       "px": 30,
       "legacy": 49,
       "familySystem": 1,
-      "colorLiteral": 61,
+      "colorLiteral": 60,
       "bridge": 4
     },
     "src/components/AddressSelectionModal": {
@@ -148,8 +148,7 @@
       "colorLiteral": 1
     },
     "src/components/SuccessModal": {
-      "px": 2,
-      "colorLiteral": 1
+      "px": 2
     },
     "src/components/SystemEventBubble": {
       "px": 1
@@ -503,8 +502,7 @@
       "colorLiteral": 1
     },
     "src/components/SuccessModal/SuccessModal.tsx": {
-      "px": 2,
-      "colorLiteral": 1
+      "px": 2
     },
     "src/components/SystemEventBubble/SystemEventBubble.tsx": {
       "px": 1

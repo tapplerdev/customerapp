@@ -175,7 +175,16 @@ describe("UpdateEmailScreen presses", () => {
           '"email":"new.address@example.com"'
         )
         expect(session.navigation.actions).toEqual([])
-        await run(session, env, [ok])
+        // OK closes the card; the screen leaves once the card has gone, which
+        // on iOS is the end of its close (the Modal stand-in reports it after
+        // the 2 s present backstop), not the press.
+        await session.act(() => {
+          ok(session.root, env)
+        }, 0)
+        if ((env.platform ?? "ios") === "ios") {
+          expect(session.navigation.actions).toEqual([])
+        }
+        await session.settle(2500)
         expect(session.navigation.actions).toEqual([
           expect.objectContaining({ type: "GO_BACK" }),
         ])

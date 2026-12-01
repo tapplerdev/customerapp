@@ -72,7 +72,6 @@ const UpdateMobileNumberScreen: React.FC<Props> = ({ navigation }) => {
 
   const handleSuccessClose = () => {
     setSuccessModalVisible(false)
-    navigation.goBack()
   }
 
   return (
@@ -204,6 +203,7 @@ const UpdateMobileNumberScreen: React.FC<Props> = ({ navigation }) => {
       <SuccessModal
         isVisible={isSuccessModalVisible}
         onClose={handleSuccessClose}
+        onModalHide={onGoBack}
         title={t("mobile_updated")}
         descr={t("mobile_updated_successfully")}
       />

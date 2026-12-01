@@ -77,7 +77,6 @@ const ChangePasswordScreen: React.FC<Props> = ({ navigation }) => {
 
   const handleSuccessClose = () => {
     setSuccessModalVisible(false)
-    navigation.goBack()
   }
 
   return (
@@ -220,6 +219,7 @@ const ChangePasswordScreen: React.FC<Props> = ({ navigation }) => {
       <SuccessModal
         isVisible={isSuccessModalVisible}
         onClose={handleSuccessClose}
+        onModalHide={onGoBack}
         title={t("password_changed")}
         descr={t("password_changed_successfully")}
       />

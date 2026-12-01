@@ -134,4 +134,55 @@ if (harvesting()) {
       }
     })
   })
+
+  // A screen that leaves from onModalHide leaves after the card has gone: OK
+  // only asks to close, and the hide comes once the parent has closed it.
+  describe("the card says when it has gone", () => {
+    it.each(PARITY_MATRIX)(
+      "onModalHide runs once, after the card is closed and not at the press [$language $platform]",
+      async (env) => {
+        const closed = jest.fn()
+        const hidden = jest.fn()
+        let setVisible: (visible: boolean) => void = () => undefined
+        const loadHarness = () => {
+          const React = require("react") as typeof import("react")
+          const Card = require("../SuccessModal").default
+          const Harness = () => {
+            const [visible, set] = React.useState(true)
+            setVisible = set
+            return React.createElement(Card, {
+              isVisible: visible,
+              onClose: closed,
+              onModalHide: hidden,
+              title: "Done",
+            })
+          }
+          return { default: Harness }
+        }
+        // Past the card's own present backstop (the kit's Modal reports no
+        // onShow), so a close starts at once.
+        const session = await openScreen(loadHarness, {
+          lang: env.language,
+          platform: env.platform,
+          navigation: "none",
+          settleMs: 2500,
+        })
+        try {
+          await session.act(() => {
+            pressTitled(session.root, copy(env, "OK"))
+          })
+          expect(closed).toHaveBeenCalledTimes(1)
+          expect(hidden).not.toHaveBeenCalled()
+          await session.act(() => {
+            setVisible(false)
+          })
+          expect(hidden).toHaveBeenCalledTimes(1)
+          await session.settle(2500)
+          expect(hidden).toHaveBeenCalledTimes(1)
+        } finally {
+          session.unmount()
+        }
+      }
+    )
+  })
 }
