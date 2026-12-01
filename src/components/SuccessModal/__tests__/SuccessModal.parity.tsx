@@ -54,6 +54,7 @@ const OPTIONS: HarvestOptions = {
   props: {
     isVisible: "bool",
     onClose: "fn",
+    onModalHide: "fn",
     title: "text",
     descr: "text",
   },
