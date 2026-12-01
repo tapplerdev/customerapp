@@ -7,9 +7,9 @@ import TestRenderer from "react-test-renderer"
  * with the bubble's photos as its items: the original upload as `uri` and the
  * 1920px derivative as `uri1920` (the viewer picks between them, and an empty
  * `url1920` of a pending photo goes through as it is). The viewer mounts on
- * the first tap, as the document viewer does, and closing it leaves it
- * mounted. The real bubble is drawn; native views, the viewers and the
- * sub-bubbles are stand-ins that keep their props.
+ * a tap and unmounts once its close has finished (its onClosed), so a closed
+ * viewer isn't left in the row. The real bubble is drawn; native views, the
+ * viewers and the sub-bubbles are stand-ins that keep their props.
  */
 
 type ViewerProps = {
@@ -17,6 +17,7 @@ type ViewerProps = {
   onClose: () => void
   mediaItems: { type: string; uri: string; uri1920?: string }[]
   initialIndex?: number
+  onClosed?: () => void
 }
 
 const mockViewer = jest.fn((_props: ViewerProps) => null)
@@ -104,6 +105,10 @@ const tiles = (tree: TestRenderer.ReactTestRenderer) =>
       typeof node.props.onPress === "function"
   )
 
+/** The viewers the row has mounted (the stand-in keeps its props). */
+const viewers = (tree: TestRenderer.ReactTestRenderer) =>
+  tree.root.findAll((node) => node.props.mediaItems !== undefined)
+
 const lastViewer = () => {
   const calls = mockViewer.mock.calls
   return calls[calls.length - 1][0]
@@ -167,6 +172,51 @@ describe("a chat bubble's photos and the shared viewer", () => {
     })
     expect(lastViewer().isVisible).toBe(true)
     expect(lastViewer().initialIndex).toBe(0)
+  })
+
+  it("once its close has finished the viewer unmounts, and the next tap mounts it again", async () => {
+    const tree = await draw(
+      <MessageComponent item={message} isFirstInGroup isLastInGroup />
+    )
+    await act(async () => {
+      tiles(tree)[0].props.onPress()
+    })
+    await act(async () => {
+      lastViewer().onClose()
+    })
+    // still mounted while the close fades
+    expect(viewers(tree)).toHaveLength(1)
+    await act(async () => {
+      lastViewer().onClosed?.()
+    })
+    expect(viewers(tree)).toHaveLength(0)
+    await act(async () => {
+      tiles(tree)[1].props.onPress()
+    })
+    expect(viewers(tree)).toHaveLength(1)
+    expect(lastViewer().isVisible).toBe(true)
+    expect(lastViewer().initialIndex).toBe(1)
+  })
+
+  it("a tap during the close's fade keeps the viewer when that close finishes", async () => {
+    const tree = await draw(
+      <MessageComponent item={message} isFirstInGroup isLastInGroup />
+    )
+    await act(async () => {
+      tiles(tree)[0].props.onPress()
+    })
+    await act(async () => {
+      lastViewer().onClose()
+    })
+    await act(async () => {
+      tiles(tree)[2].props.onPress()
+    })
+    await act(async () => {
+      lastViewer().onClosed?.()
+    })
+    expect(viewers(tree)).toHaveLength(1)
+    expect(lastViewer().isVisible).toBe(true)
+    expect(lastViewer().initialIndex).toBe(2)
   })
 
   it("a photo that is still uploading opens nothing", async () => {

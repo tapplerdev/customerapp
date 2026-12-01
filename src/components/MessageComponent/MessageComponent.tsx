@@ -119,8 +119,10 @@ const MessageComponent: React.FC<Props> = React.memo(
     // Per-message viewer state
     const [isViewerVisible, setViewerVisible] = useState(false)
     const [viewerIndex, setViewerIndex] = useState(0)
-    // Mounts on this row's first photo tap (every message would otherwise
-    // carry a viewer of its own) and then stays, so its close can fade.
+    // Mounts on a photo tap (every message would otherwise carry a viewer of
+    // its own) and unmounts once its close has finished, so the close still
+    // fades and no closed viewer stays in the row: its unmount locks portrait,
+    // which would undo another row's open viewer if this row left the list.
     const [isViewerMounted, setViewerMounted] = useState(false)
     const [docViewerFile, setDocViewerFile] = useState<ChatFileType | null>(
       null
@@ -692,12 +694,15 @@ const MessageComponent: React.FC<Props> = React.memo(
           </DmView>
         )}
 
-        {/* Image viewer — per message. Stays mounted once opened, so
-            closing fades it. */}
+        {/* Image viewer — per message, mounted from the tap until its close
+            has finished (a tap during the fade keeps it). */}
         {isViewerMounted && (
           <MediaViewerModal
             isVisible={isViewerVisible}
             onClose={() => setViewerVisible(false)}
+            onClosed={() => {
+              if (!isViewerVisible) setViewerMounted(false)
+            }}
             mediaItems={mediaItems}
             initialIndex={viewerIndex}
           />
