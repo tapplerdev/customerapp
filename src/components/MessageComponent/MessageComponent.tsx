@@ -22,7 +22,7 @@ import FastImage from "react-native-fast-image"
 
 import { ChatMessageType, ChatFileType } from "types/chat"
 import colors from "@tappler/shared/src/styles/colors"
-import ImageViewerModal from "components/ImageViewerModal/ImageViewerModal"
+import MediaViewerModal from "@tappler/shared/src/components/MediaViewer/MediaViewerModal"
 import DocumentViewerModal from "@tappler/shared/src/components/DocumentViewerModal"
 
 import DocumentIcon from "assets/icons/job-details.svg"
@@ -119,6 +119,11 @@ const MessageComponent: React.FC<Props> = React.memo(
     // Per-message viewer state
     const [isViewerVisible, setViewerVisible] = useState(false)
     const [viewerIndex, setViewerIndex] = useState(0)
+    // Mounts on a photo tap (every message would otherwise carry a viewer of
+    // its own) and unmounts once its close has finished, so the close still
+    // fades and no closed viewer stays in the row: its unmount locks portrait,
+    // which would undo another row's open viewer if this row left the list.
+    const [isViewerMounted, setViewerMounted] = useState(false)
     const [docViewerFile, setDocViewerFile] = useState<ChatFileType | null>(
       null
     )
@@ -148,14 +153,21 @@ const MessageComponent: React.FC<Props> = React.memo(
     // report as "photos don't show in this chat". Say so instead.
     const isOrphanedAttachment = !item.text && !hasMedia
 
-    // Media items for viewer (full res)
+    // Media items for the viewer. Its thumbnail strip draws `uri`: the 720px
+    // derivative the tiles above already loaded, not the original upload
+    // (several MB off a phone camera). Its pages pick `uri1920` over `uri`. A
+    // pending photo has no derivatives (empty strings), so both fall back to
+    // the original.
     const mediaItems = imageFiles.map((f) => ({
-      uri: f.url1920 || f.url,
+      type: "photo" as const,
+      uri: f.url720 || f.url,
+      uri1920: f.url1920,
     }))
 
     const handleImagePress = (index: number) => {
       if (isUploading) return
       setViewerIndex(index)
+      setViewerMounted(true)
       setViewerVisible(true)
     }
 
@@ -686,12 +698,16 @@ const MessageComponent: React.FC<Props> = React.memo(
           </DmView>
         )}
 
-        {/* Image viewer — per message */}
-        {mediaItems.length > 0 && (
-          <ImageViewerModal
+        {/* Image viewer — per message, mounted from the tap until its close
+            has finished (a tap during the fade keeps it). */}
+        {isViewerMounted && (
+          <MediaViewerModal
             isVisible={isViewerVisible}
             onClose={() => setViewerVisible(false)}
-            images={mediaItems}
+            onClosed={() => {
+              if (!isViewerVisible) setViewerMounted(false)
+            }}
+            mediaItems={mediaItems}
             initialIndex={viewerIndex}
           />
         )}

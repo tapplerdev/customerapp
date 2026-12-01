@@ -23,7 +23,7 @@
     "px": 111,
     "legacy": 264,
     "familySystem": 15,
-    "colorLiteral": 152,
+    "colorLiteral": 145,
     "thinLine": 0,
     "primitives": 0,
     "bridge": 5,
@@ -37,14 +37,14 @@
       "px": 111,
       "legacy": 264,
       "familySystem": 15,
-      "colorLiteral": 152,
+      "colorLiteral": 145,
       "bridge": 5
     },
     "src/components": {
       "px": 30,
       "legacy": 49,
       "familySystem": 1,
-      "colorLiteral": 61,
+      "colorLiteral": 57,
       "bridge": 4
     },
     "src/components/AddressSelectionModal": {
@@ -73,9 +73,6 @@
     "src/components/FoodMenuItemRow": {
       "px": 2,
       "colorLiteral": 1
-    },
-    "src/components/ImageViewerModal": {
-      "colorLiteral": 3
     },
     "src/components/ImageWithCheckmarkButton": {
       "colorLiteral": 3,
@@ -148,8 +145,7 @@
       "colorLiteral": 1
     },
     "src/components/SuccessModal": {
-      "px": 2,
-      "colorLiteral": 1
+      "px": 2
     },
     "src/components/SystemEventBubble": {
       "px": 1
@@ -166,7 +162,7 @@
       "px": 81,
       "legacy": 215,
       "familySystem": 14,
-      "colorLiteral": 91,
+      "colorLiteral": 88,
       "bridge": 1
     },
     "src/screens/PickAddressScreen": {
@@ -181,7 +177,7 @@
       "px": 75,
       "legacy": 193,
       "familySystem": 13,
-      "colorLiteral": 87
+      "colorLiteral": 84
     },
     "src/screens/dashboardScreens/AboutAppScreen": {
       "legacy": 2
@@ -328,7 +324,7 @@
     "src/screens/dashboardScreens/ReviewFormScreen": {
       "px": 1,
       "legacy": 11,
-      "colorLiteral": 6
+      "colorLiteral": 3
     },
     "src/screens/dashboardScreens/ReviewProSelectionScreen": {
       "legacy": 5
@@ -422,9 +418,6 @@
     "src/components/FoodMenuItemRow/styles.ts": {
       "colorLiteral": 1
     },
-    "src/components/ImageViewerModal/ImageViewerModal.tsx": {
-      "colorLiteral": 3
-    },
     "src/components/ImageWithCheckmarkButton/ImageWithCheckmarkButton.tsx": {
       "colorLiteral": 2,
       "bridge": 1
@@ -503,8 +496,7 @@
       "colorLiteral": 1
     },
     "src/components/SuccessModal/SuccessModal.tsx": {
-      "px": 2,
-      "colorLiteral": 1
+      "px": 2
     },
     "src/components/SystemEventBubble/SystemEventBubble.tsx": {
       "px": 1
@@ -705,10 +697,10 @@
     "src/screens/dashboardScreens/ReviewFormScreen/ReviewFormScreen.tsx": {
       "px": 1,
       "legacy": 11,
-      "colorLiteral": 3
+      "colorLiteral": 2
     },
     "src/screens/dashboardScreens/ReviewFormScreen/styles.ts": {
-      "colorLiteral": 3
+      "colorLiteral": 1
     },
     "src/screens/dashboardScreens/ReviewProSelectionScreen/ReviewProSelectionScreen.tsx": {
       "legacy": 5

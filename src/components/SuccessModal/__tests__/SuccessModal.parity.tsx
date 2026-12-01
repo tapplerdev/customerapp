@@ -15,7 +15,6 @@ import {
   captureCommit,
   expectParity,
   parityName,
-  type ParityAllowance,
 } from "testing/hostTreeParity"
 import {
   buildProps,
@@ -36,11 +35,13 @@ import {
  *
  * The prop sets are harvested from the call sites (testing/harvest) and
  * frozen in __fixtures__/SuccessModal.cases.json (a `t("key")` is drawn as
- * `t:key`). The trees in __parity__ were captured from the component before
- * its conversion (each case names the commit).
+ * `t:key`). The shown rows' trees in __parity__ are the card as one shared
+ * MainModal, captured on 1f52a0d; the hidden rows draw nothing, as they did
+ * before it (each case names the commit).
  *
  *   DS_HARVEST=1 jest -c jest.parity.config.js <this file>   re-harvest
- *   yarn ds:parity:capture <this file> --force  recapture, on the old code only
+ *   yarn ds:parity:capture <this file> --force -t <rows>   recapture, for a
+ *     change to the card's look made on purpose
  */
 
 const load = () => require("../SuccessModal")
@@ -53,13 +54,11 @@ const OPTIONS: HarvestOptions = {
   props: {
     isVisible: "bool",
     onClose: "fn",
+    onModalHide: "fn",
     title: "text",
     descr: "text",
   },
 }
-
-/** Button's listed deltas, for the one ActionBtn the conversion turns into one. */
-const BUTTON: ParityAllowance[] = ["buttonHeight", "buttonAccessibility"]
 
 type Case = { name: string; props: Record<string, unknown> }
 
@@ -95,7 +94,7 @@ if (harvesting()) {
   }))
   const rows = rowsByPlatform([...harvested, ...HAND], PARITY_MATRIX)
 
-  describe("the class-name path draws as before", () => {
+  describe("the card draws as captured", () => {
     it.each(rows)("$name [$env.language $env.platform]", async (row) => {
       const tree = await renderScreen(load, {
         lang: row.env.language,
@@ -103,13 +102,7 @@ if (harvesting()) {
         navigation: "none",
         props: { onClose: () => {}, ...row.props },
       })
-      // OK is an ActionBtn the conversion turned into a Button: its listed
-      // deltas, on the rows that draw it (the hidden ones draw nothing).
-      expectParity(
-        parityName(row.name, row.env),
-        tree,
-        row.props.isVisible ? { allow: BUTTON } : undefined
-      )
+      expectParity(parityName(row.name, row.env), tree)
     })
   })
 
@@ -133,5 +126,56 @@ if (harvesting()) {
         session.unmount()
       }
     })
+  })
+
+  // A screen that leaves from onModalHide leaves after the card has gone: OK
+  // only asks to close, and the hide comes once the parent has closed it.
+  describe("the card says when it has gone", () => {
+    it.each(PARITY_MATRIX)(
+      "onModalHide runs once, after the card is closed and not at the press [$language $platform]",
+      async (env) => {
+        const closed = jest.fn()
+        const hidden = jest.fn()
+        let setVisible: (visible: boolean) => void = () => undefined
+        const loadHarness = () => {
+          const React = require("react") as typeof import("react")
+          const Card = require("../SuccessModal").default
+          const Harness = () => {
+            const [visible, set] = React.useState(true)
+            setVisible = set
+            return React.createElement(Card, {
+              isVisible: visible,
+              onClose: closed,
+              onModalHide: hidden,
+              title: "Done",
+            })
+          }
+          return { default: Harness }
+        }
+        // Past the card's own present backstop (the kit's Modal reports no
+        // onShow), so a close starts at once.
+        const session = await openScreen(loadHarness, {
+          lang: env.language,
+          platform: env.platform,
+          navigation: "none",
+          settleMs: 2500,
+        })
+        try {
+          await session.act(() => {
+            pressTitled(session.root, copy(env, "OK"))
+          })
+          expect(closed).toHaveBeenCalledTimes(1)
+          expect(hidden).not.toHaveBeenCalled()
+          await session.act(() => {
+            setVisible(false)
+          })
+          expect(hidden).toHaveBeenCalledTimes(1)
+          await session.settle(2500)
+          expect(hidden).toHaveBeenCalledTimes(1)
+        } finally {
+          session.unmount()
+        }
+      }
+    )
   })
 }

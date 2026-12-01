@@ -475,10 +475,9 @@ it.each(rows)("$state [$env.language $env.platform]", async ({ state, env }) => 
 
 - **Small phones: give the row a `window`.** tappler-shared's helpers work out `isSmallPhone`
   (width under 393), `isLittlePhone` (under 375), `isBigPhone`, `isSmallPhoneHeight`,
-  `SCREEN_WIDTH` and `SCREEN_HEIGHT` once, when they load, and so do customerapp's ReviewFormScreen,
+  `SCREEN_WIDTH` and `SCREEN_HEIGHT` once, when they load, and so do customerapp's
   MessagesComponent (and its styles), MessageComponent (and its styles), TabBar's styles,
-  FoodMenuItemRow's styles and ImageViewerModal. A row's `window` is part of its
-  registry, like its platform and direction, and is applied before anything loads:
+  FoodMenuItemRow's styles. A row's `window` is part of its registry, like its platform and direction, and is applied before anything loads:
   `window: { width: 390 }` draws the small-phone branch, `{ width: 402 }` the large one. Each window
   is its own registry, so keep a window's rows together. A row without `window` loads the app with
   jest's 750 x 1334 (`LOADED_AS_BEFORE`) and renders at 402 x 874; give `window` (even

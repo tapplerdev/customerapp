@@ -1,8 +1,8 @@
 {
   "about": "Counts of the ratcheted lint warnings in src (yarn lint:ratchet). Each may only go down. Written with --update.",
   "counts": {
-    "dsColorsImport": 3,
-    "colourLiteral": 120,
+    "dsColorsImport": 2,
+    "colourLiteral": 117,
     "alertImport": 0
   }
 }

@@ -1,18 +1,15 @@
 import { StyleSheet } from "react-native"
-import colors from "@tappler/shared/src/styles/colors"
 
 export default StyleSheet.create({
-  box: {
-    backgroundColor: colors.white,
-    borderTopLeftRadius: 12,
-    borderTopRightRadius: 12,
-    borderBottomRightRadius: 12,
-    borderBottomLeftRadius: 12,
-    marginLeft: 19,
-    marginRight: 19,
+  frame: {
+    paddingLeft: 19,
+    paddingRight: 19,
+  },
+  card: {
+    paddingTop: 30,
+    paddingBottom: 30,
     paddingLeft: 39,
     paddingRight: 39,
-    alignSelf: "stretch",
   },
   text: {
     marginTop: 11,

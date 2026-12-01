@@ -81,7 +81,6 @@ const UpdateEmailScreen: React.FC<Props> = ({ navigation }) => {
 
   const handleSuccessClose = () => {
     setSuccessModalVisible(false)
-    navigation.goBack()
   }
 
   return (
@@ -216,6 +215,7 @@ const UpdateEmailScreen: React.FC<Props> = ({ navigation }) => {
       <SuccessModal
         isVisible={isSuccessModalVisible}
         onClose={handleSuccessClose}
+        onModalHide={onGoBack}
         title={t("email_updated")}
         descr={t("email_updated_successfully")}
       />
