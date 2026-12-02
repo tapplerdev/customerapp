@@ -44,7 +44,11 @@ export const trackSheetPresence = (sheets: SheetModule) => {
 // and where the reset ran. One that is dismissing is a pop-up unmounted while
 // up, which the reset is there for. The reset empties the store either way.
 const reportLeakedHolders = (at: string) => {
-  const file = process.env.POPUP_SLOT_LEAKS
+  // Not `process.env.POPUP_SLOT_LEAKS`: react-native-dotenv replaces that
+  // with its value when babel transforms the file, and jest caches the
+  // transform, so a later run would write where an earlier one asked.
+  const { env } = process
+  const file = env.POPUP_SLOT_LEAKS
   if (!file) return
   const { testPath, currentTestName } = expect.getState()
   copies().slots.forEach((slot) => {
