@@ -773,7 +773,7 @@ describe("a real screen", () => {
   })
 })
 
-describe("React Native's Modal reports its dismissal on iOS, as the device does", () => {
+describe("React Native's Modal reports its present, and on iOS its dismissal, as the device does", () => {
   const modalProbe = () => require("../__fixtures__/ModalProbe")
   const shows = (session: ScreenSession, words: string) =>
     JSON.stringify(session.tree()).includes(words)
@@ -802,14 +802,36 @@ describe("React Native's Modal reports its dismissal on iOS, as the device does"
   )
 
   it.each(PLATFORMS)(
-    "the next card opens once the closed one is gone, with no backstop to wait out [%s]",
+    "an opened Modal calls onShow, each time it opens [%s]",
     async (platform) => {
-      // Past the first card's own 2 s present backstop (its onShow isn't
-      // reported either), so the close starts at once.
       const session = await openScreen(modalProbe, {
         platform,
         navigation: "none",
-        settleMs: 2500,
+      })
+      try {
+        expect(text(session.tree(), "shown")).toBe("shown 1")
+        await session.act(() => {
+          press(session, "close-plain")
+        })
+        await session.act(() => {
+          press(session, "open-plain")
+        })
+        expect(shows(session, "plain modal")).toBe(true)
+        expect(text(session.tree(), "shown")).toBe("shown 2")
+      } finally {
+        session.unmount()
+      }
+    }
+  )
+
+  it.each(PLATFORMS)(
+    "the next card opens once the closed one is gone, with no backstop to wait out [%s]",
+    async (platform) => {
+      // Closed straight after it opened: its present is reported, so the
+      // close starts at once instead of after the 2 s present backstop.
+      const session = await openScreen(modalProbe, {
+        platform,
+        navigation: "none",
       })
       try {
         expect(shows(session, "First card")).toBe(true)

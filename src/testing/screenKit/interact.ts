@@ -479,3 +479,32 @@ export type Step = ((
 /** A step that does nothing but let `ms` pass. */
 export const wait = (ms: number): Step =>
   Object.assign(() => undefined, { settleMs: ms })
+
+/**
+ * The kit's iOS Modal reports a hide right after its closing commit (and a
+ * present right after its showing one). Held back with holdModalDismiss(true),
+ * a test can look between a pop-up's being told to hide and its hide being
+ * reported, the window a device spends fading it out: nothing drawn for it,
+ * and nothing that waits for its close run yet. deliverHeldDismiss reports
+ * what was held, as the end of the fade does. Reset it in an afterEach.
+ */
+export const holdModalDismiss = (on: boolean) => {
+  ;(globalThis as Record<string, unknown>).__swallowModalDismiss = on
+}
+
+/**
+ * Only React Native's Modal (the kit's stand-in class): another component's
+ * onDismiss can mean something else (CoachMark's is "the user closed it").
+ */
+export const deliverHeldDismiss = (root: ReactTestInstance) => {
+  holdModalDismiss(false)
+  root
+    .findAll(
+      (node) =>
+        typeof node.type === "function" &&
+        node.type.name === "Modal" &&
+        typeof node.props?.onDismiss === "function" &&
+        node.props?.visible === false
+    )
+    .forEach((node) => node.props.onDismiss())
+}

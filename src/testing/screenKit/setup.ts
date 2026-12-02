@@ -154,7 +154,8 @@ require("react-native-gesture-handler/jestSetup")
 // ---------------------------------------------------------------------------
 // Native modules and views (nativeMocks.ts).
 
-// React Native's own Modal mock, which on iOS also reports a dismissal.
+// React Native's own Modal mock, which also reports its present (both
+// platforms) and, on iOS, its dismissal.
 jest.mock("react-native/Libraries/Modal/Modal", () =>
   require("testing/screenKit/nativeMocks").modal(
     jest.requireActual("@react-native/jest-preset/jest/mocks/Modal")

@@ -1,9 +1,11 @@
 /* eslint-disable global-require, @typescript-eslint/no-var-requires --
    the kit loads each render's modules in the render's registry. */
-import { describe, expect, it } from "@jest/globals"
+import { afterEach, describe, expect, it } from "@jest/globals"
 
 import {
   copy,
+  deliverHeldDismiss,
+  holdModalDismiss,
   openScreen,
   pressIcon,
   pressTitled,
@@ -119,6 +121,8 @@ describe("ChangePasswordScreen", () => {
 })
 
 describe("ChangePasswordScreen presses", () => {
+  afterEach(() => holdModalDismiss(false))
+
   const envs = rowsByPlatform([{}], PARITY_MATRIX)
 
   it.each(envs)(
@@ -160,14 +164,16 @@ describe("ChangePasswordScreen presses", () => {
         )
         expect(session.navigation.actions).toEqual([])
         // OK closes the card; the screen leaves once the card has gone, which
-        // on iOS is the end of its close (the Modal stand-in reports it after
-        // the 2 s present backstop), not the press.
+        // on iOS is the end of its close (its hide report, held back here
+        // while the fade would run), not the press.
+        holdModalDismiss(true)
         await session.act(() => {
           ok(session.root, env)
         }, 0)
         if ((env.platform ?? "ios") === "ios") {
           expect(session.navigation.actions).toEqual([])
         }
+        await session.act(() => deliverHeldDismiss(session.root))
         await session.settle(2500)
         expect(session.navigation.actions).toEqual([
           expect.objectContaining({ type: "GO_BACK" }),
