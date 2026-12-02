@@ -79,5 +79,5 @@ jest.mock("@tappler/shared/src/components/NativeSheet/sheetPresence", () =>
   )
 )
 afterEach(() => {
-  require("./src/testing/popupSlotReset").resetPopupSlots()
+  require("./src/testing/popupSlotReset").resetPopupSlots("test end")
 })

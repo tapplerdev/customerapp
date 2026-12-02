@@ -9,6 +9,9 @@
 // them all after every test and when a kit session unmounts (engine.tsx).
 // With the slot off nothing files there, so emptying them changes nothing.
 
+import { appendFileSync } from "fs"
+import { expect } from "@jest/globals"
+
 type SlotModule = typeof import("@tappler/shared/src/hooks/popupSlot")
 type SheetModule =
   typeof import("@tappler/shared/src/components/NativeSheet/sheetPresence")
@@ -35,8 +38,33 @@ export const trackSheetPresence = (sheets: SheetModule) => {
   return sheets
 }
 
+// Opt in with POPUP_SLOT_LEAKS=<file>: before each reset, a holder that isn't
+// dismissing (a pop-up still granted, presenting or shown when its test or
+// its session ended) is appended to that file as a JSON line, with the test
+// and where the reset ran. One that is dismissing is a pop-up unmounted while
+// up, which the reset is there for. The reset empties the store either way.
+const reportLeakedHolders = (at: string) => {
+  const file = process.env.POPUP_SLOT_LEAKS
+  if (!file) return
+  const { testPath, currentTestName } = expect.getState()
+  copies().slots.forEach((slot) => {
+    const { holder, waiting, blocked } = slot.popupSlotSnapshot()
+    if (!holder || holder.state === "dismissing") return
+    const row = {
+      testPath,
+      test: currentTestName,
+      at,
+      holder,
+      waiting,
+      blocked,
+    }
+    appendFileSync(file, `${JSON.stringify(row)}\n`)
+  })
+}
+
 // The slot first, so a sheet's clear finds no request to hand it to.
-export const resetPopupSlots = () => {
+export const resetPopupSlots = (at = "the test's own reset") => {
+  reportLeakedHolders(at)
   const { slots, sheets } = copies()
   slots.forEach((slot) => slot.resetPopupSlotForTests())
   sheets.forEach((presence) =>

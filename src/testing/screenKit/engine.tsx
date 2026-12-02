@@ -450,7 +450,7 @@ export const openScreen = async (
       endRefreshes()
       // Nothing the session left in the pop-up slot holds the next one back
       // (testing/popupSlotReset).
-      resetPopupSlots()
+      resetPopupSlots("session unmount")
       jest.useRealTimers()
     }
   }
