@@ -1,5 +1,3 @@
-/* eslint-disable global-require, @typescript-eslint/no-var-requires -- each
-   registry's copy is required inside it. */
 import { describe, expect, it, jest } from "@jest/globals"
 
 // jest.setup.js empties tappler-shared's pop-up slot and sheet state after
@@ -12,10 +10,13 @@ type Slot = typeof import("@tappler/shared/src/hooks/popupSlot")
 type Sheets =
   typeof import("@tappler/shared/src/components/NativeSheet/sheetPresence")
 
+// A registry's copies as the app's code gets them: through jest.setup.js's
+// mocks, which hand each copy to the reset as it loads.
 const load = () => ({
-  slot: require("@tappler/shared/src/hooks/popupSlot") as Slot,
-  sheets:
-    require("@tappler/shared/src/components/NativeSheet/sheetPresence") as Sheets,
+  slot: jest.requireMock<Slot>("@tappler/shared/src/hooks/popupSlot"),
+  sheets: jest.requireMock<Sheets>(
+    "@tappler/shared/src/components/NativeSheet/sheetPresence"
+  ),
 })
 
 const before = load()

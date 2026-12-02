@@ -1,6 +1,4 @@
-/* eslint-disable global-require, @typescript-eslint/no-var-requires -- the
-   render registry's copy is required inside it. */
-import { describe, expect, it } from "@jest/globals"
+import { describe, expect, it, jest } from "@jest/globals"
 
 import { openScreen } from "testing/screenKit"
 
@@ -14,10 +12,14 @@ type Slot = typeof import("@tappler/shared/src/hooks/popupSlot")
 type Sheets =
   typeof import("@tappler/shared/src/components/NativeSheet/sheetPresence")
 
-// The render registry's copies (the kit loaded it for this platform).
-const slotHere = () => require("@tappler/shared/src/hooks/popupSlot") as Slot
+// The render registry's copies (the kit loaded it for this platform), as the
+// app's code gets them: through jest.setup.js's mocks.
+const slotHere = () =>
+  jest.requireMock<Slot>("@tappler/shared/src/hooks/popupSlot")
 const sheetsHere = () =>
-  require("@tappler/shared/src/components/NativeSheet/sheetPresence") as Sheets
+  jest.requireMock<Sheets>(
+    "@tappler/shared/src/components/NativeSheet/sheetPresence"
+  )
 
 describe("screenKit: the pop-up slot across sessions", () => {
   it.each(["ios", "android"] as const)(
