@@ -48,3 +48,23 @@ jest.mock("react-native-reanimated", () =>
 jest.mock("react-native-worklets", () =>
   require("./src/testing/screenKit/nativeMocks").worklets()
 )
+
+// tappler-shared's pop-up slot and its sheet state are module stores, emptied
+// after every test (src/testing/popupSlotReset.ts says why). Each module
+// registry's copy is the real module, handed to the reset as it loads, so the
+// parity kit's per-platform registries are reached too.
+jest.mock("@tappler/shared/src/hooks/popupSlot", () =>
+  require("./src/testing/popupSlotReset").trackPopupSlot(
+    jest.requireActual("@tappler/shared/src/hooks/popupSlot")
+  )
+)
+jest.mock("@tappler/shared/src/components/NativeSheet/sheetPresence", () =>
+  require("./src/testing/popupSlotReset").trackSheetPresence(
+    jest.requireActual(
+      "@tappler/shared/src/components/NativeSheet/sheetPresence"
+    )
+  )
+)
+afterEach(() => {
+  require("./src/testing/popupSlotReset").resetPopupSlots()
+})
