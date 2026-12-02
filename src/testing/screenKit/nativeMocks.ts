@@ -83,6 +83,18 @@ type ModalProps = Props & {
 type ModalClass = new (props: ModalProps) => React.Component<ModalProps>
 
 /**
+ * A report a microtask after its commit, through a promise rather than
+ * queueMicrotask: jest's fake timers fake queueMicrotask, which would run the
+ * report on a test's next clock advance (a backstop's 2 s, say) instead of
+ * when the test awaits. A promise's microtask they leave alone, so a test
+ * that only runs the fake clock sees no report, as with React Native's own
+ * mock, and one that awaits sees it at once.
+ */
+const afterCommit = (report: () => void) => {
+  void Promise.resolve().then(report)
+}
+
+/**
  * React Native's Modal as its own jest mock draws it (`base`, from
  * @react-native/jest-preset: a `Modal` host with every prop while visible,
  * nothing once `visible` is false), plus what the device reports around it.
@@ -129,7 +141,7 @@ export const modal = (base: { default: ModalClass }) => {
       if (!isIOS() || !was || now) return
       // Held back by a test (holdModalDismiss): the fade still running.
       if ((globalThis as Record<string, unknown>).__swallowModalDismiss) return
-      queueMicrotask(() => {
+      afterCommit(() => {
         if (this.mounted) this.props.onDismiss?.()
       })
     }
@@ -144,7 +156,7 @@ export const modal = (base: { default: ModalClass }) => {
         ;((scope.__heldModalShows ??= []) as (() => void)[]).push(report)
         return
       }
-      queueMicrotask(report)
+      afterCommit(report)
     }
   }
   return { __esModule: true, default: Modal }
