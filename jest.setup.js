@@ -53,7 +53,7 @@ jest.mock("react-native-worklets", () =>
 // around it (testing/screenKit/nativeMocks' modal): onShow after a present on
 // both platforms, onDismiss after a dismiss on iOS, each in a microtask after
 // its commit. shared's useNativeModalVisibility waits for both on iOS, and
-// with neither it waited out its 2 s backstop after every open and every
+// without them it would wait out its 2 s backstop after every open and every
 // close. A test holds a report back with holdModalShow / holdModalDismiss
 // (testing/screenKit/interact).
 jest.mock("react-native/Libraries/Modal/Modal", () =>
