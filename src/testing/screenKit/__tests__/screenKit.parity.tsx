@@ -11,7 +11,9 @@ import {
   AUTH_REFRESH,
   PER_ROW,
   closeSheetAsUser,
+  deliverHeldShow,
   fireHost,
+  holdModalShow,
   httpKey,
   loadedDirection,
   loadedPlatform,
@@ -819,6 +821,34 @@ describe("React Native's Modal reports its present, and on iOS its dismissal, as
         expect(shows(session, "plain modal")).toBe(true)
         expect(text(session.tree(), "shown")).toBe("shown 2")
       } finally {
+        session.unmount()
+      }
+    }
+  )
+
+  it.each(PLATFORMS)(
+    "a held present is drawn but not reported until a test delivers it [%s]",
+    async (platform) => {
+      const session = await openScreen(modalProbe, {
+        platform,
+        navigation: "none",
+      })
+      try {
+        await session.act(() => {
+          press(session, "close-plain")
+        })
+        holdModalShow(true)
+        await session.act(() => {
+          press(session, "open-plain")
+        })
+        expect(shows(session, "plain modal")).toBe(true)
+        expect(text(session.tree(), "shown")).toBe("shown 1")
+        await session.act(() => {
+          deliverHeldShow()
+        })
+        expect(text(session.tree(), "shown")).toBe("shown 2")
+      } finally {
+        holdModalShow(false)
         session.unmount()
       }
     }

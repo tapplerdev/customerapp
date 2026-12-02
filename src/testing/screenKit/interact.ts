@@ -508,3 +508,24 @@ export const deliverHeldDismiss = (root: ReactTestInstance) => {
     )
     .forEach((node) => node.props.onDismiss())
 }
+
+/**
+ * The same for a present: held back with holdModalShow(true), a pop-up told to
+ * show is drawn but its present isn't reported, the window a device spends
+ * bringing it in, so a test can close it mid-present (or see what waits on
+ * its showing). deliverHeldShow reports what was held, to each Modal still
+ * mounted and still told to show, as the end of the present does;
+ * holdModalShow(false) drops it. Reset it in an afterEach.
+ */
+export const holdModalShow = (on: boolean) => {
+  const scope = globalThis as Record<string, unknown>
+  scope.__swallowModalShow = on
+  scope.__heldModalShows = []
+}
+
+export const deliverHeldShow = () => {
+  const scope = globalThis as Record<string, unknown>
+  const held = (scope.__heldModalShows ?? []) as (() => void)[]
+  holdModalShow(false)
+  held.forEach((report) => report())
+}

@@ -14,6 +14,7 @@ import type { ReactTestInstance } from "react-test-renderer"
 import type { EdgeInsets } from "react-native-safe-area-context"
 
 import { refuseHostClasses } from "testing/classGuard"
+import { resetPopupSlots } from "testing/popupSlotReset"
 import {
   renderParity,
   type HostNode,
@@ -447,6 +448,9 @@ export const openScreen = async (
       setCurrentStore(null)
       // No refresh outlives its row (backend.ts, review H1).
       endRefreshes()
+      // Nothing the session left in the pop-up slot holds the next one back
+      // (testing/popupSlotReset).
+      resetPopupSlots("session unmount")
       jest.useRealTimers()
     }
   }

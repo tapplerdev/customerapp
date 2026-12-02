@@ -83,6 +83,18 @@ type ModalProps = Props & {
 type ModalClass = new (props: ModalProps) => React.Component<ModalProps>
 
 /**
+ * A report a microtask after its commit, through a promise rather than
+ * queueMicrotask: jest's fake timers fake queueMicrotask, which would run the
+ * report on a test's next clock advance (a backstop's 2 s, say) instead of
+ * when the test awaits. A promise's microtask they leave alone, so a test
+ * that only runs the fake clock sees no report, as with React Native's own
+ * mock, and one that awaits sees it at once.
+ */
+const afterCommit = (report: () => void) => {
+  void Promise.resolve().then(report)
+}
+
+/**
  * React Native's Modal as its own jest mock draws it (`base`, from
  * @react-native/jest-preset: a `Modal` host with every prop while visible,
  * nothing once `visible` is false), plus what the device reports around it.
@@ -98,7 +110,8 @@ type ModalClass = new (props: ModalProps) => React.Component<ModalProps>
  * (the kit's settle flushes it), and only while the modal is still mounted
  * (and, for onShow, still visible). A test can hold the hide report back
  * (holdModalDismiss, interact.ts) to look while a pop-up is still on its way
- * out.
+ * out, and the present report (holdModalShow) to close one still on its way
+ * in. jest.setup.js uses this Modal for every config.
  */
 export const modal = (base: { default: ModalClass }) => {
   const Base = base.default
@@ -128,15 +141,22 @@ export const modal = (base: { default: ModalClass }) => {
       if (!isIOS() || !was || now) return
       // Held back by a test (holdModalDismiss): the fade still running.
       if ((globalThis as Record<string, unknown>).__swallowModalDismiss) return
-      queueMicrotask(() => {
+      afterCommit(() => {
         if (this.mounted) this.props.onDismiss?.()
       })
     }
 
     reportShow() {
-      queueMicrotask(() => {
+      const report = () => {
         if (this.mounted && this.props.visible !== false) this.props.onShow?.()
-      })
+      }
+      // Held back by a test (holdModalShow): the present still running.
+      const scope = globalThis as Record<string, unknown>
+      if (scope.__swallowModalShow) {
+        ;((scope.__heldModalShows ??= []) as (() => void)[]).push(report)
+        return
+      }
+      afterCommit(report)
     }
   }
   return { __esModule: true, default: Modal }
