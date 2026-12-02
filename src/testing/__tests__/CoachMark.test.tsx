@@ -14,6 +14,8 @@ import {
   roundedRectPath,
 } from "@tappler/shared/src/components/CoachMark/geometry"
 
+import { holdModalDismiss } from "testing/screenKit/interact"
+
 /*
  * tappler-shared's CoachMark (the tour tip that replaced rn-tourguide). Shared
  * has no jest of its own, so the app that consumes it proves it: the geometry
@@ -337,20 +339,31 @@ describe("CoachMark", () => {
   it("on iOS waits for the dismiss (or its backstop) before reporting it", async () => {
     jest.useFakeTimers()
     Platform.OS = "ios"
-    const onModalHide = jest.fn()
-    const m = mount({ visible: true, onModalHide })
-    await settle()
-    act(() => {
-      m.modal()!.props.onShow()
-    })
-    m.update({ visible: false, onModalHide })
-    // Closing: the Modal is told visible=false (jest's stand-in then draws
-    // nothing), and the hide is not reported until iOS says it is gone.
-    expect(onModalHide).not.toHaveBeenCalled()
-    act(() => {
-      jest.advanceTimersByTime(2000)
-    })
-    expect(onModalHide).toHaveBeenCalledTimes(1)
-    jest.useRealTimers()
+    // The Modal (jest.setup.js) would report the dismiss itself: held back,
+    // so the hide comes from the backstop.
+    holdModalDismiss(true)
+    try {
+      const onModalHide = jest.fn()
+      const m = mount({ visible: true, onModalHide })
+      await settle()
+      act(() => {
+        m.modal()!.props.onShow()
+      })
+      m.update({ visible: false, onModalHide })
+      // Closing: the Modal is told visible=false (jest's stand-in then draws
+      // nothing), and the hide is not reported until iOS says it is gone.
+      expect(onModalHide).not.toHaveBeenCalled()
+      act(() => {
+        jest.advanceTimersByTime(1999)
+      })
+      expect(onModalHide).not.toHaveBeenCalled()
+      act(() => {
+        jest.advanceTimersByTime(1)
+      })
+      expect(onModalHide).toHaveBeenCalledTimes(1)
+    } finally {
+      holdModalDismiss(false)
+      jest.useRealTimers()
+    }
   })
 })

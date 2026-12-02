@@ -49,6 +49,19 @@ jest.mock("react-native-worklets", () =>
   require("./src/testing/screenKit/nativeMocks").worklets()
 )
 
+// React Native's Modal: its own jest mock, plus what the device reports
+// around it (testing/screenKit/nativeMocks' modal): onShow after a present on
+// both platforms, onDismiss after a dismiss on iOS, each in a microtask after
+// its commit. shared's useNativeModalVisibility waits for both on iOS, and
+// with neither it waited out its 2 s backstop after every open and every
+// close. A test holds a report back with holdModalShow / holdModalDismiss
+// (testing/screenKit/interact).
+jest.mock("react-native/Libraries/Modal/Modal", () =>
+  require("./src/testing/screenKit/nativeMocks").modal(
+    jest.requireActual("@react-native/jest-preset/jest/mocks/Modal")
+  )
+)
+
 // tappler-shared's pop-up slot and its sheet state are module stores, emptied
 // after every test (src/testing/popupSlotReset.ts says why). Each module
 // registry's copy is the real module, handed to the reset as it loads, so the

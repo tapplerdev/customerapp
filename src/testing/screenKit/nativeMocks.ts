@@ -98,7 +98,8 @@ type ModalClass = new (props: ModalProps) => React.Component<ModalProps>
  * (the kit's settle flushes it), and only while the modal is still mounted
  * (and, for onShow, still visible). A test can hold the hide report back
  * (holdModalDismiss, interact.ts) to look while a pop-up is still on its way
- * out.
+ * out, and the present report (holdModalShow) to close one still on its way
+ * in. jest.setup.js uses this Modal for every config.
  */
 export const modal = (base: { default: ModalClass }) => {
   const Base = base.default
@@ -134,9 +135,16 @@ export const modal = (base: { default: ModalClass }) => {
     }
 
     reportShow() {
-      queueMicrotask(() => {
+      const report = () => {
         if (this.mounted && this.props.visible !== false) this.props.onShow?.()
-      })
+      }
+      // Held back by a test (holdModalShow): the present still running.
+      const scope = globalThis as Record<string, unknown>
+      if (scope.__swallowModalShow) {
+        ;((scope.__heldModalShows ??= []) as (() => void)[]).push(report)
+        return
+      }
+      queueMicrotask(report)
     }
   }
   return { __esModule: true, default: Modal }
