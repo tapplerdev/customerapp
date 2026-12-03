@@ -177,9 +177,10 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
   // while the customer walked away believing it was cancelled, and on
   // pay-on-delivery that means food arriving to be paid for. So: await it, and
   // say which of the three things happened.
-  // The outcome opens only once the "are you sure" card is gone: the request
-  // can come back while it is still fading out (a fast 409, offline), and a
-  // card presented then never shows on iOS.
+  // Yes keeps the "are you sure" card up, its dots on and No held, until the
+  // request settles (the confirm rule). Then the card closes, and the outcome
+  // opens only once it is gone: a card presented while another is still
+  // fading out never shows on iOS.
   const foodConfirmGoneRef = useRef(true)
   const afterFoodConfirmGoneRef = useRef<(() => void) | null>(null)
   const runAfterFoodConfirmGone = (next: () => void) => {
@@ -195,8 +196,7 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
   const confirmCancelFoodOrder = useCallback(async () => {
     if (isCancellingFood) return
     setCancellingFood(true)
-    foodConfirmGoneRef.current = false
-    setCancelModalVisible(false)
+    let outcome: () => void
     try {
       await cancelJobForRescue({
         jobId,
@@ -206,7 +206,7 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
         // cancellation apart from any other free-text reason.
         reasons: [CUSTOMER_CANCELLED_FOOD_ORDER],
       }).unwrap()
-      runAfterFoodConfirmGone(() => setCancelledModalVisible(true))
+      outcome = () => setCancelledModalVisible(true)
     } catch (e) {
       // 409 is the server saying the kitchen already started — the one failure
       // the customer can actually understand and act on, so it gets its own
@@ -233,13 +233,16 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
         : status === 409
           ? t("food_order_already_preparing")
           : t("an_error_occurred")
-      runAfterFoodConfirmGone(() => {
+      outcome = () => {
         setFoodCancelError(message)
         setErrorModalVisible(true)
-      })
+      }
     } finally {
       setCancellingFood(false)
     }
+    foodConfirmGoneRef.current = false
+    setCancelModalVisible(false)
+    runAfterFoodConfirmGone(outcome)
   }, [isCancellingFood, cancelJobForRescue, jobId, t])
 
   // What follows the find-pros card (the prefilled flow, or the error) runs

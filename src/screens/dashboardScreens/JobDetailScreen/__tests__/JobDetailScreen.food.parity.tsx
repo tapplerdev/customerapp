@@ -5,6 +5,7 @@ import { describe, expect, it } from "@jest/globals"
 import {
   BOTTOM_GAP_INSETS,
   copy,
+  only,
   openScreen,
   pressIcon,
   pressText,
@@ -419,6 +420,55 @@ describe("JobDetailScreen's food order: presses", () => {
         expect(actions(yes).at(-1)!.type).toBe("GO_BACK")
       } finally {
         yes.unmount()
+      }
+    }
+  )
+
+  // The "are you sure" card, by its title.
+  const confirmCard = (session: Session, env: ParityEnv) =>
+    only(
+      session.root,
+      (node) =>
+        typeof node.type !== "string" &&
+        node.props.title === copy(env, "are_you_sure_cancel") &&
+        typeof node.props.isVisible === "boolean",
+      "the cancel confirmation"
+    )
+
+  it.each(PARITY_MATRIX)(
+    "Yes keeps the card up with its dots until the cancel settles, No held; a failure closes it, then says so [$language $platform]",
+    async (env) => {
+      const pending = await open(
+        { state: "pending", job: FOOD_ACCEPTED, api: { cancelJob: "loading" } },
+        env
+      )
+      try {
+        await run(pending, env, confirm)
+        expect(sent(pending, "cancelJob")).toHaveLength(1)
+        expect(confirmCard(pending, env).props.isVisible).toBe(true)
+        expect(confirmCard(pending, env).props.isLoading).toBe(true)
+        expect(text(pending)).toContain(copy(env, "are_you_sure_cancel"))
+        expect(() => pressTitled(pending.root, copy(env, "no"))).toThrow(
+          /disabled/
+        )
+      } finally {
+        pending.unmount()
+      }
+      const failed = await open(
+        {
+          state: "failed",
+          job: FOOD_ACCEPTED,
+          api: { cancelJob: { error: { status: 500, data: {} } } },
+        },
+        env
+      )
+      try {
+        await run(failed, env, confirm)
+        expect(confirmCard(failed, env).props.isVisible).toBe(false)
+        expect(text(failed)).not.toContain(copy(env, "are_you_sure_cancel"))
+        expect(text(failed)).toContain(copy(env, "an_error_occurred"))
+      } finally {
+        failed.unmount()
       }
     }
   )
