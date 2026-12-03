@@ -36,8 +36,9 @@ import {
  * The prop sets are harvested from the call sites (testing/harvest) and
  * frozen in __fixtures__/SuccessModal.cases.json (a `t("key")` is drawn as
  * `t:key`). The shown rows' trees in __parity__ are the card as one shared
- * MainModal, captured on 1f52a0d; the hidden rows draw nothing, as they did
- * before it (each case names the commit).
+ * MainModal, captured on 1f52a0d and again on a8c369b, when its OK became
+ * MainModal's own single (shared's ModalButtons); the hidden rows draw
+ * nothing, as they did before it (each case names the commit).
  *
  *   DS_HARVEST=1 jest -c jest.parity.config.js <this file>   re-harvest
  *   yarn ds:parity:capture <this file> --force -t <rows>   recapture, for a

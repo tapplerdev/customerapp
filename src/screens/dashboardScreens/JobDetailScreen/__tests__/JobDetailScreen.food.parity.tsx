@@ -105,7 +105,8 @@ const withStickers = (job: JobType, subscriptions: object[]): JobType => {
 }
 const load = () => require("../JobDetailScreen")
 
-// No ActionBtn in this body: its modals' buttons are ds Buttons in MainModal.
+// No ActionBtn in this body: its modals' buttons are shared's ModalButtons in
+// MainModal.
 const BUTTON: ParityAllowance[] = []
 
 // iOS holds a card in its present until UIKit reports it (the kit's Modal
@@ -275,6 +276,13 @@ const options = (entry: Case, env: ParityEnv) => ({
   route: { name: NAME, params: { jobId: entry.job.id } },
 })
 
+/*
+ * The rows that show a pop-up with shared MainModal's own buttons were
+ * captured again on a8c369b, when those buttons became shared's ModalButtons
+ * (a full-width 44pt single, a pair of 40pt halves). The "cancelling" rows
+ * were captured again on 805b36c, where the confirm stays up with its dots
+ * while the cancel is out. Every other row is as it was.
+ */
 describe("JobDetailScreen's food order, captured from the unconverted code", () => {
   it.each(rows)("$state [$env.language $env.platform]", async (entry) => {
     const tree = await treeAfter(load, options(entry, entry.env), entry.env, [

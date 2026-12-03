@@ -8,12 +8,14 @@ import path from "path"
  *
  * The prop sets are harvested from the call site (testing/harvest) and
  * frozen in __fixtures__/LogoutModal.cases.json. The card is shared's
- * MainModal, whose button classes draw here (customerapp's own RectButton
- * pair). The trees in __parity__ were captured from LogoutModal before its
- * conversion (each case names the commit). Both languages, both platforms.
+ * MainModal, whose pair is shared's ModalButtons. The trees in __parity__
+ * were captured from LogoutModal before its conversion, and the shown rows
+ * again on a8c369b, when that pair replaced BtnsRentangle's RectButtons
+ * (each case names the commit). Both languages, both platforms.
  *
  *   DS_HARVEST=1 jest -c jest.parity.config.js <this file>   re-harvest (writes the cases)
- *   yarn ds:parity:capture <this file> --force                recapture, on the old code only
+ *   yarn ds:parity:capture <this file> --force -t <rows>     recapture, for a
+ *     change to the card's look made on purpose
  */
 
 /* eslint-disable import/first */

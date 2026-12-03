@@ -107,6 +107,13 @@ const CASES: Case[] = [
   },
 ]
 
+/*
+ * The rows that show a pop-up with shared MainModal's own buttons were
+ * captured again on a8c369b, when those buttons became shared's ModalButtons
+ * (a full-width 44pt single, a pair of 40pt halves). So were the rows that
+ * show SuccessModal, whose OK is that single now. Every other row is as it
+ * was.
+ */
 describe("ChangePasswordScreen", () => {
   it.each(rowsByPlatform(CASES, PARITY_MATRIX))(
     "$label [$env.language $env.platform]",

@@ -254,6 +254,12 @@ const options = (entry: Case, env: ParityEnv) => {
   }
 }
 
+/*
+ * The rows that show a pop-up with shared MainModal's own buttons were
+ * captured again on a8c369b, when those buttons became shared's ModalButtons
+ * (a full-width 44pt single, a pair of 40pt halves). Every other row is as it
+ * was.
+ */
 describe("RequestSummaryScreen, captured from the unconverted code", () => {
   it.each(rows)("$state [$env.language $env.platform]", async (entry) => {
     const tree = await treeAfter(load, options(entry, entry.env), entry.env, [

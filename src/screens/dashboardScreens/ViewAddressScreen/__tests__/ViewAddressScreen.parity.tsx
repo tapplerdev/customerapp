@@ -26,8 +26,10 @@ import {
 /*
  * View address: the name in the header and the field, four read-only rows
  * (a dash for a missing value), the Delete link and its confirmation card
- * (MainModal: icon, title, Yes and No, the screen's class-styled title,
- * buttons, wrapper and card), and Yes while the delete is in flight.
+ * (MainModal: icon, title, Yes and No, the screen's own title and card
+ * styles), and Yes while the delete is in flight. The presses: No, a
+ * delete that goes back once the card has gone, and a refused one that
+ * closes the card and shows the error card.
  */
 
 const load = () => require("../ViewAddressScreen")
@@ -80,6 +82,12 @@ const CASES: { label: string; params?: object; steps?: Step[] }[] = [
   { label: "delete confirmed, in flight", steps: [askDelete, yes] },
 ]
 
+/*
+ * The rows that show a pop-up with shared MainModal's own buttons were
+ * captured again on a8c369b, when those buttons became shared's ModalButtons
+ * (a full-width 44pt single, a pair of 40pt halves). Every other row is as it
+ * was.
+ */
 describe("ViewAddressScreen", () => {
   it.each(rowsByPlatform(CASES, PARITY_MATRIX))(
     "$label [$env.language $env.platform]",

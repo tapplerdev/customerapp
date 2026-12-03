@@ -99,8 +99,8 @@ const NAME = "JobDetailScreen"
  */
 const load = () => require("../JobDetailScreen")
 
-// None of the screen's own buttons is an ActionBtn (its modals' are ds Buttons
-// already, in MainModal), so no row opts into a Button allowance.
+// None of the screen's own buttons is an ActionBtn (its modals' are shared's
+// ModalButtons, in MainModal), so no row opts into a Button allowance.
 const BUTTON: ParityAllowance[] = []
 
 const ONE_FEATURED: JobType = {
@@ -280,6 +280,13 @@ const options = (entry: Case, env: ParityEnv) => ({
   route: { name: NAME, params: { jobId: JOB.id } },
 })
 
+/*
+ * The rows that show a pop-up with shared MainModal's own buttons were
+ * captured again on a8c369b, when those buttons became shared's ModalButtons
+ * (a full-width 44pt single, a pair of 40pt halves). The find-other-pros
+ * confirmation was captured again on a421cbc, where it takes isLoading. Every
+ * other row is as it was.
+ */
 describe("JobDetailScreen, captured from the unconverted code", () => {
   it.each(rows)("$state [$env.language $env.platform]", async (entry) => {
     const tree = await treeAfter(load, options(entry, entry.env), entry.env, [
