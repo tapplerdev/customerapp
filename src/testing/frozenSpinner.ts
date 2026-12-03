@@ -21,8 +21,9 @@ import {
  * A loading button draws LoadingDots now (tappler-shared's ds, the owner's
  * hopping-dots loader): three dots in the label's colour, in a box hidden from
  * screen readers, where ActivityIndicator drew a white spinner. That is
- * Button's `isLoading`, RectButton's (MainModal's button, BtnsRentangle's Yes)
- * and the apps' own buttons that drew a spinner.
+ * Button's `isLoading` (MainModal's single, through shared's ModalButtons),
+ * PairButton's (MainModal's pair), RectButton's (BtnsRentangle's Yes) and the
+ * apps' own buttons that drew a spinner.
  *
  * The frozen proofs captured before it (here, the four real ActionBtn trees
  * in `__tests__/__parity__/hostTreeParity.test.json`; in proapp, ActionBtn's

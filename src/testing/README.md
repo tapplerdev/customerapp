@@ -86,9 +86,10 @@ What W3.2 flipped, in one commit:
 
 A loading button draws tappler-shared's LoadingDots (three hopping dots in its label's colour, in
 a 20 x 20 box hidden from screen readers) where it drew ActivityIndicator's white spinner: ds
-Button's `isLoading`, RectButton (MainModal's button, BtnsRentangle's Yes) and Enable your
-location. The frozen trees that hold the spinner (`__tests__/__parity__/hostTreeParity.test.json`'s
-real ActionBtn trees here; proapp has the rest) stay byte-identical: a row compares its tree
+Button's `isLoading` (MainModal's single, through shared's ModalButtons), PairButton (MainModal's
+pair), RectButton (BtnsRentangle's Yes) and Enable your location. The frozen trees that hold the
+spinner (`__tests__/__parity__/hostTreeParity.test.json`'s real ActionBtn trees here; proapp has the
+rest) stay byte-identical: a row compares its tree
 through `withFrozenSpinner` (`frozenSpinner.ts`, proapp's, kept alike), the spinner put back where
 the dots are, every other node still equal, and checks how many it put back. A loading button
 keeps its own colour now (primary stays red), where ActionBtn greyed it: `loadingLook:
