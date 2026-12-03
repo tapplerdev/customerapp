@@ -184,7 +184,6 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
   const confirmCancelFoodOrder = useCallback(async () => {
     if (isCancellingFood) return
     setCancellingFood(true)
-    let outcome: () => void
     try {
       await cancelJobForRescue({
         jobId,
@@ -194,7 +193,8 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
         // cancellation apart from any other free-text reason.
         reasons: [CUSTOMER_CANCELLED_FOOD_ORDER],
       }).unwrap()
-      outcome = () => setCancelledModalVisible(true)
+      setCancelModalVisible(false)
+      setCancelledModalVisible(true)
     } catch (e) {
       // 409 is the server saying the kitchen already started — the one failure
       // the customer can actually understand and act on, so it gets its own
@@ -221,15 +221,12 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
         : status === 409
           ? t("food_order_already_preparing")
           : t("an_error_occurred")
-      outcome = () => {
-        setFoodCancelError(message)
-        setErrorModalVisible(true)
-      }
+      setCancelModalVisible(false)
+      setFoodCancelError(message)
+      setErrorModalVisible(true)
     } finally {
       setCancellingFood(false)
     }
-    setCancelModalVisible(false)
-    outcome()
   }, [isCancellingFood, cancelJobForRescue, jobId, t])
 
   // The prefilled flow after the find-pros card runs once the card is gone
