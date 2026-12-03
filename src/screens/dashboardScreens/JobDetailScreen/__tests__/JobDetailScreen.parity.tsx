@@ -5,6 +5,7 @@ import { describe, expect, it } from "@jest/globals"
 import {
   BOTTOM_GAP_INSETS,
   copy,
+  only,
   openScreen,
   presentedSheets,
   pressIcon,
@@ -525,6 +526,44 @@ describe("JobDetailScreen: presses", () => {
         expect(actions(session).at(-1)!.payload?.name).toBe(
           "SearchAnimationScreen"
         )
+      } finally {
+        session.unmount()
+      }
+    }
+  )
+
+  it.each(PARITY_MATRIX)(
+    "Find pros: Yes keeps the card up with its dots while the cancel is out, No held [$language $platform]",
+    async (env) => {
+      const session = await open(
+        {
+          state: "rescue pending",
+          job: JOB_STRANDED,
+          api: { cancelJob: "loading" },
+        },
+        env
+      )
+      try {
+        await run(session, env, [
+          pill("find_pros"),
+          titled("yes"),
+          wait(SETTLED),
+        ])
+        expect(sent(session, "cancelJob")).toHaveLength(1)
+        const card = only(
+          session.root,
+          (node) =>
+            typeof node.type !== "string" &&
+            node.props.title === copy(env, "find_other_pros") &&
+            typeof node.props.isVisible === "boolean",
+          "the find-other-pros confirmation"
+        )
+        expect(card.props.isVisible).toBe(true)
+        expect(card.props.isLoading).toBe(true)
+        expect(() => pressTitled(session.root, copy(env, "no"))).toThrow(
+          /disabled/
+        )
+        expect(actions(session)).toHaveLength(0)
       } finally {
         session.unmount()
       }

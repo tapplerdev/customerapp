@@ -1117,7 +1117,8 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
         />
 
         {/* Find-other-pros confirmation: the cancel is irreversible, so say
-          exactly what happens in plain words before firing it */}
+          exactly what happens in plain words before firing it. Yes keeps it
+          up with its dots, No held, until the cancel settles. */}
         <MainModal
           isVisible={isFindProsModalVisible}
           onClose={() => !isRescueBusy && setFindProsModalVisible(false)}
@@ -1128,6 +1129,7 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
           titleBtnSecond={t("no")}
           onPress={handleConfirmFindOtherPros}
           onPressSecond={() => !isRescueBusy && setFindProsModalVisible(false)}
+          isLoading={isRescueBusy}
           onModalHide={handleFindProsHidden}
           titleType={{ size: 14, leading: px(22) }}
           titleStyle={styles.mainModalTitle}
