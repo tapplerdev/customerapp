@@ -5,8 +5,11 @@ import { describe, expect, it } from "@jest/globals"
 import {
   BOTTOM_GAP_INSETS,
   copy,
+  deliverHeldDismiss,
+  holdModalDismiss,
   only,
   openScreen,
+  presentedSheets,
   pressIcon,
   pressText,
   pressTitled,
@@ -469,6 +472,60 @@ describe("JobDetailScreen's food order: presses", () => {
         expect(text(failed)).toContain(copy(env, "an_error_occurred"))
       } finally {
         failed.unmount()
+      }
+    }
+  )
+
+  // The cards' handoffs. The menu's Cancel opens the confirm as soon as the
+  // menu sheet has gone, and the outcome opens only once the confirm has
+  // gone: on iOS, the end of its close (its hide report, held back below
+  // while the fade would run).
+  it.each(PARITY_MATRIX)(
+    "the menu's Cancel opens the confirm as soon as the menu has gone [$language $platform]",
+    async (env) => {
+      const session = await open({ state: "menu", job: FOOD_ACCEPTED }, env)
+      try {
+        await run(session, env, [
+          dots,
+          Object.assign(row("cancel_order"), { settleMs: 100 }),
+        ])
+        expect(presentedSheets(session.root)).toHaveLength(0)
+        expect(text(session)).toContain(copy(env, "are_you_sure_cancel"))
+      } finally {
+        session.unmount()
+      }
+    }
+  )
+
+  it.each(PARITY_MATRIX)(
+    "the cancelled card, or the error, opens once the confirm has gone [$language $platform]",
+    async (env) => {
+      for (const [api, shows] of [
+        [{ cancelJob: { data: {} } }, "order_cancelled"],
+        [
+          { cancelJob: { error: { status: 500, data: {} } } },
+          "an_error_occurred",
+        ],
+      ] as const) {
+        const session = await open(
+          { state: "outcome", job: FOOD_ACCEPTED, api },
+          env
+        )
+        try {
+          await run(session, env, [...cancelOrder, wait(SETTLED)])
+          holdModalDismiss(true)
+          await run(session, env, [titled("yes")])
+          expect(sent(session, "cancelJob")).toHaveLength(1)
+          expect(confirmCard(session, env).props.isVisible).toBe(false)
+          if (env.platform === "ios") {
+            expect(text(session)).not.toContain(copy(env, shows))
+          }
+          await session.act(() => deliverHeldDismiss(session.root), SETTLED)
+          expect(text(session)).toContain(copy(env, shows))
+        } finally {
+          holdModalDismiss(false)
+          session.unmount()
+        }
       }
     }
   )

@@ -133,13 +133,12 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
   const [isCancelConfirmVisible, setCancelConfirmVisible] = useState(false)
   const [isCancelFeedbackVisible, setCancelFeedbackVisible] = useState(false)
   const [isCancelErrorVisible, setCancelErrorVisible] = useState(false)
-  // The confirm's handoff to the reasons waits for the confirm to be GONE
-  // (its onModalHide): a modal presented while another is still fading out
-  // can fail to show on iOS, or leave an invisible window over the screen.
-  // The reasons card stays up while its request is out (the confirm rule);
-  // then it closes, and a failure's error opens at once: the pop-up slot
-  // presents it only once the reasons card has gone.
-  const openFeedbackAfterConfirmHideRef = useRef(false)
+  // Each card opens as the one before it closes (the menu sheet, the
+  // confirm, the reasons, a failure's error), and the pop-up slot presents it
+  // only once that one has gone: a modal presented while another is still
+  // fading out can fail to show on iOS, or leave an invisible window over the
+  // screen. The reasons card stays up while its request is out (the confirm
+  // rule).
   const cancel = useCancelJob({
     jobId: context.jobId ?? 0,
     onSuccess: () => {
@@ -1577,8 +1576,10 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
           rows drop out once there is no active job; block and report stay, so
           a direct message still opens a useful menu.
 
-          Every row waits out the sheet's dismissal before presenting its own
-          modal — back-to-back native presentations collide otherwise. */}
+          A row that presents another sheet waits out this one's dismissal
+          first — back-to-back native presentations collide otherwise. Cancel's
+          confirm is a pop-up, which the pop-up slot presents only once the
+          sheet has gone. */}
       <JobMenuSheet
         isVisible={isMenuVisible}
         onClose={() => setMenuVisible(false)}
@@ -1595,7 +1596,7 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
           context.jobId && !context.isJobInactive
             ? () => {
                 setMenuVisible(false)
-                setTimeout(() => setCancelConfirmVisible(true), 400)
+                setCancelConfirmVisible(true)
               }
             : undefined
         }
@@ -1617,16 +1618,10 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
         titleBtn={t("yes")}
         titleBtnSecond={t("no")}
         onPress={() => {
-          openFeedbackAfterConfirmHideRef.current = true
           setCancelConfirmVisible(false)
+          setCancelFeedbackVisible(true)
         }}
         onPressSecond={() => setCancelConfirmVisible(false)}
-        onModalHide={() => {
-          if (openFeedbackAfterConfirmHideRef.current) {
-            openFeedbackAfterConfirmHideRef.current = false
-            setCancelFeedbackVisible(true)
-          }
-        }}
         titleType={{ size: 14, leading: px(22) }}
         titleStyle={styles.mainModalTitle}
         modalStyle={styles.mainModalModal}

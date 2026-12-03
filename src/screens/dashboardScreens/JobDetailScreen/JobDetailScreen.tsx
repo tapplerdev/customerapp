@@ -165,10 +165,11 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
 
   // Cancel moved out of the page body and behind the header's ••• menu. Uses
   // the app's own confirm dialog — the same MainModal the regular-service
-  // cancel opens — rather than a native Alert.
+  // cancel opens — rather than a native Alert. The pop-up slot presents it
+  // only once the menu sheet has gone.
   const handleCancelFoodOrder = () => {
     setFoodMenuVisible(false)
-    setTimeout(() => setCancelModalVisible(true), 400)
+    setCancelModalVisible(true)
   }
 
   // Was fire-and-forget: the mutation was triggered, the modal closed, and
@@ -178,21 +179,8 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
   // pay-on-delivery that means food arriving to be paid for. So: await it, and
   // say which of the three things happened.
   // Yes keeps the "are you sure" card up, its dots on and No held, until the
-  // request settles (the confirm rule). Then the card closes, and the outcome
-  // opens only once it is gone: a card presented while another is still
-  // fading out never shows on iOS.
-  const foodConfirmGoneRef = useRef(true)
-  const afterFoodConfirmGoneRef = useRef<(() => void) | null>(null)
-  const runAfterFoodConfirmGone = (next: () => void) => {
-    if (foodConfirmGoneRef.current) next()
-    else afterFoodConfirmGoneRef.current = next
-  }
-  const handleFoodConfirmHidden = () => {
-    foodConfirmGoneRef.current = true
-    const next = afterFoodConfirmGoneRef.current
-    afterFoodConfirmGoneRef.current = null
-    next?.()
-  }
+  // request settles (the confirm rule). Then the card closes and the outcome
+  // opens at once: the pop-up slot presents it only once the card has gone.
   const confirmCancelFoodOrder = useCallback(async () => {
     if (isCancellingFood) return
     setCancellingFood(true)
@@ -240,14 +228,14 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
     } finally {
       setCancellingFood(false)
     }
-    foodConfirmGoneRef.current = false
     setCancelModalVisible(false)
-    runAfterFoodConfirmGone(outcome)
+    outcome()
   }, [isCancellingFood, cancelJobForRescue, jobId, t])
 
-  // What follows the find-pros card (the prefilled flow, or the error) runs
-  // once the card is gone (its onModalHide), never in the same tick as the
-  // close: an error card presented then never shows on iOS.
+  // The prefilled flow after the find-pros card runs once the card is gone
+  // (its onModalHide): navigating while it is still fading out pulls its
+  // window out from under the dismissal. A failure's error opens at once:
+  // the pop-up slot presents it only once the card has gone.
   const afterFindProsHiddenRef = useRef<(() => void) | null>(null)
   const handleFindProsHidden = () => {
     const next = afterFindProsHiddenRef.current
@@ -269,20 +257,19 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
       afterFindProsHiddenRef.current = () => repostFromJob(jobId)
       setFindProsModalVisible(false)
     } catch {
-      afterFindProsHiddenRef.current = () => setErrorModalVisible(true)
       setFindProsModalVisible(false)
+      setErrorModalVisible(true)
     } finally {
       setRescueBusy(false)
     }
   }, [isRescueBusy, cancelJobForRescue, jobId, repostFromJob])
 
-  // The confirm's handoff to the reasons waits for the confirm to be GONE
-  // (its onModalHide): a modal presented while another is still fading out
-  // can fail to show on iOS, or leave an invisible window over the screen.
-  // The reasons card stays up while its request is out (the confirm rule);
-  // then it closes and the outcome opens at once, and the pop-up slot
-  // presents it only once the reasons card has gone.
-  const openFeedbackAfterConfirmHideRef = useRef(false)
+  // Each card of the cancel flow opens as the one before it closes (the
+  // confirm, then the reasons, then the outcome), and the pop-up slot
+  // presents it only once that one has gone: a modal presented while another
+  // is still fading out can fail to show on iOS, or leave an invisible window
+  // over the screen. The reasons card stays up while its request is out (the
+  // confirm rule).
   const cancel = useCancelJob({
     jobId,
     onSuccess: () => {
@@ -748,7 +735,6 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
             titleBtnSecond={t("no")}
             onPress={confirmCancelFoodOrder}
             onPressSecond={() => setCancelModalVisible(false)}
-            onModalHide={handleFoodConfirmHidden}
             isLoading={isCancellingFood}
             titleType={{ size: 14, leading: px(22) }}
             titleStyle={styles.mainModalTitle}
@@ -1096,16 +1082,10 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
           titleBtn={t("yes")}
           titleBtnSecond={t("no")}
           onPress={() => {
-            openFeedbackAfterConfirmHideRef.current = true
             setCancelModalVisible(false)
+            setCancelFeedbackVisible(true)
           }}
           onPressSecond={() => setCancelModalVisible(false)}
-          onModalHide={() => {
-            if (openFeedbackAfterConfirmHideRef.current) {
-              openFeedbackAfterConfirmHideRef.current = false
-              setCancelFeedbackVisible(true)
-            }
-          }}
           titleType={{ size: 14, leading: px(22) }}
           titleStyle={styles.mainModalTitle}
           modalStyle={styles.mainModalModal}
@@ -1154,7 +1134,7 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
             localJob?.status === "active"
               ? () => {
                   setMenuVisible(false)
-                  setTimeout(() => setCancelModalVisible(true), 400)
+                  setCancelModalVisible(true)
                 }
               : undefined
           }

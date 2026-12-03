@@ -720,6 +720,41 @@ describe("MessagesDetailsScreen, the sheets", () => {
     JSON.stringify(session.tree())
 
   it.each(envs)(
+    "the menu's Cancel opens the confirm as soon as the menu has gone, and Yes the reasons once the confirm has [$env.language $env.platform]",
+    async ({ env }) => {
+      const session = await open(WITH_OFFER_CASE, env)
+      try {
+        await session.act(() => {
+          dots(session.root).props.onPress()
+        })
+        await session.act(() => {
+          pressContaining(session.root, copy(env, "cancel_service_request"))
+        }, 100)
+        expect(confirmVisible(session.root, env)).toBe(true)
+        expect(shown(session)).toContain(copy(env, "are_you_sure_cancel"))
+        await session.settle(3000)
+        // On iOS the reasons wait for the end of the confirm's close (its
+        // hide report, held back here while the fade would run).
+        holdModalDismiss(true)
+        await session.act(() => {
+          pressTitled(session.root, copy(env, "yes"))
+        })
+        expect(confirmVisible(session.root, env)).toBe(false)
+        if (env.platform === "ios") {
+          expect(shown(session)).not.toContain(
+            copy(env, "your_opinion_matters")
+          )
+        }
+        await session.act(() => deliverHeldDismiss(session.root), 3000)
+        expect(shown(session)).toContain(copy(env, "your_opinion_matters"))
+      } finally {
+        holdModalDismiss(false)
+        session.unmount()
+      }
+    }
+  )
+
+  it.each(envs)(
     "Cancel, then Submit: the request is cancelled with the reason, the reasons card closes and the chat stays [$env.language $env.platform]",
     async ({ env }) => {
       const session = await open(withCancel({ data: {} }), env)
