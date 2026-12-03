@@ -133,13 +133,13 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
   const [isCancelConfirmVisible, setCancelConfirmVisible] = useState(false)
   const [isCancelFeedbackVisible, setCancelFeedbackVisible] = useState(false)
   const [isCancelErrorVisible, setCancelErrorVisible] = useState(false)
-  // The handoffs wait for each card to be GONE (its onModalHide): a modal
-  // presented while another is still fading out can fail to show on iOS, or
-  // leave an invisible window over the screen. The feedback card cannot be
-  // closed while the request is in flight, so it is still up when the result
-  // lands.
+  // The confirm's handoff to the reasons waits for the confirm to be GONE
+  // (its onModalHide): a modal presented while another is still fading out
+  // can fail to show on iOS, or leave an invisible window over the screen.
+  // The reasons card stays up while its request is out (the confirm rule);
+  // then it closes, and a failure's error opens at once: the pop-up slot
+  // presents it only once the reasons card has gone.
   const openFeedbackAfterConfirmHideRef = useRef(false)
-  const showErrorAfterFeedbackHideRef = useRef(false)
   const cancel = useCancelJob({
     jobId: context.jobId ?? 0,
     onSuccess: () => {
@@ -151,8 +151,8 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
       // Popping would hide exactly the screen that shows the outcome.
     },
     onError: () => {
-      showErrorAfterFeedbackHideRef.current = true
       setCancelFeedbackVisible(false)
+      setCancelErrorVisible(true)
     },
   })
   // Warm the history in the background so the sheet's first open renders
@@ -1635,12 +1635,6 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
       <CancelJobFeedbackModal
         isVisible={isCancelFeedbackVisible}
         onClose={() => setCancelFeedbackVisible(false)}
-        onModalHide={() => {
-          if (showErrorAfterFeedbackHideRef.current) {
-            showErrorAfterFeedbackHideRef.current = false
-            setCancelErrorVisible(true)
-          }
-        }}
         cancel={cancel}
       />
 

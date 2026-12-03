@@ -276,13 +276,13 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
     }
   }, [isRescueBusy, cancelJobForRescue, jobId, repostFromJob])
 
-  // The cancel flow's handoffs wait for each card to be GONE (its
-  // onModalHide): a modal presented while another is still fading out can
-  // fail to show on iOS, or leave an invisible window over the screen. The
-  // feedback card cannot be closed while the request is in flight, so it is
-  // still up when the result lands.
+  // The confirm's handoff to the reasons waits for the confirm to be GONE
+  // (its onModalHide): a modal presented while another is still fading out
+  // can fail to show on iOS, or leave an invisible window over the screen.
+  // The reasons card stays up while its request is out (the confirm rule);
+  // then it closes and the outcome opens at once, and the pop-up slot
+  // presents it only once the reasons card has gone.
   const openFeedbackAfterConfirmHideRef = useRef(false)
-  const afterFeedbackHideRef = useRef<(() => void) | null>(null)
   const cancel = useCancelJob({
     jobId,
     onSuccess: () => {
@@ -290,19 +290,14 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
       // pushed this screen, so the request just quietly changed state behind
       // the customer with nothing to confirm an irreversible action had landed
       // — and where they ended up depended on how they got here.
-      afterFeedbackHideRef.current = () => setCancelledModalVisible(true)
       setCancelFeedbackVisible(false)
+      setCancelledModalVisible(true)
     },
     onError: () => {
-      afterFeedbackHideRef.current = () => setErrorModalVisible(true)
       setCancelFeedbackVisible(false)
+      setErrorModalVisible(true)
     },
   })
-  const handleCancelFeedbackHide = () => {
-    const next = afterFeedbackHideRef.current
-    afterFeedbackHideRef.current = null
-    next?.()
-  }
 
   const handleCancelledAcknowledged = useCallback(() => {
     setCancelledModalVisible(false)
@@ -1140,7 +1135,6 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
         <CancelJobFeedbackModal
           isVisible={isCancelFeedbackVisible}
           onClose={() => setCancelFeedbackVisible(false)}
-          onModalHide={handleCancelFeedbackHide}
           cancel={cancel}
         />
 

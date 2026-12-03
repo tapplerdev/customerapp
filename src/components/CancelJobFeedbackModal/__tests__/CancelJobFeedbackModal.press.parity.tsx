@@ -35,7 +35,6 @@ describe.each(PARITY_MATRIX)(
           React.createElement(Modal, {
             isVisible: true,
             onClose,
-            onModalHide: () => undefined,
             cancel,
           })
         return { default: Harness }
