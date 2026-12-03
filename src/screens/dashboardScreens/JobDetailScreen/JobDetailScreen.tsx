@@ -1093,14 +1093,14 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
           up with its dots, No held, until the cancel settles. */}
         <MainModal
           isVisible={isFindProsModalVisible}
-          onClose={() => !isRescueBusy && setFindProsModalVisible(false)}
+          onClose={() => setFindProsModalVisible(false)}
           title={t("find_other_pros")}
           descr={t("find_other_pros_confirm_descr")}
           isBtnsTwo
           titleBtn={t("yes")}
           titleBtnSecond={t("no")}
           onPress={handleConfirmFindOtherPros}
-          onPressSecond={() => !isRescueBusy && setFindProsModalVisible(false)}
+          onPressSecond={() => setFindProsModalVisible(false)}
           isLoading={isRescueBusy}
           onModalHide={handleFindProsHidden}
           titleType={{ size: 14, leading: px(22) }}
