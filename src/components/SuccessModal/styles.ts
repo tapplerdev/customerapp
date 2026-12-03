@@ -17,7 +17,4 @@ export default StyleSheet.create({
   text2: {
     marginTop: 7,
   },
-  button: {
-    marginTop: 17,
-  },
 })

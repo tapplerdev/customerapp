@@ -754,8 +754,6 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
             isLoading={isCancellingFood}
             titleType={{ size: 14, leading: px(22) }}
             titleStyle={styles.mainModalTitle}
-            btnsStyle={styles.mainModalBtns}
-            btnsWrapperStyle={[a.mt_20, styles.mainModalBtnsWrapper]}
             modalStyle={styles.mainModalModal}
           />
           <JobMenuSheet
@@ -807,7 +805,6 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
             titleBtn={t("done")}
             titleType={{ size: 14, leading: px(22) }}
             titleStyle={styles.mainModalTitle}
-            actionBtnStyle={styles.mainModalBtns}
             modalStyle={styles.mainModalModal}
           />
           <ErrorModal
@@ -1088,7 +1085,6 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
           titleBtn={t("done")}
           titleType={{ size: 14, leading: px(22) }}
           titleStyle={styles.mainModalTitle}
-          actionBtnStyle={styles.mainModalBtns}
           modalStyle={styles.mainModalModal}
         />
 
@@ -1114,8 +1110,6 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
           }}
           titleType={{ size: 14, leading: px(22) }}
           titleStyle={styles.mainModalTitle}
-          btnsStyle={styles.mainModalBtns}
-          btnsWrapperStyle={[a.mt_20, styles.mainModalBtnsWrapper]}
           modalStyle={styles.mainModalModal}
         />
 
@@ -1134,8 +1128,6 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
           onModalHide={handleFindProsHidden}
           titleType={{ size: 14, leading: px(22) }}
           titleStyle={styles.mainModalTitle}
-          btnsStyle={styles.mainModalBtns}
-          btnsWrapperStyle={[a.mt_20, styles.mainModalBtnsWrapper]}
           modalStyle={styles.mainModalModal}
         />
 

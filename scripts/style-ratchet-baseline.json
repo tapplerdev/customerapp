@@ -20,7 +20,7 @@
   ],
   "totals": {
     "className": 0,
-    "px": 111,
+    "px": 110,
     "legacy": 264,
     "familySystem": 15,
     "colorLiteral": 145,
@@ -34,14 +34,14 @@
   },
   "directories": {
     "src": {
-      "px": 111,
+      "px": 110,
       "legacy": 264,
       "familySystem": 15,
       "colorLiteral": 145,
       "bridge": 5
     },
     "src/components": {
-      "px": 30,
+      "px": 29,
       "legacy": 49,
       "familySystem": 1,
       "colorLiteral": 57,
@@ -145,7 +145,7 @@
       "colorLiteral": 1
     },
     "src/components/SuccessModal": {
-      "px": 2
+      "px": 1
     },
     "src/components/SystemEventBubble": {
       "px": 1
@@ -496,7 +496,7 @@
       "colorLiteral": 1
     },
     "src/components/SuccessModal/SuccessModal.tsx": {
-      "px": 2
+      "px": 1
     },
     "src/components/SystemEventBubble/SystemEventBubble.tsx": {
       "px": 1

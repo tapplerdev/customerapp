@@ -170,8 +170,6 @@ const ViewAddressScreen: React.FC<Props> = ({ route, navigation }) => {
         onPressSecond={() => setDeleteModalVisible(false)}
         isLoading={isDeleting}
         modalStyle={styles.mainModalModal}
-        btnsStyle={styles.mainModalBtns}
-        btnsWrapperStyle={[a.mt_20, styles.mainModalBtnsWrapper]}
       />
     </SafeAreaView>
   )

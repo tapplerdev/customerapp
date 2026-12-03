@@ -15,7 +15,7 @@ interface Props {
   onClose: () => void
   onModalHide: () => void
   onPress: () => void
-  /** Sign-out in flight: both buttons disabled, Yes spinning (MainModal). */
+  /** Sign-out in flight: both buttons disabled, Yes showing its dots. */
   isLoading?: boolean
 }
 
@@ -50,12 +50,8 @@ const LogoutModal: React.FC<Props> = ({
           <LogoutDoorIcon width={36} height={42} />
         </DmView>
       }
-      btnsWrapperStyle={[a.mt_22, a.px_4]}
-      btnsStyle={styles.containerBtns}
       radius={10}
       cardStyle={[a.m_0, a.px_40, styles.containerCard]}
-      secondBtnStyle={styles.containerSecondBtn}
-      secondBtnTextStyle={styles.containerSecondBtnText}
       onPress={onPress}
       isLoading={isLoading}
     />
