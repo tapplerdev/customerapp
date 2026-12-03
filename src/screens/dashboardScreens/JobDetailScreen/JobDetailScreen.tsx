@@ -165,10 +165,11 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
 
   // Cancel moved out of the page body and behind the header's ••• menu. Uses
   // the app's own confirm dialog — the same MainModal the regular-service
-  // cancel opens — rather than a native Alert.
+  // cancel opens — rather than a native Alert. The pop-up slot presents it
+  // only once the menu sheet has gone.
   const handleCancelFoodOrder = () => {
     setFoodMenuVisible(false)
-    setTimeout(() => setCancelModalVisible(true), 400)
+    setCancelModalVisible(true)
   }
 
   // Was fire-and-forget: the mutation was triggered, the modal closed, and
@@ -177,26 +178,12 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
   // while the customer walked away believing it was cancelled, and on
   // pay-on-delivery that means food arriving to be paid for. So: await it, and
   // say which of the three things happened.
-  // The outcome opens only once the "are you sure" card is gone: the request
-  // can come back while it is still fading out (a fast 409, offline), and a
-  // card presented then never shows on iOS.
-  const foodConfirmGoneRef = useRef(true)
-  const afterFoodConfirmGoneRef = useRef<(() => void) | null>(null)
-  const runAfterFoodConfirmGone = (next: () => void) => {
-    if (foodConfirmGoneRef.current) next()
-    else afterFoodConfirmGoneRef.current = next
-  }
-  const handleFoodConfirmHidden = () => {
-    foodConfirmGoneRef.current = true
-    const next = afterFoodConfirmGoneRef.current
-    afterFoodConfirmGoneRef.current = null
-    next?.()
-  }
+  // Yes keeps the "are you sure" card up, its dots on and No held, until the
+  // request settles (the confirm rule). Then the card closes and the outcome
+  // opens at once: the pop-up slot presents it only once the card has gone.
   const confirmCancelFoodOrder = useCallback(async () => {
     if (isCancellingFood) return
     setCancellingFood(true)
-    foodConfirmGoneRef.current = false
-    setCancelModalVisible(false)
     try {
       await cancelJobForRescue({
         jobId,
@@ -206,7 +193,8 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
         // cancellation apart from any other free-text reason.
         reasons: [CUSTOMER_CANCELLED_FOOD_ORDER],
       }).unwrap()
-      runAfterFoodConfirmGone(() => setCancelledModalVisible(true))
+      setCancelModalVisible(false)
+      setCancelledModalVisible(true)
     } catch (e) {
       // 409 is the server saying the kitchen already started — the one failure
       // the customer can actually understand and act on, so it gets its own
@@ -233,18 +221,18 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
         : status === 409
           ? t("food_order_already_preparing")
           : t("an_error_occurred")
-      runAfterFoodConfirmGone(() => {
-        setFoodCancelError(message)
-        setErrorModalVisible(true)
-      })
+      setCancelModalVisible(false)
+      setFoodCancelError(message)
+      setErrorModalVisible(true)
     } finally {
       setCancellingFood(false)
     }
   }, [isCancellingFood, cancelJobForRescue, jobId, t])
 
-  // What follows the find-pros card (the prefilled flow, or the error) runs
-  // once the card is gone (its onModalHide), never in the same tick as the
-  // close: an error card presented then never shows on iOS.
+  // The prefilled flow after the find-pros card runs once the card is gone
+  // (its onModalHide): navigating while it is still fading out pulls its
+  // window out from under the dismissal. A failure's error opens at once:
+  // the pop-up slot presents it only once the card has gone.
   const afterFindProsHiddenRef = useRef<(() => void) | null>(null)
   const handleFindProsHidden = () => {
     const next = afterFindProsHiddenRef.current
@@ -266,20 +254,19 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
       afterFindProsHiddenRef.current = () => repostFromJob(jobId)
       setFindProsModalVisible(false)
     } catch {
-      afterFindProsHiddenRef.current = () => setErrorModalVisible(true)
       setFindProsModalVisible(false)
+      setErrorModalVisible(true)
     } finally {
       setRescueBusy(false)
     }
   }, [isRescueBusy, cancelJobForRescue, jobId, repostFromJob])
 
-  // The cancel flow's handoffs wait for each card to be GONE (its
-  // onModalHide): a modal presented while another is still fading out can
-  // fail to show on iOS, or leave an invisible window over the screen. The
-  // feedback card cannot be closed while the request is in flight, so it is
-  // still up when the result lands.
-  const openFeedbackAfterConfirmHideRef = useRef(false)
-  const afterFeedbackHideRef = useRef<(() => void) | null>(null)
+  // Each card of the cancel flow opens as the one before it closes (the
+  // confirm, then the reasons, then the outcome), and the pop-up slot
+  // presents it only once that one has gone: a modal presented while another
+  // is still fading out can fail to show on iOS, or leave an invisible window
+  // over the screen. The reasons card stays up while its request is out (the
+  // confirm rule).
   const cancel = useCancelJob({
     jobId,
     onSuccess: () => {
@@ -287,19 +274,14 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
       // pushed this screen, so the request just quietly changed state behind
       // the customer with nothing to confirm an irreversible action had landed
       // — and where they ended up depended on how they got here.
-      afterFeedbackHideRef.current = () => setCancelledModalVisible(true)
       setCancelFeedbackVisible(false)
+      setCancelledModalVisible(true)
     },
     onError: () => {
-      afterFeedbackHideRef.current = () => setErrorModalVisible(true)
       setCancelFeedbackVisible(false)
+      setErrorModalVisible(true)
     },
   })
-  const handleCancelFeedbackHide = () => {
-    const next = afterFeedbackHideRef.current
-    afterFeedbackHideRef.current = null
-    next?.()
-  }
 
   const handleCancelledAcknowledged = useCallback(() => {
     setCancelledModalVisible(false)
@@ -750,12 +732,9 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
             titleBtnSecond={t("no")}
             onPress={confirmCancelFoodOrder}
             onPressSecond={() => setCancelModalVisible(false)}
-            onModalHide={handleFoodConfirmHidden}
             isLoading={isCancellingFood}
             titleType={{ size: 14, leading: px(22) }}
             titleStyle={styles.mainModalTitle}
-            btnsStyle={styles.mainModalBtns}
-            btnsWrapperStyle={[a.mt_20, styles.mainModalBtnsWrapper]}
             modalStyle={styles.mainModalModal}
           />
           <JobMenuSheet
@@ -807,7 +786,6 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
             titleBtn={t("done")}
             titleType={{ size: 14, leading: px(22) }}
             titleStyle={styles.mainModalTitle}
-            actionBtnStyle={styles.mainModalBtns}
             modalStyle={styles.mainModalModal}
           />
           <ErrorModal
@@ -1088,7 +1066,6 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
           titleBtn={t("done")}
           titleType={{ size: 14, leading: px(22) }}
           titleStyle={styles.mainModalTitle}
-          actionBtnStyle={styles.mainModalBtns}
           modalStyle={styles.mainModalModal}
         />
 
@@ -1102,40 +1079,32 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
           titleBtn={t("yes")}
           titleBtnSecond={t("no")}
           onPress={() => {
-            openFeedbackAfterConfirmHideRef.current = true
             setCancelModalVisible(false)
+            setCancelFeedbackVisible(true)
           }}
           onPressSecond={() => setCancelModalVisible(false)}
-          onModalHide={() => {
-            if (openFeedbackAfterConfirmHideRef.current) {
-              openFeedbackAfterConfirmHideRef.current = false
-              setCancelFeedbackVisible(true)
-            }
-          }}
           titleType={{ size: 14, leading: px(22) }}
           titleStyle={styles.mainModalTitle}
-          btnsStyle={styles.mainModalBtns}
-          btnsWrapperStyle={[a.mt_20, styles.mainModalBtnsWrapper]}
           modalStyle={styles.mainModalModal}
         />
 
         {/* Find-other-pros confirmation: the cancel is irreversible, so say
-          exactly what happens in plain words before firing it */}
+          exactly what happens in plain words before firing it. Yes keeps it
+          up with its dots, No held, until the cancel settles. */}
         <MainModal
           isVisible={isFindProsModalVisible}
-          onClose={() => !isRescueBusy && setFindProsModalVisible(false)}
+          onClose={() => setFindProsModalVisible(false)}
           title={t("find_other_pros")}
           descr={t("find_other_pros_confirm_descr")}
           isBtnsTwo
           titleBtn={t("yes")}
           titleBtnSecond={t("no")}
           onPress={handleConfirmFindOtherPros}
-          onPressSecond={() => !isRescueBusy && setFindProsModalVisible(false)}
+          onPressSecond={() => setFindProsModalVisible(false)}
+          isLoading={isRescueBusy}
           onModalHide={handleFindProsHidden}
           titleType={{ size: 14, leading: px(22) }}
           titleStyle={styles.mainModalTitle}
-          btnsStyle={styles.mainModalBtns}
-          btnsWrapperStyle={[a.mt_20, styles.mainModalBtnsWrapper]}
           modalStyle={styles.mainModalModal}
         />
 
@@ -1143,7 +1112,6 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
         <CancelJobFeedbackModal
           isVisible={isCancelFeedbackVisible}
           onClose={() => setCancelFeedbackVisible(false)}
-          onModalHide={handleCancelFeedbackHide}
           cancel={cancel}
         />
 
@@ -1163,7 +1131,7 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
             localJob?.status === "active"
               ? () => {
                   setMenuVisible(false)
-                  setTimeout(() => setCancelModalVisible(true), 400)
+                  setCancelModalVisible(true)
                 }
               : undefined
           }

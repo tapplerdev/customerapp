@@ -148,6 +148,12 @@ const CASES: Case[] = [
 
 const rows = rowsByPlatform(CASES, PARITY_MATRIX)
 
+/*
+ * The rows that show a pop-up with shared MainModal's own buttons were
+ * captured again on a8c369b, when those buttons became shared's ModalButtons
+ * (a full-width 44pt single, a pair of 40pt halves). Every other row is as it
+ * was.
+ */
 describe("RegisterScreen, captured from the unconverted code", () => {
   it.each(rows)(
     "$state [$env.language $env.platform]",

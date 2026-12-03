@@ -5,7 +5,11 @@ import { describe, expect, it } from "@jest/globals"
 import {
   BOTTOM_GAP_INSETS,
   copy,
+  deliverHeldDismiss,
+  holdModalDismiss,
+  only,
   openScreen,
+  presentedSheets,
   pressIcon,
   pressText,
   pressTitled,
@@ -101,7 +105,8 @@ const withStickers = (job: JobType, subscriptions: object[]): JobType => {
 }
 const load = () => require("../JobDetailScreen")
 
-// No ActionBtn in this body: its modals' buttons are ds Buttons in MainModal.
+// No ActionBtn in this body: its modals' buttons are shared's ModalButtons in
+// MainModal.
 const BUTTON: ParityAllowance[] = []
 
 // iOS holds a card in its present until UIKit reports it (the kit's Modal
@@ -271,6 +276,13 @@ const options = (entry: Case, env: ParityEnv) => ({
   route: { name: NAME, params: { jobId: entry.job.id } },
 })
 
+/*
+ * The rows that show a pop-up with shared MainModal's own buttons were
+ * captured again on a8c369b, when those buttons became shared's ModalButtons
+ * (a full-width 44pt single, a pair of 40pt halves). The "cancelling" rows
+ * were captured again on 805b36c, where the confirm stays up with its dots
+ * while the cancel is out. Every other row is as it was.
+ */
 describe("JobDetailScreen's food order, captured from the unconverted code", () => {
   it.each(rows)("$state [$env.language $env.platform]", async (entry) => {
     const tree = await treeAfter(load, options(entry, entry.env), entry.env, [
@@ -419,6 +431,109 @@ describe("JobDetailScreen's food order: presses", () => {
         expect(actions(yes).at(-1)!.type).toBe("GO_BACK")
       } finally {
         yes.unmount()
+      }
+    }
+  )
+
+  // The "are you sure" card, by its title.
+  const confirmCard = (session: Session, env: ParityEnv) =>
+    only(
+      session.root,
+      (node) =>
+        typeof node.type !== "string" &&
+        node.props.title === copy(env, "are_you_sure_cancel") &&
+        typeof node.props.isVisible === "boolean",
+      "the cancel confirmation"
+    )
+
+  it.each(PARITY_MATRIX)(
+    "Yes keeps the card up with its dots until the cancel settles, No held; a failure closes it, then says so [$language $platform]",
+    async (env) => {
+      const pending = await open(
+        { state: "pending", job: FOOD_ACCEPTED, api: { cancelJob: "loading" } },
+        env
+      )
+      try {
+        await run(pending, env, confirm)
+        expect(sent(pending, "cancelJob")).toHaveLength(1)
+        expect(confirmCard(pending, env).props.isVisible).toBe(true)
+        expect(confirmCard(pending, env).props.isLoading).toBe(true)
+        expect(text(pending)).toContain(copy(env, "are_you_sure_cancel"))
+        expect(() => pressTitled(pending.root, copy(env, "no"))).toThrow(
+          /disabled/
+        )
+      } finally {
+        pending.unmount()
+      }
+      const failed = await open(
+        {
+          state: "failed",
+          job: FOOD_ACCEPTED,
+          api: { cancelJob: { error: { status: 500, data: {} } } },
+        },
+        env
+      )
+      try {
+        await run(failed, env, confirm)
+        expect(confirmCard(failed, env).props.isVisible).toBe(false)
+        expect(text(failed)).not.toContain(copy(env, "are_you_sure_cancel"))
+        expect(text(failed)).toContain(copy(env, "an_error_occurred"))
+      } finally {
+        failed.unmount()
+      }
+    }
+  )
+
+  // The cards' handoffs. The menu's Cancel opens the confirm as soon as the
+  // menu sheet has gone, and the outcome opens only once the confirm has
+  // gone: on iOS, the end of its close (its hide report, held back below
+  // while the fade would run).
+  it.each(PARITY_MATRIX)(
+    "the menu's Cancel opens the confirm as soon as the menu has gone [$language $platform]",
+    async (env) => {
+      const session = await open({ state: "menu", job: FOOD_ACCEPTED }, env)
+      try {
+        await run(session, env, [
+          dots,
+          Object.assign(row("cancel_order"), { settleMs: 100 }),
+        ])
+        expect(presentedSheets(session.root)).toHaveLength(0)
+        expect(text(session)).toContain(copy(env, "are_you_sure_cancel"))
+      } finally {
+        session.unmount()
+      }
+    }
+  )
+
+  it.each(PARITY_MATRIX)(
+    "the cancelled card, or the error, opens once the confirm has gone [$language $platform]",
+    async (env) => {
+      for (const [api, shows] of [
+        [{ cancelJob: { data: {} } }, "order_cancelled"],
+        [
+          { cancelJob: { error: { status: 500, data: {} } } },
+          "an_error_occurred",
+        ],
+      ] as const) {
+        const session = await open(
+          { state: "outcome", job: FOOD_ACCEPTED, api },
+          env
+        )
+        try {
+          await run(session, env, [...cancelOrder, wait(SETTLED)])
+          holdModalDismiss(true)
+          await run(session, env, [titled("yes")])
+          expect(sent(session, "cancelJob")).toHaveLength(1)
+          expect(confirmCard(session, env).props.isVisible).toBe(false)
+          if (env.platform === "ios") {
+            expect(text(session)).not.toContain(copy(env, shows))
+          }
+          await session.act(() => deliverHeldDismiss(session.root), SETTLED)
+          expect(text(session)).toContain(copy(env, shows))
+        } finally {
+          holdModalDismiss(false)
+          session.unmount()
+        }
       }
     }
   )

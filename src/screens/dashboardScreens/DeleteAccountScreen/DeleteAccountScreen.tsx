@@ -130,8 +130,6 @@ const DeleteAccountScreen: React.FC<Props> = ({ navigation }) => {
         onPressSecond={() => setModalVisible(false)}
         titleType={{ size: 14, leading: px(22) }}
         titleStyle={styles.mainModalTitle}
-        btnsStyle={styles.mainModalBtns}
-        btnsWrapperStyle={[a.mt_20, styles.mainModalBtnsWrapper]}
         modalStyle={styles.mainModalModal}
       />
     </SafeAreaView>

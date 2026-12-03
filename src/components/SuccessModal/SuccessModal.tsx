@@ -2,7 +2,7 @@ import React from "react"
 import { useTranslation } from "react-i18next"
 
 import { MainModal } from "@tappler/shared/src/components"
-import { Button, a, px } from "@tappler/shared/src/ds"
+import { px } from "@tappler/shared/src/ds"
 
 import BigCheckIcon from "assets/icons/check-mark-big.svg"
 import styles from "./styles"
@@ -39,15 +39,8 @@ const SuccessModal: React.FC<Props> = ({
       cardStyle={styles.card}
       titleStyle={styles.text}
       descrStyle={styles.text2}
-      childrenBottom={
-        <Button
-          size={px(41)}
-          label="sm"
-          style={[styles.button, a.w_full]}
-          title={t("OK")}
-          onPress={onClose}
-        />
-      }
+      titleBtn={t("OK")}
+      onPress={onClose}
     />
   )
 }

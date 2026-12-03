@@ -23,11 +23,6 @@ type CancelState = {
 interface Props {
   isVisible: boolean
   onClose: () => void
-  /** The card has finished closing. Whatever comes next (the cancelled
-   *  confirmation, the error) opens from here, not beside the close: a
-   *  modal presented while this one is still fading out can fail to show on
-   *  iOS, or leave an invisible window over the screen. */
-  onModalHide?: () => void
   /** The useCancelJob return value. The hook stays with the caller so each
    *  screen owns what happens after a successful cancel. */
   cancel: CancelState
@@ -45,12 +40,12 @@ interface Props {
 const CancelJobFeedbackModal: React.FC<Props> = ({
   isVisible,
   onClose,
-  onModalHide,
   cancel,
 }) => {
   const { t } = useTranslation()
   // Nothing closes the card while the cancel is in flight, so it is still up
-  // when the result lands and the caller's onModalHide handoff always runs.
+  // when the result lands (the confirm rule): the caller closes it then and
+  // opens what follows, which the pop-up slot holds until it has gone.
   const close = cancel.isSubmitting ? undefined : onClose
 
   return (
@@ -60,7 +55,6 @@ const CancelJobFeedbackModal: React.FC<Props> = ({
       onClose={onClose}
       preventBackdropPressable={cancel.isSubmitting}
       onBackButtonPress={close}
-      onModalHide={onModalHide}
       modalStyle={[a.px_0, a.items_center]}
       /*
        * The reason field is MULTILINE, so its return key inserts a newline

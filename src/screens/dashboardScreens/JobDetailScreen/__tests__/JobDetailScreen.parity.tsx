@@ -5,6 +5,9 @@ import { describe, expect, it } from "@jest/globals"
 import {
   BOTTOM_GAP_INSETS,
   copy,
+  deliverHeldDismiss,
+  holdModalDismiss,
+  only,
   openScreen,
   presentedSheets,
   pressIcon,
@@ -96,8 +99,8 @@ const NAME = "JobDetailScreen"
  */
 const load = () => require("../JobDetailScreen")
 
-// None of the screen's own buttons is an ActionBtn (its modals' are ds Buttons
-// already, in MainModal), so no row opts into a Button allowance.
+// None of the screen's own buttons is an ActionBtn (its modals' are shared's
+// ModalButtons, in MainModal), so no row opts into a Button allowance.
 const BUTTON: ParityAllowance[] = []
 
 const ONE_FEATURED: JobType = {
@@ -277,6 +280,13 @@ const options = (entry: Case, env: ParityEnv) => ({
   route: { name: NAME, params: { jobId: JOB.id } },
 })
 
+/*
+ * The rows that show a pop-up with shared MainModal's own buttons were
+ * captured again on a8c369b, when those buttons became shared's ModalButtons
+ * (a full-width 44pt single, a pair of 40pt halves). The find-other-pros
+ * confirmation was captured again on a421cbc, where it takes isLoading. Every
+ * other row is as it was.
+ */
 describe("JobDetailScreen, captured from the unconverted code", () => {
   it.each(rows)("$state [$env.language $env.platform]", async (entry) => {
     const tree = await treeAfter(load, options(entry, entry.env), entry.env, [
@@ -532,6 +542,44 @@ describe("JobDetailScreen: presses", () => {
   )
 
   it.each(PARITY_MATRIX)(
+    "Find pros: Yes keeps the card up with its dots while the cancel is out, No held [$language $platform]",
+    async (env) => {
+      const session = await open(
+        {
+          state: "rescue pending",
+          job: JOB_STRANDED,
+          api: { cancelJob: "loading" },
+        },
+        env
+      )
+      try {
+        await run(session, env, [
+          pill("find_pros"),
+          titled("yes"),
+          wait(SETTLED),
+        ])
+        expect(sent(session, "cancelJob")).toHaveLength(1)
+        const card = only(
+          session.root,
+          (node) =>
+            typeof node.type !== "string" &&
+            node.props.title === copy(env, "find_other_pros") &&
+            typeof node.props.isVisible === "boolean",
+          "the find-other-pros confirmation"
+        )
+        expect(card.props.isVisible).toBe(true)
+        expect(card.props.isLoading).toBe(true)
+        expect(() => pressTitled(session.root, copy(env, "no"))).toThrow(
+          /disabled/
+        )
+        expect(actions(session)).toHaveLength(0)
+      } finally {
+        session.unmount()
+      }
+    }
+  )
+
+  it.each(PARITY_MATRIX)(
     "Repost on an ended request reposts it [$language $platform]",
     async (env) => {
       const session = await open({ state: "repost", job: JOB_ENDED }, env)
@@ -566,6 +614,89 @@ describe("JobDetailScreen: presses", () => {
         expect(text(session)).toContain(copy(env, "an_error_occurred"))
         expect(actions(session)).toHaveLength(0)
       } finally {
+        session.unmount()
+      }
+    }
+  )
+
+  // The cards' handoffs. The menu's Cancel opens the confirm as soon as the
+  // menu sheet has gone, and each card after a card opens only once that one
+  // has gone: on iOS, the end of its close (its hide report, held back below
+  // while the fade would run).
+  const soon = (step: Step): Step => Object.assign(step, { settleMs: 100 })
+
+  it.each(PARITY_MATRIX)(
+    "the menu's Cancel opens the confirm as soon as the menu has gone [$language $platform]",
+    async (env) => {
+      const session = await open({ state: "menu cancel" }, env)
+      try {
+        await run(session, env, [dots, soon(row("cancel_service_request"))])
+        expect(presentedSheets(session.root)).toHaveLength(0)
+        expect(text(session)).toContain(copy(env, "are_you_sure_cancel"))
+      } finally {
+        session.unmount()
+      }
+    }
+  )
+
+  it.each(PARITY_MATRIX)(
+    "cancelling: the reasons open once the confirm has gone, and a refusal's error once the reasons have [$language $platform]",
+    async (env) => {
+      const session = await open(
+        { state: "handoffs", api: { cancelJob: SERVER_ERROR } },
+        env
+      )
+      const ios = env.platform === "ios"
+      try {
+        await run(session, env, [...cancelRequest, wait(SETTLED)])
+        holdModalDismiss(true)
+        await run(session, env, [titled("yes")])
+        if (ios) {
+          expect(text(session)).not.toContain(copy(env, "your_opinion_matters"))
+        }
+        await session.act(() => deliverHeldDismiss(session.root), SETTLED)
+        expect(text(session)).toContain(copy(env, "your_opinion_matters"))
+        await run(session, env, [reason()])
+        holdModalDismiss(true)
+        await run(session, env, [submitReasons])
+        expect(sent(session, "cancelJob")).toHaveLength(1)
+        if (ios) {
+          expect(text(session)).not.toContain(copy(env, "an_error_occurred"))
+        }
+        await session.act(() => deliverHeldDismiss(session.root), SETTLED)
+        expect(text(session)).not.toContain(copy(env, "your_opinion_matters"))
+        expect(text(session)).toContain(copy(env, "an_error_occurred"))
+      } finally {
+        holdModalDismiss(false)
+        session.unmount()
+      }
+    }
+  )
+
+  it.each(PARITY_MATRIX)(
+    "a failed Find pros' error opens once the card has gone [$language $platform]",
+    async (env) => {
+      const session = await open(
+        {
+          state: "rescue fails, held",
+          job: JOB_STRANDED,
+          api: { cancelJob: SERVER_ERROR },
+        },
+        env
+      )
+      try {
+        await run(session, env, [pill("find_pros"), wait(SETTLED)])
+        holdModalDismiss(true)
+        await run(session, env, [titled("yes")])
+        if (env.platform === "ios") {
+          expect(text(session)).not.toContain(copy(env, "an_error_occurred"))
+        }
+        await session.act(() => deliverHeldDismiss(session.root), SETTLED)
+        expect(text(session)).not.toContain(copy(env, "find_other_pros"))
+        expect(text(session)).toContain(copy(env, "an_error_occurred"))
+        expect(actions(session)).toHaveLength(0)
+      } finally {
+        holdModalDismiss(false)
         session.unmount()
       }
     }

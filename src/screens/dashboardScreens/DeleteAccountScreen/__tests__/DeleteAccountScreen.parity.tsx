@@ -24,9 +24,9 @@ import {
 /*
  * Delete account: the warning, the multiline reason field (empty, typed),
  * the Delete button and its confirmation card (MainModal with its icon,
- * title, two buttons and the screen's class-styled title, wrapper, buttons
- * and card). Yes does nothing yet (an empty handler), so the card's only
- * observable control is No.
+ * title, its two buttons and the screen's own title and card styles). Yes
+ * does nothing yet (an empty handler), so the card's only observable control
+ * is No.
  */
 
 const load = () => require("../DeleteAccountScreen")
@@ -54,6 +54,12 @@ const CASES: { label: string; steps?: Step[] }[] = [
   { label: "reason typed, confirmation asked", steps: [typeReason, askDelete] },
 ]
 
+/*
+ * The rows that show a pop-up with shared MainModal's own buttons were
+ * captured again on a8c369b, when those buttons became shared's ModalButtons
+ * (a full-width 44pt single, a pair of 40pt halves). Every other row is as it
+ * was.
+ */
 describe("DeleteAccountScreen", () => {
   it.each(rowsByPlatform(CASES, PARITY_MATRIX))(
     "$label [$env.language $env.platform]",

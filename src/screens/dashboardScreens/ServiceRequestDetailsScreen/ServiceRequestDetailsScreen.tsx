@@ -466,8 +466,6 @@ const ServiceRequestDetailsScreen: React.FC<Props> = ({
         onPress={handleMismatchConfirm}
         titleType={{ size: 14, leading: px(22) }}
         titleStyle={dsStyles.mainModalTitle}
-        btnsStyle={dsStyles.mainModalBtns}
-        btnsWrapperStyle={[atoms.mt_20, dsStyles.mainModalBtnsWrapper]}
         modalStyle={dsStyles.mainModalModal}
       />
     </SafeAreaView>

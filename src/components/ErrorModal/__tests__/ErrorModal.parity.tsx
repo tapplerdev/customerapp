@@ -8,11 +8,13 @@ import path from "path"
  * The prop sets are harvested from the call sites (testing/harvest) and
  * frozen in __fixtures__/ErrorModal.cases.json; the sites pass no class
  * names. The card is shared's MainModal. The trees in __parity__ were
- * captured from ErrorModal before its conversion (each case names the
- * commit). Both languages, both platforms.
+ * captured from ErrorModal before its conversion, and the shown rows again
+ * on a8c369b, when MainModal's OK became shared's ModalButtons single (each
+ * case names the commit). Both languages, both platforms.
  *
  *   DS_HARVEST=1 jest -c jest.parity.config.js <this file>   re-harvest (writes the cases)
- *   yarn ds:parity:capture <this file> --force                recapture, on the old code only
+ *   yarn ds:parity:capture <this file> --force -t <rows>     recapture, for a
+ *     change to the card's look made on purpose
  */
 
 /* eslint-disable import/first */

@@ -27,13 +27,6 @@ export default StyleSheet.create({
   mainModalTitle: {
     marginTop: 17,
   },
-  mainModalBtns: {
-    height: 40,
-  },
-  mainModalBtnsWrapper: {
-    marginLeft: 15,
-    marginRight: 15,
-  },
   mainModalModal: {
     paddingLeft: 17,
     paddingRight: 17,

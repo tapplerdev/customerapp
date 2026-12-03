@@ -54,7 +54,6 @@ const AccountScreen: React.FC = () => {
     openModal: openLogoutModal,
     closeModal: closeLogoutModal,
     onModalHide: onLogoutModalHide,
-    queueNextAction,
   } = useModalHandler()
 
   const rootNavigation = navigation.getParent()

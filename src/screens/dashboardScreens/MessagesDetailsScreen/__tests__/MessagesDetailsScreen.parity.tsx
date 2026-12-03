@@ -5,7 +5,9 @@ import type { ReactTestInstance } from "react-test-renderer"
 
 import {
   copy,
+  deliverHeldDismiss,
   fields,
+  holdModalDismiss,
   openScreen,
   pressIcon,
   pressText,
@@ -189,6 +191,12 @@ const options = (c: Case, env: ParityEnv): RenderScreenOptions => ({
   ...(c.window ? { window: c.window } : {}),
 })
 
+/*
+ * The rows that show a pop-up with shared MainModal's own buttons were
+ * captured again on a8c369b, when those buttons became shared's ModalButtons
+ * (a full-width 44pt single, a pair of 40pt halves). Every other row is as it
+ * was.
+ */
 describe("MessagesDetailsScreen, captured from the unconverted code", () => {
   it.each(rows)("$name [$env.language $env.platform]", async (c) => {
     expectParity(
@@ -688,6 +696,120 @@ describe("MessagesDetailsScreen, the sheets", () => {
         expectParity(parityName("cancel, yes", env), yes.tree())
       } finally {
         yes.unmount()
+      }
+    }
+  )
+
+  // Cancel all the way through: the menu, Cancel, Yes, a reason, Submit.
+  const withCancel = (cancelJob: BackendFixtures[string]): Case => ({
+    ...WITH_OFFER_CASE,
+    api: apiFor(WITH_OFFER_CASE.preview, THREAD, { cancelJob }),
+  })
+  const cancelUpToSubmit = async (
+    session: Awaited<ReturnType<typeof open>>,
+    env: ParityEnv
+  ) => {
+    await session.act(() => {
+      dots(session.root).props.onPress()
+    })
+    await session.act(() => {
+      pressContaining(session.root, copy(env, "cancel_service_request"))
+    }, 800)
+    await session.act(() => {
+      pressTitled(session.root, copy(env, "yes"))
+    }, 3000)
+    await session.act(() => {
+      pressText(session.root, copy(env, "I hired a local pro"))
+    })
+  }
+  const shown = (session: Awaited<ReturnType<typeof open>>) =>
+    JSON.stringify(session.tree())
+
+  it.each(envs)(
+    "the menu's Cancel opens the confirm as soon as the menu has gone, and Yes the reasons once the confirm has [$env.language $env.platform]",
+    async ({ env }) => {
+      const session = await open(WITH_OFFER_CASE, env)
+      try {
+        await session.act(() => {
+          dots(session.root).props.onPress()
+        })
+        await session.act(() => {
+          pressContaining(session.root, copy(env, "cancel_service_request"))
+        }, 100)
+        expect(confirmVisible(session.root, env)).toBe(true)
+        expect(shown(session)).toContain(copy(env, "are_you_sure_cancel"))
+        await session.settle(3000)
+        // On iOS the reasons wait for the end of the confirm's close (its
+        // hide report, held back here while the fade would run).
+        holdModalDismiss(true)
+        await session.act(() => {
+          pressTitled(session.root, copy(env, "yes"))
+        })
+        expect(confirmVisible(session.root, env)).toBe(false)
+        if (env.platform === "ios") {
+          expect(shown(session)).not.toContain(
+            copy(env, "your_opinion_matters")
+          )
+        }
+        await session.act(() => deliverHeldDismiss(session.root), 3000)
+        expect(shown(session)).toContain(copy(env, "your_opinion_matters"))
+      } finally {
+        holdModalDismiss(false)
+        session.unmount()
+      }
+    }
+  )
+
+  it.each(envs)(
+    "Cancel, then Submit: the request is cancelled with the reason, the reasons card closes and the chat stays [$env.language $env.platform]",
+    async ({ env }) => {
+      const session = await open(withCancel({ data: {} }), env)
+      try {
+        await cancelUpToSubmit(session, env)
+        expect(shown(session)).toContain(copy(env, "your_opinion_matters"))
+        await session.act(() => {
+          pressTitled(session.root, copy(env, "submit"))
+        }, 3000)
+        const sent = requests(session, "cancelJob")
+        expect(sent).toHaveLength(1)
+        expect(JSON.stringify(sent[0].args)).toContain("I hired a local pro")
+        expect(shown(session)).not.toContain(copy(env, "your_opinion_matters"))
+        expect(shown(session)).not.toContain(copy(env, "an_error_occurred"))
+        expect(session.navigation.actions).toEqual([])
+      } finally {
+        session.unmount()
+      }
+    }
+  )
+
+  it.each(envs)(
+    "Cancel, then Submit refused: the reasons card closes, then the error card says so, and OK closes it [$env.language $env.platform]",
+    async ({ env }) => {
+      const session = await open(withCancel(SERVER_ERROR), env)
+      try {
+        await cancelUpToSubmit(session, env)
+        // The error waits for the reasons card to be gone: on iOS, the end of
+        // its close (its hide report, held back here while the fade would
+        // run).
+        holdModalDismiss(true)
+        await session.act(() => {
+          pressTitled(session.root, copy(env, "submit"))
+        })
+        expect(requests(session, "cancelJob")).toHaveLength(1)
+        if (env.platform === "ios") {
+          expect(shown(session)).not.toContain(copy(env, "an_error_occurred"))
+        }
+        await session.act(() => deliverHeldDismiss(session.root), 3000)
+        expect(shown(session)).not.toContain(copy(env, "your_opinion_matters"))
+        expect(shown(session)).toContain(copy(env, "an_error_occurred"))
+        await session.act(() => {
+          pressTitled(session.root, copy(env, "OK"))
+        }, 3000)
+        expect(shown(session)).not.toContain(copy(env, "an_error_occurred"))
+        expect(session.navigation.actions).toEqual([])
+      } finally {
+        holdModalDismiss(false)
+        session.unmount()
       }
     }
   )
