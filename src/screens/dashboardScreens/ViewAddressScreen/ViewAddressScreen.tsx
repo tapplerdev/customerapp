@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from "react"
+import React, { useCallback, useRef, useState } from "react"
 import { DmView } from "@tappler/shared/src/components/UI"
 import { MainModal } from "@tappler/shared/src/components"
 import { useTranslation } from "react-i18next"
@@ -11,6 +11,7 @@ import { useDeleteCustomerAddressMutation } from "services/api"
 import colors from "@tappler/shared/src/styles/colors"
 import { HIT_SLOP_DEFAULT } from "@tappler/shared/src/styles/helpersStyles"
 import { AppScrollView } from "components/scroll"
+import ErrorModal from "components/ErrorModal"
 import { Divider, Text, a, px } from "@tappler/shared/src/ds"
 import styles from "./styles"
 
@@ -25,20 +26,33 @@ const ViewAddressScreen: React.FC<Props> = ({ route, navigation }) => {
   const [deleteAddress] = useDeleteCustomerAddressMutation()
   const [isDeleteModalVisible, setDeleteModalVisible] = useState(false)
   const [isDeleting, setDeleting] = useState(false)
+  const [isDeleteErrorVisible, setDeleteErrorVisible] = useState(false)
+  // Set once the address is gone: the card's hide then takes the screen back.
+  const deletedRef = useRef(false)
 
   const onGoBack = useCallback(() => {
     navigation.goBack()
   }, [navigation])
 
+  // The confirm rule: Yes keeps the card up with its dots until the delete
+  // settles. Then the card closes; a success goes back once it has gone (its
+  // onModalHide), and a failure opens the error card, which the pop-up slot
+  // presents only once the confirm has gone.
   const handleDelete = async () => {
     try {
       setDeleting(true)
       await deleteAddress(addressId).unwrap()
+      deletedRef.current = true
       setDeleteModalVisible(false)
-      navigation.goBack()
     } catch (error) {
       setDeleting(false)
+      setDeleteModalVisible(false)
+      setDeleteErrorVisible(true)
     }
+  }
+
+  const handleDeleteModalHide = () => {
+    if (deletedRef.current) navigation.goBack()
   }
 
   return (
@@ -168,8 +182,13 @@ const ViewAddressScreen: React.FC<Props> = ({ route, navigation }) => {
         titleBtnSecond={t("no")}
         onPress={handleDelete}
         onPressSecond={() => setDeleteModalVisible(false)}
+        onModalHide={handleDeleteModalHide}
         isLoading={isDeleting}
         modalStyle={styles.mainModalModal}
+      />
+      <ErrorModal
+        isVisible={isDeleteErrorVisible}
+        onClose={() => setDeleteErrorVisible(false)}
       />
     </SafeAreaView>
   )

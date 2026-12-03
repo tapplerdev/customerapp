@@ -4,6 +4,8 @@ import { describe, expect, it } from "@jest/globals"
 
 import {
   copy,
+  deliverHeldDismiss,
+  holdModalDismiss,
   openScreen,
   pressIcon,
   pressText,
@@ -68,6 +70,7 @@ const optionsFor = (
 const askDelete: Step = (root, env) => pressText(root, copy(env, "delete"))
 const yes: Step = (root, env) => pressTitled(root, copy(env, "yes"))
 const no: Step = (root, env) => pressTitled(root, copy(env, "no"))
+const ok: Step = (root, env) => pressTitled(root, copy(env, "OK"))
 
 const CASES: { label: string; params?: object; steps?: Step[] }[] = [
   { label: "as opened" },
@@ -131,14 +134,19 @@ describe("ViewAddressScreen presses", () => {
   )
 
   it.each(envs)(
-    "Yes deletes this address and goes back [$env.language $env.platform]",
+    "Yes deletes this address, closes the card, and goes back once it has gone [$env.language $env.platform]",
     async ({ env }) => {
       const session = await openScreen(
         load,
         optionsFor(env, COMPLETE, "accepted")
       )
       try {
-        await run(session, env, [askDelete, yes])
+        await run(session, env, [askDelete])
+        // The screen leaves once the card has gone, which on iOS is the end
+        // of its close (its hide report, held back here while the fade would
+        // run), not the answer.
+        holdModalDismiss(true)
+        await run(session, env, [yes])
         const sent = session
           .requests()
           .filter((r) => r.endpoint === "deleteCustomerAddress")
@@ -146,17 +154,23 @@ describe("ViewAddressScreen presses", () => {
         expect(JSON.stringify(sent[0].args)).toContain(
           String((COMPLETE as { addressId: number }).addressId)
         )
+        expect(card(session).isVisible).toBe(false)
+        if (env.platform === "ios") {
+          expect(session.navigation.actions).toEqual([])
+        }
+        await session.act(() => deliverHeldDismiss(session.root))
         expect(session.navigation.actions).toEqual([
           expect.objectContaining({ type: "GO_BACK" }),
         ])
       } finally {
+        holdModalDismiss(false)
         session.unmount()
       }
     }
   )
 
   it.each(envs)(
-    "a refused delete keeps the card and stays [$env.language $env.platform]",
+    "a refused delete closes the card, then the error card says so, and the screen stays [$env.language $env.platform]",
     async ({ env }) => {
       const session = await openScreen(
         load,
@@ -164,7 +178,14 @@ describe("ViewAddressScreen presses", () => {
       )
       try {
         await run(session, env, [askDelete, yes])
-        expect(card(session).isVisible).toBe(true)
+        expect(card(session).isVisible).toBe(false)
+        expect(JSON.stringify(session.tree())).toContain(
+          copy(env, "an_error_occurred")
+        )
+        await run(session, env, [ok])
+        expect(JSON.stringify(session.tree())).not.toContain(
+          copy(env, "an_error_occurred")
+        )
         expect(session.navigation.actions).toEqual([])
       } finally {
         session.unmount()
