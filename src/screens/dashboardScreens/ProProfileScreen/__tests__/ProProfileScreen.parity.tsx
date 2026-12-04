@@ -20,6 +20,7 @@ import { DATA } from "testing/screenKit/fixtures/api"
 import { ROUTE_PARAMS } from "testing/screenKit/fixtures/routes"
 import {
   CATEGORY,
+  PRO_ACCEPTED_PAYMENTS,
   PRO_COMPANY,
   PRO_INDIVIDUAL,
 } from "testing/screenKit/fixtures/entities"
@@ -184,6 +185,17 @@ const withCategory = (
   ],
 })
 
+// #555: the shared pros with the names the backend sends beside their two
+// methods, so every row that draws the Accepted Payments box names them.
+const INDIVIDUAL: ProType = {
+  ...PRO_INDIVIDUAL,
+  acceptedPaymentMethods: PRO_ACCEPTED_PAYMENTS,
+}
+const COMPANY: ProType = {
+  ...PRO_COMPANY,
+  acceptedPaymentMethods: PRO_ACCEPTED_PAYMENTS,
+}
+
 const FULL: ProType = {
   ...withCategory(
     PRO_COMPANY,
@@ -227,8 +239,7 @@ const FULL: ProType = {
   // #555: the names come on the pro, as admin text. The colon is the one i18n
   // would read as a namespace.
   acceptedPaymentMethods: [
-    { key: "cash", nameEn: "Cash", nameAr: "كاش" },
-    { key: "credit card", nameEn: "Credit Card", nameAr: "بطاقة ائتمان" },
+    ...PRO_ACCEPTED_PAYMENTS,
     { key: "pm_1a2b3c4d", nameEn: "InstaPay:EG", nameAr: "إنستاباي" },
   ],
   socials: [
@@ -334,7 +345,7 @@ const DESIGN_OFFER = "20% off your service on Tuesdays and Wednesdays"
 const LONG_ARABIC_OFFER = "خصم 25% على كل الخدمات يومي الثلاثاء والأربعاء فقط"
 
 const withStickers = (subscriptions: object[]) => ({
-  ...withPro(withCategory(PRO_COMPANY, subscriptions)),
+  ...withPro(withCategory(COMPANY, subscriptions)),
   http: ICON_HTTP,
 })
 
@@ -409,7 +420,7 @@ const CASES: Case[] = [
     state:
       "a long name, featured, an individual, #522 profile hero, pill as tall as Featured",
     options: withPro({
-      ...withCategory(PRO_INDIVIDUAL, [sticker(1, "featuredPro")], true),
+      ...withCategory(INDIVIDUAL, [sticker(1, "featuredPro")], true),
       registeredName:
         "Abdel Rahman Mohamed Ibrahim El Sayed Hassan Mahmoud Fahmy",
     }),
@@ -423,7 +434,7 @@ const CASES: Case[] = [
     state:
       "four stickers, #522 profile hero, pill as tall as Featured, #525 offers, #525 equal slots",
     options: withPro(
-      withCategory(PRO_COMPANY, [
+      withCategory(COMPANY, [
         sticker(2, "motivational"),
         sticker(3, "motivational"),
         sticker(4, "motivational"),
@@ -436,7 +447,7 @@ const CASES: Case[] = [
       "four stickers, a 390-wide phone, #522 profile hero, pill as tall as Featured, #525 offers, #525 equal slots",
     options: {
       ...withPro(
-        withCategory(PRO_COMPANY, [
+        withCategory(COMPANY, [
           sticker(2, "motivational"),
           sticker(3, "motivational"),
           sticker(4, "motivational"),
@@ -583,7 +594,7 @@ const CASES: Case[] = [
 ]
 
 function SIGNED_PLAIN() {
-  return withPro(PRO_INDIVIDUAL)
+  return withPro(INDIVIDUAL)
 }
 
 const rows = rowsByPlatform(CASES, PARITY_MATRIX)
