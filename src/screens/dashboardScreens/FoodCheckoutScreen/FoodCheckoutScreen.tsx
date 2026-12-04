@@ -127,7 +127,9 @@ const FoodCheckoutScreen: React.FC<Props> = ({ route, navigation }) => {
 
     const options: { key: "cash" | "creditCard"; label: string }[] = []
 
-    if (!accepted.length || accepted.includes("cash")) {
+    // Cash also stands in for a pro whose methods are all admin-added ones
+    // (none of them is a way to pay here), like a pro with no methods at all.
+    if (accepted.includes("cash") || !accepted.includes("credit card")) {
       options.push({
         key: "cash",
         label: isPickup ? t("cash_on_pickup") : t("cash_on_delivery"),
