@@ -27,6 +27,7 @@ import {
   PARITY_MATRIX,
   expectParity,
   parityName,
+  type HostChild,
   type ParityEnv,
 } from "testing/hostTreeParity"
 import type { ProType, ProWorkPhotoType } from "types/pro"
@@ -711,6 +712,27 @@ describe.each(PARITY_MATRIX)(
       }
       expect(text).not.toContain(`"credit card"`)
       expect(text).not.toContain(`"pm_1a2b3c4d"`)
+    })
+
+    // #555: and cased as the admin wrote it. A textTransform recases it
+    // natively, out of this tree's sight: iOS's capitalize lowercases the
+    // rest of each word, so "InstaPay" would read "Instapay".
+    it("an accepted payment's name carries no textTransform", async () => {
+      const session = await open(withPro(FULL))
+      try {
+        const name = env.language === "ar" ? "إنستاباي" : "InstaPay:EG"
+        const styles: unknown[] = []
+        const walk = (node: HostChild | null) => {
+          if (node === null || typeof node === "string") return
+          if (node.children.includes(name)) styles.push(node.props.style)
+          node.children.forEach(walk)
+        }
+        walk(session.tree())
+        expect(styles).toHaveLength(1)
+        expect(styles[0]).not.toHaveProperty("textTransform")
+      } finally {
+        session.unmount()
+      }
     })
 
     it("a pro with no acceptedPaymentMethods draws no accepted payments box", async () => {

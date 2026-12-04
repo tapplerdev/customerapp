@@ -614,7 +614,7 @@ const ProProfileScreen: React.FC<Props> = ({ route, navigation }) => {
                   style={[a.flex_row, a.items_center, a.pt_10]}
                 >
                   <DmView style={[a.mr_8, styles.box3]} />
-                  <Text size={13} leading="tight" style={styles.text3}>
+                  <Text size={13} leading="tight">
                     {isAr ? method.nameAr : method.nameEn}
                   </Text>
                 </DmView>
