@@ -15,6 +15,7 @@ import { screenState } from "testing/screenKit/states"
 import { DATA } from "testing/screenKit/fixtures/api"
 import { ROUTE_PARAMS } from "testing/screenKit/fixtures/routes"
 import {
+  PRO_ACCEPTED_PAYMENTS,
   PRO_COMPANY,
   PRO_INDIVIDUAL,
 } from "testing/screenKit/fixtures/entities"
@@ -46,14 +47,17 @@ const KITCHEN = "Sweet Day"
 const shows = (tree: unknown, name: string) =>
   JSON.stringify(tree).includes(name)
 
+// #555: with the names the backend sends beside the pro's two methods.
 const company = (extra: Partial<ProType> = {}): ProType => ({
   ...PRO_COMPANY,
+  acceptedPaymentMethods: PRO_ACCEPTED_PAYMENTS,
   workPhotos: [],
   documents: [],
   ...extra,
 })
 const individual = (extra: Partial<ProType> = {}): ProType => ({
   ...PRO_INDIVIDUAL,
+  acceptedPaymentMethods: PRO_ACCEPTED_PAYMENTS,
   workPhotos: [],
   documents: [],
   ...extra,

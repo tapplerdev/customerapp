@@ -332,6 +332,30 @@ describe("FoodCheckoutScreen, the controls", () => {
     }
   )
 
+  // #555: a pro who takes only methods an admin added is offered cash, the
+  // option a pro with no methods already gets, and never the card.
+  it.each(envs)(
+    "a pro with only a new method is offered cash [$env.language $env.platform]",
+    async ({ env }) => {
+      const onlyNew = {
+        ...CASES[0],
+        api: api({
+          getProProfile: {
+            data: { ...PRO_FOOD, paymentMethods: ["pm_1a2b3c4d"] },
+          },
+        }),
+      }
+      const session = await open(onlyNew, env)
+      try {
+        const drawn = JSON.stringify(session.tree())
+        expect(drawn).toContain(copy(env, "cash_on_delivery"))
+        expect(drawn).not.toContain(copy(env, "card_on_delivery"))
+      } finally {
+        session.unmount()
+      }
+    }
+  )
+
   it.each(envs)(
     "the address card opens the address sheet [$env.language $env.platform]",
     async ({ env }) => {

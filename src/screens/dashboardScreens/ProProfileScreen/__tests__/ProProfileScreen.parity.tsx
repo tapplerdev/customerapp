@@ -20,6 +20,7 @@ import { DATA } from "testing/screenKit/fixtures/api"
 import { ROUTE_PARAMS } from "testing/screenKit/fixtures/routes"
 import {
   CATEGORY,
+  PRO_ACCEPTED_PAYMENTS,
   PRO_COMPANY,
   PRO_INDIVIDUAL,
 } from "testing/screenKit/fixtures/entities"
@@ -27,6 +28,7 @@ import {
   PARITY_MATRIX,
   expectParity,
   parityName,
+  type HostChild,
   type ParityEnv,
 } from "testing/hostTreeParity"
 import type { ProType, ProWorkPhotoType } from "types/pro"
@@ -183,6 +185,17 @@ const withCategory = (
   ],
 })
 
+// #555: the shared pros with the names the backend sends beside their two
+// methods, so every row that draws the Accepted Payments box names them.
+const INDIVIDUAL: ProType = {
+  ...PRO_INDIVIDUAL,
+  acceptedPaymentMethods: PRO_ACCEPTED_PAYMENTS,
+}
+const COMPANY: ProType = {
+  ...PRO_COMPANY,
+  acceptedPaymentMethods: PRO_ACCEPTED_PAYMENTS,
+}
+
 const FULL: ProType = {
   ...withCategory(
     PRO_COMPANY,
@@ -222,7 +235,13 @@ const FULL: ProType = {
     },
     { id: 4, dayOfWeek: "friday", openingTime: "13:05", closingTime: "" },
   ],
-  paymentMethods: ["cash", "credit card", "bank transfer"],
+  paymentMethods: ["cash", "credit card", "pm_1a2b3c4d"],
+  // #555: the names come on the pro, as admin text. The colon is the one i18n
+  // would read as a namespace.
+  acceptedPaymentMethods: [
+    ...PRO_ACCEPTED_PAYMENTS,
+    { key: "pm_1a2b3c4d", nameEn: "InstaPay:EG", nameAr: "إنستاباي" },
+  ],
   socials: [
     {
       id: 1,
@@ -326,7 +345,7 @@ const DESIGN_OFFER = "20% off your service on Tuesdays and Wednesdays"
 const LONG_ARABIC_OFFER = "خصم 25% على كل الخدمات يومي الثلاثاء والأربعاء فقط"
 
 const withStickers = (subscriptions: object[]) => ({
-  ...withPro(withCategory(PRO_COMPANY, subscriptions)),
+  ...withPro(withCategory(COMPANY, subscriptions)),
   http: ICON_HTTP,
 })
 
@@ -401,7 +420,7 @@ const CASES: Case[] = [
     state:
       "a long name, featured, an individual, #522 profile hero, pill as tall as Featured",
     options: withPro({
-      ...withCategory(PRO_INDIVIDUAL, [sticker(1, "featuredPro")], true),
+      ...withCategory(INDIVIDUAL, [sticker(1, "featuredPro")], true),
       registeredName:
         "Abdel Rahman Mohamed Ibrahim El Sayed Hassan Mahmoud Fahmy",
     }),
@@ -415,7 +434,7 @@ const CASES: Case[] = [
     state:
       "four stickers, #522 profile hero, pill as tall as Featured, #525 offers, #525 equal slots",
     options: withPro(
-      withCategory(PRO_COMPANY, [
+      withCategory(COMPANY, [
         sticker(2, "motivational"),
         sticker(3, "motivational"),
         sticker(4, "motivational"),
@@ -428,7 +447,7 @@ const CASES: Case[] = [
       "four stickers, a 390-wide phone, #522 profile hero, pill as tall as Featured, #525 offers, #525 equal slots",
     options: {
       ...withPro(
-        withCategory(PRO_COMPANY, [
+        withCategory(COMPANY, [
           sticker(2, "motivational"),
           sticker(3, "motivational"),
           sticker(4, "motivational"),
@@ -575,7 +594,7 @@ const CASES: Case[] = [
 ]
 
 function SIGNED_PLAIN() {
-  return withPro(PRO_INDIVIDUAL)
+  return withPro(INDIVIDUAL)
 }
 
 const rows = rowsByPlatform(CASES, PARITY_MATRIX)
@@ -687,6 +706,52 @@ describe.each(PARITY_MATRIX)(
       expect(text).not.toContain(
         copy(env, "be_the_first_to_share_your_experience")
       )
+    })
+
+    // #555: the Accepted Payments box names each method as the admin wrote it,
+    // in the app's language, plain text (never through t()).
+    it("the accepted payments box names the pro's methods in the app's language", async () => {
+      const text = await heroText(FULL)
+      const names = (en: string, ar: string) =>
+        env.language === "ar" ? ar : en
+      for (const [en, ar] of [
+        ["Cash", "كاش"],
+        ["Credit Card", "بطاقة ائتمان"],
+        ["InstaPay:EG", "إنستاباي"],
+      ]) {
+        expect(text).toContain(`"${names(en, ar)}"`)
+      }
+      expect(text).not.toContain(`"credit card"`)
+      expect(text).not.toContain(`"pm_1a2b3c4d"`)
+    })
+
+    // #555: and cased as the admin wrote it. A textTransform recases it
+    // natively, out of this tree's sight: iOS's capitalize lowercases the
+    // rest of each word, so "InstaPay" would read "Instapay".
+    it("an accepted payment's name carries no textTransform", async () => {
+      const session = await open(withPro(FULL))
+      try {
+        const name = env.language === "ar" ? "إنستاباي" : "InstaPay:EG"
+        const styles: unknown[] = []
+        const walk = (node: HostChild | null) => {
+          if (node === null || typeof node === "string") return
+          if (node.children.includes(name)) styles.push(node.props.style)
+          node.children.forEach(walk)
+        }
+        walk(session.tree())
+        expect(styles).toHaveLength(1)
+        expect(styles[0]).not.toHaveProperty("textTransform")
+      } finally {
+        session.unmount()
+      }
+    })
+
+    it("a pro with no acceptedPaymentMethods draws no accepted payments box", async () => {
+      const text = await heroText({
+        ...FULL,
+        acceptedPaymentMethods: undefined,
+      })
+      expect(text).not.toContain(copy(env, "accepted_payments"))
     })
 
     it("one review, in the singular, in the hero and the collapsed header", async () => {

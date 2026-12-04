@@ -148,7 +148,4 @@ export default StyleSheet.create({
     borderBottomColor: colors.grey53,
     borderLeftColor: colors.grey53,
   },
-  text3: {
-    textTransform: "capitalize",
-  },
 })

@@ -236,6 +236,19 @@ export const PRO_COMPANY: ProType = {
   displayName: undefined,
 }
 
+/**
+ * The names the backend sends beside PRO_INDIVIDUAL's paymentMethods, as its
+ * acceptedPaymentMethods (#555). They stay off the pro itself, because the
+ * MessagesScreen, JobDetail and Talabati goldens hold the whole pro; a
+ * profile test that draws the Accepted Payments box adds them.
+ */
+export const PRO_ACCEPTED_PAYMENTS: NonNullable<
+  ProType["acceptedPaymentMethods"]
+> = [
+  { key: "cash", nameEn: "Cash", nameAr: "كاش" },
+  { key: "credit card", nameEn: "Credit Card", nameAr: "بطاقة ائتمان" },
+]
+
 /** A food pro (a hasMenu category), delivering and taking pickups. */
 export const PRO_FOOD: ProType = {
   ...PRO_INDIVIDUAL,

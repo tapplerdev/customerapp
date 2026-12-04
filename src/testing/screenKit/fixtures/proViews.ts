@@ -100,6 +100,7 @@ const PROFILE: ViewShape = {
   hours: [{ dayOfWeek: true, openingTime: true, closingTime: true }],
   hoursAlwaysOpen: true,
   paymentMethods: true,
+  acceptedPaymentMethods: [{ key: true, nameEn: true, nameAr: true }],
   socials: [{ id: true, socialMedia: true, socialLink: true }],
   address: { address: { city: true, governorate: true, location: true } },
 }

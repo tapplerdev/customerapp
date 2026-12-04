@@ -138,6 +138,7 @@ const ProProfileScreen: React.FC<Props> = ({ route, navigation }) => {
     pro?.serviceScreenName ||
     (pro?.proType === "company" ? pro?.businessName : pro?.registeredName)
   const isCompany = pro?.proType === "company"
+  const acceptedPayments = pro?.acceptedPaymentMethods ?? []
   const overallScore = pro?.reviewScore?.overallScore || 0
   const reviewsCount = pro?.reviewScore?.reviewsCount || 0
   const proServiceCat =
@@ -600,18 +601,21 @@ const ProProfileScreen: React.FC<Props> = ({ route, navigation }) => {
           </DmView>
         )}
 
-        {/* Payment Methods */}
-        {pro.paymentMethods && pro.paymentMethods.length > 0 && (
+        {/* Payment Methods: names are admin text, so no t() */}
+        {acceptedPayments.length > 0 && (
           <DmView style={[styles.boxWrap3, styles.sectionRule, a.mr_16]}>
             <DmView style={styles.box}>
               <Text size={14} weight="semibold">
                 {t("accepted_payments")}
               </Text>
-              {pro.paymentMethods.map((method, idx) => (
-                <DmView key={idx} style={[a.flex_row, a.items_center, a.pt_10]}>
+              {acceptedPayments.map((method) => (
+                <DmView
+                  key={method.key}
+                  style={[a.flex_row, a.items_center, a.pt_10]}
+                >
                   <DmView style={[a.mr_8, styles.box3]} />
-                  <Text size={13} leading="tight" style={styles.text3}>
-                    {t(method, { defaultValue: method })}
+                  <Text size={13} leading="tight">
+                    {isAr ? method.nameAr : method.nameEn}
                   </Text>
                 </DmView>
               ))}

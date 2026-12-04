@@ -129,10 +129,14 @@ export type ProType = {
   // True when the pro is open around the clock (backend: `hoursAlwaysOpen`).
   // Absent on older payloads; falsy means the week table as before.
   hoursAlwaysOpen?: boolean
-  // Bare strings ("cash" | "credit card"). ProDto @Type()s them to
+  // Method keys as bare strings: "cash", "credit card" or an admin-added
+  // key ("pm_" and 8 hex, #555). ProDto @Type()s them to
   // ProPaymentMethodDto but a @Transform ABOVE that flattens to type, so the
   // wire format is a string array despite the DTO's declared type.
   paymentMethods?: string[]
+  // The same methods with the names an admin gave them (#555). Absent on a
+  // payload from before the backend sent it.
+  acceptedPaymentMethods?: { key: string; nameEn: string; nameAr: string }[]
   socials?: ProSocialType[]
   media?: ProMediaType[]
   responseTimeHours?: number
