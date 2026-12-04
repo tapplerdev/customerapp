@@ -133,6 +133,9 @@ export type ProType = {
   // ProPaymentMethodDto but a @Transform ABOVE that flattens to type, so the
   // wire format is a string array despite the DTO's declared type.
   paymentMethods?: string[]
+  // The same methods with the names an admin gave them (#555). Absent on a
+  // payload from before the backend sent it.
+  acceptedPaymentMethods?: { key: string; nameEn: string; nameAr: string }[]
   socials?: ProSocialType[]
   media?: ProMediaType[]
   responseTimeHours?: number

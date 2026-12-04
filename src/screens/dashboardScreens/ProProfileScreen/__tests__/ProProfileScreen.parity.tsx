@@ -222,7 +222,14 @@ const FULL: ProType = {
     },
     { id: 4, dayOfWeek: "friday", openingTime: "13:05", closingTime: "" },
   ],
-  paymentMethods: ["cash", "credit card", "bank transfer"],
+  paymentMethods: ["cash", "credit card", "pm_1a2b3c4d"],
+  // #555: the names come on the pro, as admin text. The colon is the one i18n
+  // would read as a namespace.
+  acceptedPaymentMethods: [
+    { key: "cash", nameEn: "Cash", nameAr: "كاش" },
+    { key: "credit card", nameEn: "Credit Card", nameAr: "بطاقة ائتمان" },
+    { key: "pm_1a2b3c4d", nameEn: "InstaPay:EG", nameAr: "إنستاباي" },
+  ],
   socials: [
     {
       id: 1,
@@ -687,6 +694,31 @@ describe.each(PARITY_MATRIX)(
       expect(text).not.toContain(
         copy(env, "be_the_first_to_share_your_experience")
       )
+    })
+
+    // #555: the Accepted Payments box names each method as the admin wrote it,
+    // in the app's language, plain text (never through t()).
+    it("the accepted payments box names the pro's methods in the app's language", async () => {
+      const text = await heroText(FULL)
+      const names = (en: string, ar: string) =>
+        env.language === "ar" ? ar : en
+      for (const [en, ar] of [
+        ["Cash", "كاش"],
+        ["Credit Card", "بطاقة ائتمان"],
+        ["InstaPay:EG", "إنستاباي"],
+      ]) {
+        expect(text).toContain(`"${names(en, ar)}"`)
+      }
+      expect(text).not.toContain(`"credit card"`)
+      expect(text).not.toContain(`"pm_1a2b3c4d"`)
+    })
+
+    it("a pro with no acceptedPaymentMethods draws no accepted payments box", async () => {
+      const text = await heroText({
+        ...FULL,
+        acceptedPaymentMethods: undefined,
+      })
+      expect(text).not.toContain(copy(env, "accepted_payments"))
     })
 
     it("one review, in the singular, in the hero and the collapsed header", async () => {
