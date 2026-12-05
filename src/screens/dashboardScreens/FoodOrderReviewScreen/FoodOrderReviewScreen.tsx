@@ -31,6 +31,7 @@ import { uuidV4 } from "utils/uuid"
 import { replayedChanges } from "utils/jobReplay"
 import {
   JobRequestRefusal,
+  JobRequestRefusalCode,
   jobRequestRefusalCopy,
   jobRequestRefusalOf,
 } from "utils/jobRequestRefusal"
@@ -43,6 +44,12 @@ import { AppScrollView } from "components/scroll"
 import { Divider, Text, Button, a, px } from "@tappler/shared/src/ds"
 
 type Props = RootStackScreenProps<"FoodOrderReviewScreen">
+
+// The refusals an order gets its own line for, by code.
+const FOOD_REFUSAL_COPY: Partial<Record<JobRequestRefusalCode, string>> = {
+  [JobRequestRefusal.slotInPast]: jobRequestRefusalCopy.slotInPast,
+  [JobRequestRefusal.prosNotServing]: "food_restaurant_unavailable",
+}
 
 // The order check refused the lines because the menu moved under the basket.
 // The backend says so with a code (Phase 3); a backend from before it only
@@ -221,14 +228,16 @@ const FoodOrderReviewScreen: React.FC<Props> = ({ route, navigation }) => {
       if (isMenuChangedRefusal(error) && (await repairBasket())) return
 
       const validationErrors = error?.data?.validationErrors
-      // A scheduled time that ended before the order arrived (slotInPast):
-      // the app's own line, not the server's.
-      const message =
-        jobRequestRefusalOf(error) === JobRequestRefusal.slotInPast
-          ? t(jobRequestRefusalCopy.slotInPast)
-          : validationErrors
-            ? Object.values(validationErrors).flat().join(", ")
-            : error?.data?.message || t("an_error_occurred")
+      // The app's own lines, not the server's: a scheduled time that ended
+      // before the order arrived, or a restaurant this customer can't order
+      // from (a block between them). The basket stays either way.
+      const refused = jobRequestRefusalOf(error)
+      const refusalCopy = refused && FOOD_REFUSAL_COPY[refused]
+      const message = refusalCopy
+        ? t(refusalCopy)
+        : validationErrors
+          ? Object.values(validationErrors).flat().join(", ")
+          : error?.data?.message || t("an_error_occurred")
       setErrorTitle(undefined)
       setBackToMenu(null)
       setErrorMessage(String(message))
