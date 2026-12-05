@@ -59,3 +59,32 @@ describe("the engagement gate, in the list and in the archive", () => {
     expect(isArchivedChatVisible(preview("active", engaged))).toBe(false)
   })
 })
+
+describe("a blocked chat", () => {
+  const blocked = (
+    status: "active" | "archived",
+    blockedBy: "customer" | "pro",
+    overrides: Parameters<typeof preview>[1] = {}
+  ) => {
+    const item = preview(status, overrides)
+    return { ...item, chat: { ...item.chat, blockedBy } }
+  }
+  const cold = { job: jobWith("opportunity"), hasCustomerMessages: false }
+
+  it("the customer blocked stays listed, so its unblock bar is always reachable, archived or not", () => {
+    expect(isChatVisible(blocked("active", "customer", cold))).toBe(true)
+    expect(isChatVisible(blocked("active", "customer"))).toBe(true)
+    expect(isArchivedChatVisible(blocked("archived", "customer", cold))).toBe(
+      true
+    )
+    expect(isChatVisible(blocked("archived", "customer", cold))).toBe(false)
+  })
+
+  it("the pro blocked is gated as any other, so a block alone never surfaces it", () => {
+    expect(isChatVisible(blocked("active", "pro", cold))).toBe(false)
+    expect(isChatVisible(blocked("active", "pro"))).toBe(false)
+    expect(
+      isChatVisible(blocked("active", "pro", { job: jobWith("offer") }))
+    ).toBe(true)
+  })
+})
