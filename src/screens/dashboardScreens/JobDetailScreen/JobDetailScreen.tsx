@@ -147,10 +147,6 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
   // Banner animation
   const bannerOpacity = useRef(new Animated.Value(0)).current
   const bannerTranslateY = useRef(new Animated.Value(-20)).current
-  // The moved banner a Select queues, so a refusal can take it back.
-  const movedBannerTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
-    undefined
-  )
 
   const { selectedPros, otherPros, offersCount } = useJobPros(localJob?.pros)
 
@@ -358,6 +354,14 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
 
   const handleAcceptOpportunity = useCallback(
     (jobPro: JobProType) => {
+      // This Select's own moved banner, so its refusal takes back only that
+      // one: a second Select can be out before the first one's answer.
+      let isMovedBannerShown = false
+      const movedBannerTimer = setTimeout(() => {
+        isMovedBannerShown = true
+        showBanner("pro_moved")
+      }, 400)
+
       // Fire API call but don't await — update UI immediately
       respondToOpportunity({
         jobId: localJob?.id,
@@ -379,8 +383,10 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
               }
           )
           // The card is back, so no banner may say it moved.
-          clearTimeout(movedBannerTimer.current)
-          setBannerType((type) => (type === "pro_moved" ? null : type))
+          clearTimeout(movedBannerTimer)
+          if (isMovedBannerShown) {
+            setBannerType((type) => (type === "pro_moved" ? null : type))
+          }
           // A block between the two: nothing to try again.
           if (error?.data?.code === "JOB_PAIR_BLOCKED") {
             setErrorCopy(t("request_no_longer_available"))
@@ -402,7 +408,6 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
             : p
         ),
       }))
-      movedBannerTimer.current = setTimeout(() => showBanner("pro_moved"), 400)
     },
     [localJob?.id, respondToOpportunity, showBanner, t]
   )

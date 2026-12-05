@@ -40,6 +40,7 @@ import {
   JOB_OFFER_60000,
   JOB_OPPORTUNITIES,
   JOB_STRANDED,
+  OPPORTUNITY,
   PRO_FEATURED,
   SELECTED_DECLINED,
   SELECTED_OFFER,
@@ -509,6 +510,52 @@ describe("JobDetailScreen: presses", () => {
         expect(text(session)).toContain(
           copy(env, "request_no_longer_available")
         )
+        expect(text(session)).not.toContain(copy(env, "pro_moved_to_selected"))
+      } finally {
+        session.unmount()
+      }
+    }
+  )
+
+  it.each(PARITY_MATRIX)(
+    "two Selects refused after both were pressed never say a pro moved [$language $platform]",
+    async (env) => {
+      const second = {
+        ...OPPORTUNITY,
+        id: 9014,
+        proId: 1007,
+        pro: { ...PRO_FEATURED, id: 1007 },
+      }
+      const session = await open(
+        {
+          state: "refused twice",
+          job: {
+            ...JOB_OPPORTUNITIES,
+            pros: [...(JOB_OPPORTUNITIES.pros ?? []), second],
+          },
+          api: {
+            respondToOpportunity: {
+              error: {
+                status: 403,
+                data: { code: "JOB_PAIR_BLOCKED", message: "Not available." },
+              },
+            },
+          },
+        },
+        env
+      )
+      // The second press lands before the first refusal does.
+      const selectBoth: Step = Object.assign(
+        (root: Parameters<Step>[0]) => {
+          const selectMe = copy(env, "select_me").toUpperCase()
+          pressText(root, selectMe, { nth: 0 })
+          pressText(root, selectMe, { nth: 1 })
+        },
+        { settleMs: 450 }
+      )
+      try {
+        await run(session, env, [otherTab, selectBoth])
+        expect(sent(session, "respondToOpportunity")).toHaveLength(2)
         expect(text(session)).not.toContain(copy(env, "pro_moved_to_selected"))
       } finally {
         session.unmount()
