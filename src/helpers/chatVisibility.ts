@@ -22,6 +22,12 @@ import { ChatPreviewType } from "types/chat"
  *        (hasCustomerMessages) — history is never silently deleted.
  *  - direct chats (no job): something was actually said (WhatsApp-style),
  *    otherwise empty threads appear the moment a composer is opened.
+ *  - except, checked first: a chat the customer blocked from, with nothing
+ *    unread, is visible when someone wrote in it (`hasHumanMessages`) or it
+ *    is a direct chat, because its bar is the only way to unblock. A block
+ *    covers every chat of the pair, so an unread pitch or an untouched job
+ *    chat stays gated. One the pro blocked follows the rules above:
+ *    surfacing it would tell the customer about the block.
  *
  * Both the Messages list AND the tab unread badge MUST use this predicate.
  * They diverged once — the badge counted a pro message sitting in a hidden
@@ -31,18 +37,14 @@ import { ChatPreviewType } from "types/chat"
 /**
  * The engagement half of the rule: has this chat earned a place in the
  * customer's inbox (a direct chat has a message; a job chat has an offer or a
- * customer message)? Status is not part of it, so the active list and the
- * archive apply the SAME gate: a cold pitch the customer never saw must not
- * surface in Archived either.
+ * customer message; or the customer blocked from it, per the exception
+ * above)? Status is not part of it, so the active list and the archive apply
+ * the SAME gate: a cold pitch the customer never saw must not surface in
+ * Archived either.
  */
 const isChatEngaged = (item: ChatPreviewType): boolean => {
-  // The customer unblocks from the chat's bar, so the chat they blocked from
-  // stays listed: they had it open, so none of it is unread. It may be empty
-  // only as a direct chat (a pros-list Message), which only the customer opens
-  // and nothing else leads back to. A block covers every chat of the pair, so
-  // an unread pitch or an empty job chat stays gated, out of the list and the
-  // badge. One the pro blocked is gated as usual: surfacing it would tell the
-  // customer about the block.
+  // The block exception: a direct chat may be empty here because a pros-list
+  // Message opens one that nothing else leads back to.
   if (
     item.chat.blockedBy === "customer" &&
     !item.notReadMessages &&
