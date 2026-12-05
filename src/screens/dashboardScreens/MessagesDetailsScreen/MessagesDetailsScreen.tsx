@@ -32,9 +32,7 @@ import {
   useGetChatsQuery,
   useGetCustomerJobDetailsQuery,
   useLazyGetProProfileQuery,
-  useReportChatMutation,
   useSendMessageMutation,
-  useSetChatBlockMutation,
 } from "services/api"
 import useRepostRequest from "hooks/useRepostRequest"
 import { format } from "date-fns"
@@ -69,11 +67,12 @@ import CloseIcon from "assets/icons/close.svg"
 import OfferHistorySheet from "components/OfferHistorySheet/OfferHistorySheet"
 import JobMenuSheet from "screens/dashboardScreens/JobDetailScreen/components/JobMenuSheet"
 import CancelJobFeedbackModal from "components/CancelJobFeedbackModal/CancelJobFeedbackModal"
-import ReportModal, { ChatReport } from "components/ReportModal"
+import ReportModal from "components/ReportModal"
 import SuccessModal from "components/SuccessModal"
 import { MainModal } from "@tappler/shared/src/components"
 import ErrorModal from "components/ErrorModal"
 import useCancelJob from "hooks/useCancelJob"
+import { useChatBlockReport } from "hooks/useChatBlockReport"
 import ChevronDownIcon from "assets/icons/chevron-down.svg"
 import ChevronRightIcon from "assets/icons/chevron-right.svg"
 import ClockIcon from "assets/icons/clock-red-big.svg"
@@ -137,13 +136,6 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
   // same shared components, so the flows cannot drift.
   const [isCancelConfirmVisible, setCancelConfirmVisible] = useState(false)
   const [isCancelFeedbackVisible, setCancelFeedbackVisible] = useState(false)
-  // Block and report, from the same menu. Whether the confirm blocks is kept
-  // apart from its visibility, so the card reads the same while it fades out
-  // after blockedBy has flipped under it.
-  const [isBlockConfirmVisible, setBlockConfirmVisible] = useState(false)
-  const [isBlocking, setIsBlocking] = useState(true)
-  const [isReportVisible, setReportVisible] = useState(false)
-  const [isReportSentVisible, setReportSentVisible] = useState(false)
   const [isErrorVisible, setErrorVisible] = useState(false)
   // Each card opens as the one before it closes (the menu sheet, the
   // confirm, the reasons, a failure's error), and the pop-up slot presents it
@@ -165,6 +157,11 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
       setCancelFeedbackVisible(false)
       setErrorVisible(true)
     },
+  })
+  // Block and report, from the same menu, by the same rule.
+  const blockReport = useChatBlockReport({
+    chatId: context.chatId,
+    onError: () => setErrorVisible(true),
   })
   // Warm the history in the background so the sheet's first open renders
   // instantly from cache (its own open-refetch still revalidates silently).
@@ -264,9 +261,6 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
   const [requestSheetOpened, setRequestSheetOpened] = useState(false)
   const flatListRef = useRef<FlatList>(null)
   const [sendMessage] = useSendMessageMutation()
-  const [setChatBlock, { isLoading: isSettingBlock }] =
-    useSetChatBlockMutation()
-  const [reportChat, { isLoading: isReporting }] = useReportChatMutation()
   // The last text send that failed and the Idempotency-Key it went with.
   // Sending exactly that text again (the composer gets it back) reuses the
   // key, so an attempt that did land is answered with the saved message
@@ -618,48 +612,6 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
     showBlockedModal,
   ])
 
-  // ── Block and report ──
-  const openBlockConfirm = (blocking: boolean) => {
-    setIsBlocking(blocking)
-    setBlockConfirmVisible(true)
-  }
-
-  // The confirm stays up with its dots while the toggle is out. The answer
-  // has no job or pro in it, so the Chats refetch the toggle invalidates is
-  // what brings the new blockedBy.
-  const handleConfirmBlock = async () => {
-    try {
-      await setChatBlock({
-        chatId: context.chatId,
-        isBlocked: isBlocking,
-      }).unwrap()
-    } catch {
-      setErrorVisible(true)
-    } finally {
-      setBlockConfirmVisible(false)
-    }
-  }
-
-  // The report goes first, and the block only once it has landed: a report
-  // that fails blocks nobody.
-  const handleSendReport = async ({ reason, note, alsoBlock }: ChatReport) => {
-    try {
-      await reportChat({ chatId: context.chatId, reason, note }).unwrap()
-    } catch {
-      setReportVisible(false)
-      setErrorVisible(true)
-      return
-    }
-    setReportVisible(false)
-    setReportSentVisible(true)
-    if (!alsoBlock) return
-    try {
-      await setChatBlock({ chatId: context.chatId, isBlocked: true }).unwrap()
-    } catch {
-      setErrorVisible(true)
-    }
-  }
-
   // ── Scroll handlers ──
   const handleScroll = useCallback(
     (e: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -813,7 +765,7 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
         </Text>
         {context.blockedBy === "customer" && (
           <DmView
-            onPress={() => openBlockConfirm(false)}
+            onPress={() => blockReport.openConfirm(false)}
             hitSlop={HIT_SLOP_DEFAULT}
             style={a.ml_12}
           >
@@ -1711,13 +1663,13 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
             ? undefined
             : () => {
                 setMenuVisible(false)
-                openBlockConfirm(!context.blockedBy)
+                blockReport.openConfirm(!context.blockedBy)
               }
         }
         reportLabel={t("report_name", { name: context.proName })}
         onReport={() => {
           setMenuVisible(false)
-          setReportVisible(true)
+          blockReport.openReport()
         }}
       />
 
@@ -1748,36 +1700,39 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
 
       {/* ModalButtons draws the second button first, so Cancel goes there. */}
       <MainModal
-        isVisible={isBlockConfirmVisible}
-        onClose={() => setBlockConfirmVisible(false)}
-        title={t(isBlocking ? "block_name_confirm" : "unblock_name_confirm", {
-          name: context.proName,
-        })}
+        isVisible={blockReport.isConfirmVisible}
+        onClose={blockReport.closeConfirm}
+        title={t(
+          blockReport.isBlocking
+            ? "block_name_confirm"
+            : "unblock_name_confirm",
+          { name: context.proName }
+        )}
         descr={
-          isBlocking
+          blockReport.isBlocking
             ? t("block_confirm_descr", { name: context.proName })
             : t("unblock_confirm_descr")
         }
         isBtnsTwo
-        titleBtn={t(isBlocking ? "block" : "unblock")}
+        titleBtn={t(blockReport.isBlocking ? "block" : "unblock")}
         titleBtnSecond={t("cancel")}
-        onPress={handleConfirmBlock}
-        onPressSecond={() => setBlockConfirmVisible(false)}
-        isLoading={isSettingBlock}
+        onPress={blockReport.confirm}
+        onPressSecond={blockReport.closeConfirm}
+        isLoading={blockReport.isSettingBlock}
       />
 
       <ReportModal
-        isVisible={isReportVisible}
-        onClose={() => setReportVisible(false)}
+        isVisible={blockReport.isReportVisible}
+        onClose={blockReport.closeReport}
         name={context.proName}
         canAlsoBlock={!context.blockedBy}
-        isSending={isReporting}
-        onSend={handleSendReport}
+        isSending={blockReport.isReporting}
+        onSend={blockReport.sendReport}
       />
 
       <SuccessModal
-        isVisible={isReportSentVisible}
-        onClose={() => setReportSentVisible(false)}
+        isVisible={blockReport.isReportSentVisible}
+        onClose={blockReport.closeReportSent}
         descr={t("report_sent")}
       />
 
