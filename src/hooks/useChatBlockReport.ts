@@ -60,17 +60,17 @@ export const useChatBlockReport = (params: {
       onError()
       return false
     }
-    const isBlocked =
-      !alsoBlock ||
-      (await setChatBlock({ chatId, isBlocked: true })
-        .unwrap()
-        .then(
-          () => true,
-          () => false
-        ))
+    let hasBlockFailed = false
+    if (alsoBlock) {
+      try {
+        await setChatBlock({ chatId, isBlocked: true }).unwrap()
+      } catch {
+        hasBlockFailed = true
+      }
+    }
     setReportVisible(false)
-    if (isBlocked) setReportSentVisible(true)
-    else setBlockFailedVisible(true)
+    if (hasBlockFailed) setBlockFailedVisible(true)
+    else setReportSentVisible(true)
     return true
   }
 
