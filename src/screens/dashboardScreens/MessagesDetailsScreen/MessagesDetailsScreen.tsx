@@ -757,6 +757,7 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
       {context.blockedBy === "customer" && (
         <DmView
           onPress={() => blockReport.openConfirm(false)}
+          accessibilityRole="button"
           hitSlop={HIT_SLOP_DEFAULT}
           style={a.ml_12}
         >

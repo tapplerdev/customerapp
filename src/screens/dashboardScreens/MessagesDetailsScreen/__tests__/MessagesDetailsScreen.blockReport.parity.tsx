@@ -192,6 +192,19 @@ describe("MessagesDetailsScreen: the bar in the composer's place", () => {
           pressIcon(session.root, { icon: "svg:sendArrow" })
         ).toThrow()
         expect(texts(session)).toContain(named(env, "you_blocked_name"))
+        // The touchable the Unblock link sits in, innermost: a button to a
+        // screen reader.
+        const unblockLink = session.root
+          .findAll(
+            (node) =>
+              (node.type as unknown) === "View" &&
+              node.props.accessible === true &&
+              node.findAll(
+                (child) => child.props.children === copy(env, "unblock")
+              ).length > 0
+          )
+          .at(-1)!
+        expect(unblockLink.props.accessibilityRole).toBe("button")
         await session.act(() => {
           pressText(session.root, copy(env, "unblock"))
         }, 800)
