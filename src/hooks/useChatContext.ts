@@ -73,6 +73,7 @@ const useChatContext = (chatPreview: ChatPreviewType) => {
     hasJob,
     serviceCategoryId: chat.serviceCategoryId,
     jobId: chat.job?.id,
+    blockedBy: chat.blockedBy ?? null,
   }
 }
 
