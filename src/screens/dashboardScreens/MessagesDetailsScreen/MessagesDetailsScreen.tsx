@@ -747,34 +747,24 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
   // A block between the two takes the composer's place, attachments and all.
   // Only the customer's own block is named, with the way back; the pro's is
   // never called a block.
-  const blockedBar = (
-    <DmView
-      style={[
-        a.w_full,
-        styles.box4,
-        styles.inputBarSheet,
-        styles.inputBarShadow,
-        { paddingBottom: insets.bottom + 10 },
-      ]}
-    >
-      <DmView style={[a.flex_row, a.items_center, a.px_20, a.pt_16, a.pb_6]}>
-        <Text size={13} color="secondary" style={[a.flex_1, rtlText]}>
-          {context.blockedBy === "customer"
-            ? t("you_blocked_name", { name: context.proName })
-            : t("chat_cant_reply")}
-        </Text>
-        {context.blockedBy === "customer" && (
-          <DmView
-            onPress={() => blockReport.openConfirm(false)}
-            hitSlop={HIT_SLOP_DEFAULT}
-            style={a.ml_12}
-          >
-            <Text size={13} weight="semibold" color="brand">
-              {t("unblock")}
-            </Text>
-          </DmView>
-        )}
-      </DmView>
+  const blockedRow = (
+    <DmView style={[a.flex_row, a.items_center, a.px_20, a.pt_16, a.pb_6]}>
+      <Text size={13} color="secondary" style={[a.flex_1, rtlText]}>
+        {context.blockedBy === "customer"
+          ? t("you_blocked_name", { name: context.proName })
+          : t("chat_cant_reply")}
+      </Text>
+      {context.blockedBy === "customer" && (
+        <DmView
+          onPress={() => blockReport.openConfirm(false)}
+          hitSlop={HIT_SLOP_DEFAULT}
+          style={a.ml_12}
+        >
+          <Text size={13} weight="semibold" color="brand">
+            {t("unblock")}
+          </Text>
+        </DmView>
+      )}
     </DmView>
   )
 
@@ -1471,22 +1461,22 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
         )}
 
         {/* Input bar — the rounded outer sheet (see inputBarSheet) */}
-        {context.blockedBy ? (
-          blockedBar
-        ) : (
-          <DmView
-            style={[
-              a.w_full,
-              styles.box4,
-              styles.inputBarSheet,
-              styles.inputBarShadow,
-              // Keyboard up: it covers the home-indicator area, so the safe-area
-              // inset would just be a dead band above it. Keyed on the KEYBOARD,
-              // not focus — focusing without a software keyboard (simulator with
-              // hardware keys) must keep the safe-area padding.
-              { paddingBottom: isKeyboardVisible ? 12 : insets.bottom + 10 },
-            ]}
-          >
+        <DmView
+          style={[
+            a.w_full,
+            styles.box4,
+            styles.inputBarSheet,
+            styles.inputBarShadow,
+            // Keyboard up: it covers the home-indicator area, so the safe-area
+            // inset would just be a dead band above it. Keyed on the KEYBOARD,
+            // not focus — focusing without a software keyboard (simulator with
+            // hardware keys) must keep the safe-area padding.
+            { paddingBottom: isKeyboardVisible ? 12 : insets.bottom + 10 },
+          ]}
+        >
+          {context.blockedBy ? (
+            blockedRow
+          ) : (
             <DmView style={[a.px_20, a.pt_12]}>
               {/* WhatsApp-style: + / field / send on one row, focused or not.
                   The field is one line tall until the text fills it, then grows
@@ -1515,61 +1505,59 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
                 </DmView>
               </DmView>
             </DmView>
+          )}
 
-            {/* Pending attachments preview */}
-            {attachments.pending.length > 0 && (
-              <DmView
-                style={[a.flex_row, a.flex_wrap, a.px_20, a.pt_8, a.pb_2]}
-              >
-                {attachments.pending.map((attachment, index) => (
-                  <DmView key={index} style={styles.pendingWrapper}>
-                    <DmView style={styles.pendingThumb}>
-                      {attachments.isImageMime(attachment.mime) ? (
-                        <RNImage
-                          source={{ uri: attachment.path }}
-                          style={styles.pendingImage}
-                        />
-                      ) : (
-                        <DmView
-                          style={[
-                            a.w_full,
-                            a.h_full,
-                            styles.iconWrap4,
-                            a.items_center,
-                            a.justify_center,
-                          ]}
-                        >
-                          <DocumentIcon width={24} height={30} />
-                        </DmView>
-                      )}
-                    </DmView>
-                    <DmView
-                      style={[
-                        a.absolute,
-                        styles.pendingClose,
-                        I18nManager.isRTL
-                          ? { left: 5, right: undefined }
-                          : undefined,
-                      ]}
-                      onPress={() => attachments.remove(index)}
-                    >
+          {/* Pending attachments preview */}
+          {!context.blockedBy && attachments.pending.length > 0 && (
+            <DmView style={[a.flex_row, a.flex_wrap, a.px_20, a.pt_8, a.pb_2]}>
+              {attachments.pending.map((attachment, index) => (
+                <DmView key={index} style={styles.pendingWrapper}>
+                  <DmView style={styles.pendingThumb}>
+                    {attachments.isImageMime(attachment.mime) ? (
+                      <RNImage
+                        source={{ uri: attachment.path }}
+                        style={styles.pendingImage}
+                      />
+                    ) : (
                       <DmView
                         style={[
-                          styles.iconWrap5,
-                          a.border_1,
+                          a.w_full,
+                          a.h_full,
+                          styles.iconWrap4,
                           a.items_center,
                           a.justify_center,
                         ]}
                       >
-                        <CloseIcon width={8} height={8} />
+                        <DocumentIcon width={24} height={30} />
                       </DmView>
+                    )}
+                  </DmView>
+                  <DmView
+                    style={[
+                      a.absolute,
+                      styles.pendingClose,
+                      I18nManager.isRTL
+                        ? { left: 5, right: undefined }
+                        : undefined,
+                    ]}
+                    onPress={() => attachments.remove(index)}
+                  >
+                    <DmView
+                      style={[
+                        styles.iconWrap5,
+                        a.border_1,
+                        a.items_center,
+                        a.justify_center,
+                      ]}
+                    >
+                      <CloseIcon width={8} height={8} />
                     </DmView>
                   </DmView>
-                ))}
-              </DmView>
-            )}
-          </DmView>
-        )}
+                </DmView>
+              ))}
+            </DmView>
+          )}
+        </DmView>
       </KeyboardAvoidingView>
 
       {/* Attachment sheet. One component AND one native view for both platforms:
