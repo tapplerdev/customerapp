@@ -7,8 +7,6 @@ import { DmChecbox, DmView } from "@tappler/shared/src/components/UI"
 import { ChatReportReason } from "types/chat"
 import CloseIcon from "assets/icons/close.svg"
 import { Text, Button, a, color } from "@tappler/shared/src/ds"
-// The cancel reasons card's frame, rows and field, so the two cards match.
-import cardStyles from "components/CancelJobFeedbackModal/styles"
 import styles from "./styles"
 
 // The reasons in the order they are listed, each with its line.
@@ -94,8 +92,8 @@ const ReportModal: React.FC<Props> = ({
       {/* Stretched, unlike the cancel card's box: the report's content is
           short, and sized to it the card came out half the screen wide. */}
       <DmView style={a.w_full}>
-        <DmView style={[a.mx_24, cardStyles.box]}>
-          <DmView style={[cardStyles.list, a.px_20, a.pt_24, a.pb_20]}>
+        <DmView style={a.mx_24}>
+          <DmView style={[styles.card, a.px_20, a.pt_24, a.pb_20]}>
             <DmView style={[a.flex_row, a.items_center]}>
               <Text size={16} weight="bold" style={a.flex_1}>
                 {t("report_name", { name })}
@@ -105,29 +103,18 @@ const ReportModal: React.FC<Props> = ({
               </DmView>
             </DmView>
 
+            {/* The app's single-choice row, as the question flow draws it. */}
             {(Object.keys(REASONS) as ChatReportReason[]).map((key) => (
-              <DmView
+              <DmChecbox
                 key={key}
-                style={[a.flex_row, a.items_center, a.mt_12]}
+                variant="circle"
+                isChecked={reason === key}
                 onPress={() => setReason(key)}
-              >
-                <DmView
-                  style={[
-                    cardStyles.box2,
-                    a.border_1,
-                    a.items_center,
-                    a.justify_center,
-                    reason === key
-                      ? cardStyles.boxReason
-                      : cardStyles.boxNotReason,
-                  ]}
-                >
-                  {reason === key && <DmView style={cardStyles.box3} />}
-                </DmView>
-                <Text size={13} style={[a.ml_10, a.flex_1]}>
-                  {t(REASONS[key])}
-                </Text>
-              </DmView>
+                title={t(REASONS[key])}
+                textType={{ size: 13, leading: "normal", weight: "regular" }}
+                textStyle={a.flex_1}
+                style={a.mt_12}
+              />
             ))}
 
             <TextInput
@@ -137,14 +124,7 @@ const ReportModal: React.FC<Props> = ({
               placeholderTextColor={color.text.placeholder}
               maxLength={NOTE_MAX_LENGTH}
               multiline
-              style={[
-                a.mt_12,
-                a.border_1,
-                cardStyles.input,
-                a.px_12,
-                a.py_10,
-                styles.note,
-              ]}
+              style={[a.mt_12, a.border_1, a.px_12, a.py_10, styles.note]}
             />
 
             {canAlsoBlock && (
