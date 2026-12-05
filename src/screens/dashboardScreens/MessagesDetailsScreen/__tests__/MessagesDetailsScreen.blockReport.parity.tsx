@@ -338,6 +338,40 @@ describe("MessagesDetailsScreen: the report", () => {
   )
 
   it.each(envs)(
+    "the card's close names itself to a screen reader and takes a finger-sized tap, and closes the card [$env.language $env.platform]",
+    async ({ env }) => {
+      const session = await report(env)
+      try {
+        await pressRow(session, named(env, "report_name"))
+        // The touchable the 13pt cross sits in, innermost.
+        const close = session.root
+          .findAll(
+            (node) =>
+              (node.type as unknown) === "View" &&
+              node.props.accessible === true &&
+              node.findAll((child) => (child.type as unknown) === "svg:close")
+                .length > 0
+          )
+          .at(-1)!
+        expect(close.props.accessibilityLabel).toBe(copy(env, "close"))
+        expect(close.props.accessibilityRole).toBe("button")
+        expect(close.props.hitSlop).toEqual({
+          top: 10,
+          left: 6,
+          bottom: 10,
+          right: 10,
+        })
+        await session.act(() => {
+          close.props.onClick()
+        }, 800)
+        expect(texts(session)).not.toContain(named(env, "also_block_name"))
+      } finally {
+        session.unmount()
+      }
+    }
+  )
+
+  it.each(envs)(
     "a blocked chat's report has no Also block, and Other needs a note [$env.language $env.platform]",
     async ({ env }) => {
       const session = await open(env, blockedBy("customer"), {

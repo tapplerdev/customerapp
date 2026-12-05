@@ -456,6 +456,7 @@
   "report_reason_other": "Other",
   "report_note_placeholder": "Tell us what happened",
   "also_block_name": "Also block {{name}}",
+  "close": "Close",
   "send_report": "Send report",
   "report_sent": "Thanks. Our team will review it.",
   "request_no_longer_available": "This request is no longer available.",

@@ -456,6 +456,7 @@
   "report_reason_other": "أخرى",
   "report_note_placeholder": "أخبرنا بما حدث",
   "also_block_name": "حظر {{name}} أيضًا",
+  "close": "إغلاق",
   "send_report": "إرسال البلاغ",
   "report_sent": "شكرًا لك. سيراجعه فريقنا.",
   "request_no_longer_available": "هذا الطلب لم يعد متاحًا.",

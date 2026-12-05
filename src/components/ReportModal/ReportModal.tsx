@@ -7,6 +7,7 @@ import { DmChecbox, DmView } from "@tappler/shared/src/components/UI"
 import { ChatReportReason } from "types/chat"
 import CloseIcon from "assets/icons/close.svg"
 import { Text, Button, a, color } from "@tappler/shared/src/ds"
+import { HIT_SLOP_DEFAULT } from "@tappler/shared/src/styles/helpersStyles"
 import styles from "./styles"
 
 // The reasons in the order they are listed, each with its line.
@@ -98,7 +99,14 @@ const ReportModal: React.FC<Props> = ({
               <Text size={16} weight="bold" style={a.flex_1}>
                 {t("report_name", { name })}
               </Text>
-              <DmView onPress={onClose} disabled={isSending} style={a.ml_12}>
+              <DmView
+                onPress={onClose}
+                disabled={isSending}
+                hitSlop={HIT_SLOP_DEFAULT}
+                accessibilityRole="button"
+                accessibilityLabel={t("close")}
+                style={a.ml_12}
+              >
                 <CloseIcon width={13} height={13} />
               </DmView>
             </DmView>
