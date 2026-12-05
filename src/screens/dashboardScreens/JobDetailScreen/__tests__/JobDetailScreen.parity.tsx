@@ -486,6 +486,37 @@ describe("JobDetailScreen: presses", () => {
   )
 
   it.each(PARITY_MATRIX)(
+    "a refused Select never says the pro moved to the selected ones [$language $platform]",
+    async (env) => {
+      const session = await open(
+        {
+          state: "refused",
+          job: JOB_OPPORTUNITIES,
+          api: {
+            respondToOpportunity: {
+              error: {
+                status: 403,
+                data: { code: "JOB_PAIR_BLOCKED", message: "Not available." },
+              },
+            },
+          },
+        },
+        env
+      )
+      try {
+        // Read once the moved banner would be up (400 ms after the press).
+        await run(session, env, [otherTab, selectFirst])
+        expect(text(session)).toContain(
+          copy(env, "request_no_longer_available")
+        )
+        expect(text(session)).not.toContain(copy(env, "pro_moved_to_selected"))
+      } finally {
+        session.unmount()
+      }
+    }
+  )
+
+  it.each(PARITY_MATRIX)(
     "the menu's details row opens the request's record; the dim closes the menu [$language $platform]",
     async (env) => {
       const session = await open({ state: "details" }, env)
