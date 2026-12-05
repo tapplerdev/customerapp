@@ -338,6 +338,34 @@ describe("MessagesDetailsScreen: the report", () => {
     }
   )
 
+  it.each(envs)(
+    "a report that lands with a block that fails says so in one card: sent, but not blocked [$env.language $env.platform]",
+    async ({ env }) => {
+      const session = await report(env, { setChatBlock: SERVER_ERROR })
+      try {
+        await pressRow(session, named(env, "report_name"))
+        await session.act(() => {
+          pressText(session.root, copy(env, "report_reason_scam"))
+        })
+        await send(session, env)
+        expect(writes(session)).toEqual(["reportChat", "setChatBlock"])
+        const shown = texts(session)
+        expect(shown).toContain(named(env, "report_sent_block_failed"))
+        expect(shown).not.toContain(copy(env, "report_sent"))
+        expect(shown).not.toContain(copy(env, "an_error_occurred"))
+        await session.act(() => {
+          pressTitled(session.root, copy(env, "OK"))
+        }, 3000)
+        const after = texts(session)
+        expect(after).not.toContain(named(env, "report_sent_block_failed"))
+        expect(after).not.toContain(copy(env, "report_sent"))
+        expect(after).not.toContain(copy(env, "an_error_occurred"))
+      } finally {
+        session.unmount()
+      }
+    }
+  )
+
   /** The report's note field (the composer is a text field too). */
   const noteOf = (session: Session, env: ParityEnv) => {
     const [input] = session.root.findAll(

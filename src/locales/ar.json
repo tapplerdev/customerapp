@@ -459,6 +459,7 @@
   "close": "إغلاق",
   "send_report": "إرسال البلاغ",
   "report_sent": "شكرًا لك. سيراجعه فريقنا.",
+  "report_sent_block_failed": "تم إرسال بلاغك، لكن تعذّر حظر {{name}}. يمكنك المحاولة مرة أخرى من القائمة.",
   "request_no_longer_available": "هذا الطلب لم يعد متاحًا.",
   "food_restaurant_unavailable": "هذا المطعم غير متاح لك حاليًا.",
   "you_received_a_new_offer": "لقد تلقيت عرضاً جديداً",

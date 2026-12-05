@@ -1726,7 +1726,7 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
         onClose={blockReport.closeReport}
         name={context.proName}
         canAlsoBlock={!context.blockedBy}
-        isSending={blockReport.isReporting}
+        isSending={blockReport.isSendingReport}
         onSend={blockReport.sendReport}
       />
 
@@ -1734,6 +1734,13 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
         isVisible={blockReport.isReportSentVisible}
         onClose={blockReport.closeReportSent}
         descr={t("report_sent")}
+      />
+
+      {/* The report went and its block didn't: one card says which. */}
+      <ErrorModal
+        isVisible={blockReport.isBlockFailedVisible}
+        onClose={blockReport.closeBlockFailed}
+        descr={t("report_sent_block_failed", { name: context.proName })}
       />
 
       {/* Same ErrorModal and same copy the job screen shows when a cancel

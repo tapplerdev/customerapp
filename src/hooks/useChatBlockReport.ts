@@ -20,6 +20,7 @@ export const useChatBlockReport = (params: {
   const [isBlocking, setIsBlocking] = useState(true)
   const [isReportVisible, setReportVisible] = useState(false)
   const [isReportSentVisible, setReportSentVisible] = useState(false)
+  const [isBlockFailedVisible, setBlockFailedVisible] = useState(false)
 
   const [setChatBlock, { isLoading: isSettingBlock }] =
     useSetChatBlockMutation()
@@ -44,8 +45,9 @@ export const useChatBlockReport = (params: {
   }
 
   // The report goes first, and the block only once it has landed: a report
-  // that fails blocks nobody. True as soon as the report has gone, before the
-  // block, so the card knows to clear before it has finished hiding.
+  // that fails blocks nobody. The card stays up with its dots until the block
+  // has answered too, so one card says how both went. True once the report
+  // has gone, so the card clears for the next one.
   const sendReport = async ({
     reason,
     note,
@@ -58,11 +60,17 @@ export const useChatBlockReport = (params: {
       onError()
       return false
     }
+    const isBlocked =
+      !alsoBlock ||
+      (await setChatBlock({ chatId, isBlocked: true })
+        .unwrap()
+        .then(
+          () => true,
+          () => false
+        ))
     setReportVisible(false)
-    setReportSentVisible(true)
-    if (alsoBlock) {
-      setChatBlock({ chatId, isBlocked: true }).unwrap().catch(onError)
-    }
+    if (isBlocked) setReportSentVisible(true)
+    else setBlockFailedVisible(true)
     return true
   }
 
@@ -74,11 +82,13 @@ export const useChatBlockReport = (params: {
     closeConfirm: () => setConfirmVisible(false),
     confirm,
     isReportVisible,
-    isReporting,
+    isSendingReport: isReporting || isSettingBlock,
     openReport: () => setReportVisible(true),
     closeReport: () => setReportVisible(false),
     sendReport,
     isReportSentVisible,
     closeReportSent: () => setReportSentVisible(false),
+    isBlockFailedVisible,
+    closeBlockFailed: () => setBlockFailedVisible(false),
   }
 }
