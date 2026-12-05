@@ -46,7 +46,7 @@ const isChatEngaged = (item: ChatPreviewType): boolean => {
   if (
     item.chat.blockedBy === "customer" &&
     !item.notReadMessages &&
-    (!!item.lastMessage || !item.chat.job)
+    (!!item.hasHumanMessages || !item.chat.job)
   ) {
     return true
   }

@@ -74,6 +74,7 @@ describe("a blocked chat", () => {
   // nothing in it is unread.
   const blockedFrom = {
     job: jobWith("customerRejected"),
+    hasHumanMessages: true,
     lastMessage: message as never,
   }
 
@@ -125,6 +126,25 @@ describe("a blocked chat", () => {
     expect(visible.map((item) => item.chat.id)).toEqual([1])
     // The tab badge's sum (HomeTabs), over the chats the list shows.
     expect(visible.reduce((sum, item) => sum + item.notReadMessages, 0)).toBe(0)
+  })
+
+  it("the customer's block never surfaces a job chat whose only line is a system one, archived or not", () => {
+    // Opened from the job's pro card and left empty; the job's cancel later
+    // drops a system line into it, which is never unread.
+    const systemOnly = {
+      job: jobWith("lead"),
+      hasHumanMessages: false,
+      hasCustomerMessages: false,
+      lastMessage: {
+        ...message,
+        ownerType: "system",
+        text: "job_cancelled_by_customer",
+      } as never,
+    }
+    expect(isChatVisible(blocked("active", "customer", systemOnly))).toBe(false)
+    expect(
+      isArchivedChatVisible(blocked("archived", "customer", systemOnly))
+    ).toBe(false)
   })
 
   it("the pro blocked is gated as any other, so a block alone never surfaces it", () => {
