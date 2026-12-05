@@ -87,7 +87,14 @@ describe("a blocked chat", () => {
     )
   })
 
-  it("the customer's block never surfaces the pair's unread pitch or empty chat, nor adds them to the tab badge", () => {
+  it("an empty direct chat the customer blocked from stays listed, archived or not, since nothing else leads back to its unblock bar", () => {
+    // A pros-list card's Message opens a bare chat with no job and no message,
+    // and its menu can block from there.
+    expect(isChatVisible(blocked("active", "customer"))).toBe(true)
+    expect(isArchivedChatVisible(blocked("archived", "customer"))).toBe(true)
+  })
+
+  it("the customer's block never surfaces the pair's unread pitch or empty job chat, nor adds them to the tab badge", () => {
     // A block is stored per customer and pro, so every chat of the pair
     // comes back with it.
     const withId = (id: number, item: ChatPreviewType) => ({
@@ -104,7 +111,15 @@ describe("a blocked chat", () => {
           notReadMessages: 2,
         })
       ),
-      withId(3, blocked("active", "customer")),
+      // An invite the pro never answered: empty, and its job's pro card
+      // still leads to it.
+      withId(
+        3,
+        blocked("active", "customer", {
+          job: jobWith("lead"),
+          hasCustomerMessages: false,
+        })
+      ),
     ]
     const visible = chats.filter(isChatVisible)
     expect(visible.map((item) => item.chat.id)).toEqual([1])

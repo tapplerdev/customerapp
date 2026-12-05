@@ -37,14 +37,16 @@ import { ChatPreviewType } from "types/chat"
  */
 const isChatEngaged = (item: ChatPreviewType): boolean => {
   // The customer unblocks from the chat's bar, so the chat they blocked from
-  // stays listed: they had it open, so it has a message and none unread. A
-  // block covers every chat of the pair, so an unread pitch or an empty chat
-  // stays gated, out of the list and the badge. One the pro blocked is gated
-  // as usual: surfacing it would tell the customer about the block.
+  // stays listed: they had it open, so none of it is unread. It may be empty
+  // only as a direct chat (a pros-list Message), which only the customer opens
+  // and nothing else leads back to. A block covers every chat of the pair, so
+  // an unread pitch or an empty job chat stays gated, out of the list and the
+  // badge. One the pro blocked is gated as usual: surfacing it would tell the
+  // customer about the block.
   if (
     item.chat.blockedBy === "customer" &&
-    !!item.lastMessage &&
-    !item.notReadMessages
+    !item.notReadMessages &&
+    (!!item.lastMessage || !item.chat.job)
   ) {
     return true
   }
