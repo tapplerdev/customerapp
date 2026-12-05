@@ -1740,10 +1740,12 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
         descr={t("report_sent")}
       />
 
-      {/* The report went and its block didn't: one card says which. */}
+      {/* The report went and its block didn't: one card says which, headed
+          by the report so it isn't sent again. */}
       <ErrorModal
         isVisible={blockReport.isBlockFailedVisible}
         onClose={blockReport.closeBlockFailed}
+        title={t("report_sent_title")}
         descr={t("report_sent_block_failed", { name: context.proName })}
       />
 

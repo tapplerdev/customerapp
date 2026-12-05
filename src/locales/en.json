@@ -459,6 +459,7 @@
   "close": "Close",
   "send_report": "Send report",
   "report_sent": "Thanks. Our team will review it.",
+  "report_sent_title": "Report sent",
   "report_sent_block_failed": "Your report was sent, but we couldn't block {{name}}. You can try again from the menu.",
   "request_no_longer_available": "This request is no longer available.",
   "food_restaurant_unavailable": "This restaurant isn't available for you right now.",

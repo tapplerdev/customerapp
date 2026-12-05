@@ -379,6 +379,9 @@ describe("MessagesDetailsScreen: the report", () => {
         await send(session, env)
         expect(writes(session)).toEqual(["reportChat", "setChatBlock"])
         const shown = texts(session)
+        // Headed by what went, so the report isn't sent a second time.
+        expect(shown).not.toContain(copy(env, "error"))
+        expect(shown).toContain(copy(env, "report_sent_title"))
         expect(shown).toContain(named(env, "report_sent_block_failed"))
         expect(shown).not.toContain(copy(env, "report_sent"))
         expect(shown).not.toContain(copy(env, "an_error_occurred"))
