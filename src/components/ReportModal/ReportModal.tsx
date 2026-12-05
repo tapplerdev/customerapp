@@ -91,7 +91,9 @@ const ReportModal: React.FC<Props> = ({
       // that would cover Send.
       avoidKeyboard
     >
-      <DmView>
+      {/* Stretched, unlike the cancel card's box: the report's content is
+          short, and sized to it the card came out half the screen wide. */}
+      <DmView style={a.w_full}>
         <DmView style={[a.mx_24, cardStyles.box]}>
           <DmView style={[cardStyles.list, a.px_20, a.pt_24, a.pb_20]}>
             <DmView style={[a.flex_row, a.items_center]}>
