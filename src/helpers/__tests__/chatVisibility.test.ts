@@ -70,14 +70,46 @@ describe("a blocked chat", () => {
     return { ...item, chat: { ...item.chat, blockedBy } }
   }
   const cold = { job: jobWith("opportunity"), hasCustomerMessages: false }
+  // The chat the customer blocked from, Passed since: they had it open, so
+  // nothing in it is unread.
+  const blockedFrom = {
+    job: jobWith("customerRejected"),
+    lastMessage: message as never,
+  }
 
-  it("the customer blocked stays listed, so its unblock bar is always reachable, archived or not", () => {
-    expect(isChatVisible(blocked("active", "customer", cold))).toBe(true)
-    expect(isChatVisible(blocked("active", "customer"))).toBe(true)
-    expect(isArchivedChatVisible(blocked("archived", "customer", cold))).toBe(
-      true
+  it("the one the customer blocked from stays listed, archived or not, so its unblock bar is always reachable", () => {
+    expect(isChatVisible(blocked("active", "customer", blockedFrom))).toBe(true)
+    expect(
+      isArchivedChatVisible(blocked("archived", "customer", blockedFrom))
+    ).toBe(true)
+    expect(isChatVisible(blocked("archived", "customer", blockedFrom))).toBe(
+      false
     )
-    expect(isChatVisible(blocked("archived", "customer", cold))).toBe(false)
+  })
+
+  it("the customer's block never surfaces the pair's unread pitch or empty chat, nor adds them to the tab badge", () => {
+    // A block is stored per customer and pro, so every chat of the pair
+    // comes back with it.
+    const withId = (id: number, item: ChatPreviewType) => ({
+      ...item,
+      chat: { ...item.chat, id },
+    })
+    const chats = [
+      withId(1, blocked("active", "customer", { job: jobWith("offer") })),
+      withId(
+        2,
+        blocked("active", "customer", {
+          ...cold,
+          lastMessage: message as never,
+          notReadMessages: 2,
+        })
+      ),
+      withId(3, blocked("active", "customer")),
+    ]
+    const visible = chats.filter(isChatVisible)
+    expect(visible.map((item) => item.chat.id)).toEqual([1])
+    // The tab badge's sum (HomeTabs), over the chats the list shows.
+    expect(visible.reduce((sum, item) => sum + item.notReadMessages, 0)).toBe(0)
   })
 
   it("the pro blocked is gated as any other, so a block alone never surfaces it", () => {
