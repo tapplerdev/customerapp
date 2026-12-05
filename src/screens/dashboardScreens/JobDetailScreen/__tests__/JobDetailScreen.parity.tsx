@@ -29,6 +29,7 @@ import {
   type ParityAllowance,
   type ParityEnv,
 } from "testing/hostTreeParity"
+import type { EndpointAnswer } from "testing/screenKit"
 import type { JobType } from "types/job"
 
 import {
@@ -443,6 +444,44 @@ describe("JobDetailScreen: presses", () => {
       } finally {
         session.unmount()
       }
+    }
+  )
+
+  it.each(PARITY_MATRIX)(
+    "a refused Select puts the card back; a blocked pair's refusal says the request is no longer available [$language $platform]",
+    async (env) => {
+      const selectMe = JSON.stringify(copy(env, "select_me").toUpperCase())
+      const cards = (session: Session) => text(session).split(selectMe).length
+      const refuse = async (answer: EndpointAnswer) => {
+        const session = await open(
+          {
+            state: "refused",
+            job: JOB_OPPORTUNITIES,
+            api: { respondToOpportunity: answer },
+          },
+          env
+        )
+        try {
+          await run(session, env, [otherTab])
+          const before = cards(session)
+          await run(session, env, [selectFirst, wait(1500)])
+          expect(sent(session, "respondToOpportunity")).toHaveLength(1)
+          expect(cards(session)).toBe(before)
+          return text(session)
+        } finally {
+          session.unmount()
+        }
+      }
+      const blocked = await refuse({
+        error: {
+          status: 403,
+          data: { code: "JOB_PAIR_BLOCKED", message: "Not available." },
+        },
+      })
+      expect(blocked).toContain(copy(env, "request_no_longer_available"))
+      const failed = await refuse(SERVER_ERROR)
+      expect(failed).toContain(copy(env, "an_error_occurred"))
+      expect(failed).not.toContain(copy(env, "request_no_longer_available"))
     }
   )
 
