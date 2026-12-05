@@ -26,8 +26,11 @@ interface Props {
   cancelLabel?: string
   onCancel?: () => void
   // Chat only — the job screen is about a request, not about the person on the
-  // other end of a conversation, so it passes neither.
+  // other end of a conversation, so it passes neither. The caller names the
+  // rows: Block or Unblock, and who.
+  blockLabel?: string
   onBlock?: () => void
+  reportLabel?: string
   onReport?: () => void
 }
 
@@ -41,7 +44,9 @@ const JobMenuSheet: React.FC<Props> = ({
   onShowDetails,
   cancelLabel,
   onCancel,
+  blockLabel,
   onBlock,
+  reportLabel,
   onReport,
 }) => {
   const { t } = useTranslation()
@@ -115,7 +120,7 @@ const JobMenuSheet: React.FC<Props> = ({
               <BlockIcon width={20} height={20} />
             </DmView>
             <Text size={14} style={rtlRow}>
-              {t("block_pro")}
+              {blockLabel}
             </Text>
           </DmView>
         )}
@@ -129,7 +134,7 @@ const JobMenuSheet: React.FC<Props> = ({
               <ComplaintIcon width={18} height={20} />
             </DmView>
             <Text size={14} style={rtlRow}>
-              {t("file_a_complain_against_pro")}
+              {reportLabel}
             </Text>
           </DmView>
         )}

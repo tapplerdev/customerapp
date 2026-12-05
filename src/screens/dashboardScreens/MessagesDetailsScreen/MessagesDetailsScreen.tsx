@@ -32,7 +32,9 @@ import {
   useGetChatsQuery,
   useGetCustomerJobDetailsQuery,
   useLazyGetProProfileQuery,
+  useReportChatMutation,
   useSendMessageMutation,
+  useSetChatBlockMutation,
 } from "services/api"
 import useRepostRequest from "hooks/useRepostRequest"
 import { format } from "date-fns"
@@ -67,6 +69,8 @@ import CloseIcon from "assets/icons/close.svg"
 import OfferHistorySheet from "components/OfferHistorySheet/OfferHistorySheet"
 import JobMenuSheet from "screens/dashboardScreens/JobDetailScreen/components/JobMenuSheet"
 import CancelJobFeedbackModal from "components/CancelJobFeedbackModal/CancelJobFeedbackModal"
+import ReportModal, { ChatReport } from "components/ReportModal"
+import SuccessModal from "components/SuccessModal"
 import { MainModal } from "@tappler/shared/src/components"
 import ErrorModal from "components/ErrorModal"
 import useCancelJob from "hooks/useCancelJob"
@@ -78,6 +82,7 @@ import MapPinMarker from "@tappler/shared/src/components/MapPinMarker"
 import LinearGradient from "react-native-linear-gradient"
 import { useTypedSelector } from "store"
 import colors from "@tappler/shared/src/styles/colors"
+import { HIT_SLOP_DEFAULT } from "@tappler/shared/src/styles/helpersStyles"
 import styles from "./styles"
 import { AppFlatList, AppScrollView } from "components/scroll"
 import { Divider, Text, a, px } from "@tappler/shared/src/ds"
@@ -132,7 +137,14 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
   // same shared components, so the flows cannot drift.
   const [isCancelConfirmVisible, setCancelConfirmVisible] = useState(false)
   const [isCancelFeedbackVisible, setCancelFeedbackVisible] = useState(false)
-  const [isCancelErrorVisible, setCancelErrorVisible] = useState(false)
+  // Block and report, from the same menu. Whether the confirm blocks is kept
+  // apart from its visibility, so the card reads the same while it fades out
+  // after blockedBy has flipped under it.
+  const [isBlockConfirmVisible, setBlockConfirmVisible] = useState(false)
+  const [isBlocking, setIsBlocking] = useState(true)
+  const [isReportVisible, setReportVisible] = useState(false)
+  const [isReportSentVisible, setReportSentVisible] = useState(false)
+  const [isErrorVisible, setErrorVisible] = useState(false)
   // Each card opens as the one before it closes (the menu sheet, the
   // confirm, the reasons, a failure's error), and the pop-up slot presents it
   // only once that one has gone: a modal presented while another is still
@@ -151,7 +163,7 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
     },
     onError: () => {
       setCancelFeedbackVisible(false)
-      setCancelErrorVisible(true)
+      setErrorVisible(true)
     },
   })
   // Warm the history in the background so the sheet's first open renders
@@ -252,6 +264,9 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
   const [requestSheetOpened, setRequestSheetOpened] = useState(false)
   const flatListRef = useRef<FlatList>(null)
   const [sendMessage] = useSendMessageMutation()
+  const [setChatBlock, { isLoading: isSettingBlock }] =
+    useSetChatBlockMutation()
+  const [reportChat, { isLoading: isReporting }] = useReportChatMutation()
   // The last text send that failed and the Idempotency-Key it went with.
   // Sending exactly that text again (the composer gets it back) reuses the
   // key, so an attempt that did land is answered with the saved message
@@ -517,6 +532,10 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
   const handleSendFailure = useCallback(
     (e: any) => {
       const code = chatBlockCodeOf(e)
+      // A block between the two: the send's Chats invalidation (RTK runs it on
+      // a refusal too) refetches the chat, and its blockedBy puts the bar in
+      // the composer's place. Nothing else to say.
+      if (code === "CHAT_BLOCKED") return
       if (code === "CHAT_BLOCK_PROFANITY") {
         showBlockedModal(t("message_violates_community_standards"))
         return
@@ -598,6 +617,48 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
     handleSendFailure,
     showBlockedModal,
   ])
+
+  // ── Block and report ──
+  const openBlockConfirm = (blocking: boolean) => {
+    setIsBlocking(blocking)
+    setBlockConfirmVisible(true)
+  }
+
+  // The confirm stays up with its dots while the toggle is out. The answer
+  // has no job or pro in it, so the Chats refetch the toggle invalidates is
+  // what brings the new blockedBy.
+  const handleConfirmBlock = async () => {
+    try {
+      await setChatBlock({
+        chatId: context.chatId,
+        isBlocked: isBlocking,
+      }).unwrap()
+    } catch {
+      setErrorVisible(true)
+    } finally {
+      setBlockConfirmVisible(false)
+    }
+  }
+
+  // The report goes first, and the block only once it has landed: a report
+  // that fails blocks nobody.
+  const handleSendReport = async ({ reason, note, alsoBlock }: ChatReport) => {
+    try {
+      await reportChat({ chatId: context.chatId, reason, note }).unwrap()
+    } catch {
+      setReportVisible(false)
+      setErrorVisible(true)
+      return
+    }
+    setReportVisible(false)
+    setReportSentVisible(true)
+    if (!alsoBlock) return
+    try {
+      await setChatBlock({ chatId: context.chatId, isBlocked: true }).unwrap()
+    } catch {
+      setErrorVisible(true)
+    }
+  }
 
   // ── Scroll handlers ──
   const handleScroll = useCallback(
@@ -728,6 +789,40 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
         height={22}
         color={canSend ? colors.white : colors.grey6}
       />
+    </DmView>
+  )
+
+  // A block between the two takes the composer's place, attachments and all.
+  // Only the customer's own block is named, with the way back; the pro's is
+  // never called a block.
+  const blockedBar = (
+    <DmView
+      style={[
+        a.w_full,
+        styles.box4,
+        styles.inputBarSheet,
+        styles.inputBarShadow,
+        { paddingBottom: insets.bottom + 10 },
+      ]}
+    >
+      <DmView style={[a.flex_row, a.items_center, a.px_20, a.pt_16, a.pb_6]}>
+        <Text size={13} color="secondary" style={[a.flex_1, rtlText]}>
+          {context.blockedBy === "customer"
+            ? t("you_blocked_name", { name: context.proName })
+            : t("chat_cant_reply")}
+        </Text>
+        {context.blockedBy === "customer" && (
+          <DmView
+            onPress={() => openBlockConfirm(false)}
+            hitSlop={HIT_SLOP_DEFAULT}
+            style={a.ml_12}
+          >
+            <Text size={13} weight="semibold" color="brand">
+              {t("unblock")}
+            </Text>
+          </DmView>
+        )}
+      </DmView>
     </DmView>
   )
 
@@ -1420,99 +1515,105 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
         )}
 
         {/* Input bar — the rounded outer sheet (see inputBarSheet) */}
-        <DmView
-          style={[
-            a.w_full,
-            styles.box4,
-            styles.inputBarSheet,
-            styles.inputBarShadow,
-            // Keyboard up: it covers the home-indicator area, so the safe-area
-            // inset would just be a dead band above it. Keyed on the KEYBOARD,
-            // not focus — focusing without a software keyboard (simulator with
-            // hardware keys) must keep the safe-area padding.
-            { paddingBottom: isKeyboardVisible ? 12 : insets.bottom + 10 },
-          ]}
-        >
-          <DmView style={[a.px_20, a.pt_12]}>
-            {/* WhatsApp-style: + / field / send on one row, focused or not.
-                The field is one line tall until the text fills it, then grows
-                a line at a time and scrolls after six (styles). The row is
-                bottom-aligned, so the buttons ride the last line. This
-                replaced the focus reflow that dropped + and send to a toolbar
-                row under the text (2026-10-06 ticket). */}
-            <DmView style={styles.composerCard}>
-              <DmView style={[a.flex_row, a.items_end]}>
-                {plusButton}
-                <TextInput
-                  ref={inputRef}
-                  value={messageText}
-                  onChangeText={setMessageText}
-                  placeholder={t("type_a_message")}
-                  placeholderTextColor={colors.greyPlaceholder}
-                  multiline
-                  maxLength={1000}
-                  style={[
-                    styles.textInput,
-                    takeFontStyles("font-custom400", i18n.language),
-                    { textAlign: isAr ? "right" : "left" },
-                  ]}
-                />
-                {sendButton}
+        {context.blockedBy ? (
+          blockedBar
+        ) : (
+          <DmView
+            style={[
+              a.w_full,
+              styles.box4,
+              styles.inputBarSheet,
+              styles.inputBarShadow,
+              // Keyboard up: it covers the home-indicator area, so the safe-area
+              // inset would just be a dead band above it. Keyed on the KEYBOARD,
+              // not focus — focusing without a software keyboard (simulator with
+              // hardware keys) must keep the safe-area padding.
+              { paddingBottom: isKeyboardVisible ? 12 : insets.bottom + 10 },
+            ]}
+          >
+            <DmView style={[a.px_20, a.pt_12]}>
+              {/* WhatsApp-style: + / field / send on one row, focused or not.
+                  The field is one line tall until the text fills it, then grows
+                  a line at a time and scrolls after six (styles). The row is
+                  bottom-aligned, so the buttons ride the last line. This
+                  replaced the focus reflow that dropped + and send to a toolbar
+                  row under the text (2026-10-06 ticket). */}
+              <DmView style={styles.composerCard}>
+                <DmView style={[a.flex_row, a.items_end]}>
+                  {plusButton}
+                  <TextInput
+                    ref={inputRef}
+                    value={messageText}
+                    onChangeText={setMessageText}
+                    placeholder={t("type_a_message")}
+                    placeholderTextColor={colors.greyPlaceholder}
+                    multiline
+                    maxLength={1000}
+                    style={[
+                      styles.textInput,
+                      takeFontStyles("font-custom400", i18n.language),
+                      { textAlign: isAr ? "right" : "left" },
+                    ]}
+                  />
+                  {sendButton}
+                </DmView>
               </DmView>
             </DmView>
-          </DmView>
 
-          {/* Pending attachments preview */}
-          {attachments.pending.length > 0 && (
-            <DmView style={[a.flex_row, a.flex_wrap, a.px_20, a.pt_8, a.pb_2]}>
-              {attachments.pending.map((attachment, index) => (
-                <DmView key={index} style={styles.pendingWrapper}>
-                  <DmView style={styles.pendingThumb}>
-                    {attachments.isImageMime(attachment.mime) ? (
-                      <RNImage
-                        source={{ uri: attachment.path }}
-                        style={styles.pendingImage}
-                      />
-                    ) : (
+            {/* Pending attachments preview */}
+            {attachments.pending.length > 0 && (
+              <DmView
+                style={[a.flex_row, a.flex_wrap, a.px_20, a.pt_8, a.pb_2]}
+              >
+                {attachments.pending.map((attachment, index) => (
+                  <DmView key={index} style={styles.pendingWrapper}>
+                    <DmView style={styles.pendingThumb}>
+                      {attachments.isImageMime(attachment.mime) ? (
+                        <RNImage
+                          source={{ uri: attachment.path }}
+                          style={styles.pendingImage}
+                        />
+                      ) : (
+                        <DmView
+                          style={[
+                            a.w_full,
+                            a.h_full,
+                            styles.iconWrap4,
+                            a.items_center,
+                            a.justify_center,
+                          ]}
+                        >
+                          <DocumentIcon width={24} height={30} />
+                        </DmView>
+                      )}
+                    </DmView>
+                    <DmView
+                      style={[
+                        a.absolute,
+                        styles.pendingClose,
+                        I18nManager.isRTL
+                          ? { left: 5, right: undefined }
+                          : undefined,
+                      ]}
+                      onPress={() => attachments.remove(index)}
+                    >
                       <DmView
                         style={[
-                          a.w_full,
-                          a.h_full,
-                          styles.iconWrap4,
+                          styles.iconWrap5,
+                          a.border_1,
                           a.items_center,
                           a.justify_center,
                         ]}
                       >
-                        <DocumentIcon width={24} height={30} />
+                        <CloseIcon width={8} height={8} />
                       </DmView>
-                    )}
-                  </DmView>
-                  <DmView
-                    style={[
-                      a.absolute,
-                      styles.pendingClose,
-                      I18nManager.isRTL
-                        ? { left: 5, right: undefined }
-                        : undefined,
-                    ]}
-                    onPress={() => attachments.remove(index)}
-                  >
-                    <DmView
-                      style={[
-                        styles.iconWrap5,
-                        a.border_1,
-                        a.items_center,
-                        a.justify_center,
-                      ]}
-                    >
-                      <CloseIcon width={8} height={8} />
                     </DmView>
                   </DmView>
-                </DmView>
-              ))}
-            </DmView>
-          )}
-        </DmView>
+                ))}
+              </DmView>
+            )}
+          </DmView>
+        )}
       </KeyboardAvoidingView>
 
       {/* Attachment sheet. One component AND one native view for both platforms:
@@ -1600,12 +1701,24 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
               }
             : undefined
         }
-        // UI only for now — the pro app's equivalents are stubs too, because
-        // there is no block endpoint and job-reports has no POST (its rows are
-        // created by a listener, not by a user). Wired as no-ops rather than
-        // omitted so the menu matches across both apps once the endpoints land.
-        onBlock={() => setMenuVisible(false)}
-        onReport={() => setMenuVisible(false)}
+        // Block, or Unblock the customer's own block. The pro's block is
+        // theirs to lift, so it gets no row.
+        blockLabel={t(context.blockedBy ? "unblock_name" : "block_name", {
+          name: context.proName,
+        })}
+        onBlock={
+          context.blockedBy === "pro"
+            ? undefined
+            : () => {
+                setMenuVisible(false)
+                openBlockConfirm(!context.blockedBy)
+              }
+        }
+        reportLabel={t("report_name", { name: context.proName })}
+        onReport={() => {
+          setMenuVisible(false)
+          setReportVisible(true)
+        }}
       />
 
       {/* Are you sure? — then the reasons. Same two steps, same components as
@@ -1633,11 +1746,47 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
         cancel={cancel}
       />
 
+      {/* ModalButtons draws the second button first, so Cancel goes there. */}
+      <MainModal
+        isVisible={isBlockConfirmVisible}
+        onClose={() => setBlockConfirmVisible(false)}
+        title={t(isBlocking ? "block_name_confirm" : "unblock_name_confirm", {
+          name: context.proName,
+        })}
+        descr={
+          isBlocking
+            ? t("block_confirm_descr", { name: context.proName })
+            : t("unblock_confirm_descr")
+        }
+        isBtnsTwo
+        titleBtn={t(isBlocking ? "block" : "unblock")}
+        titleBtnSecond={t("cancel")}
+        onPress={handleConfirmBlock}
+        onPressSecond={() => setBlockConfirmVisible(false)}
+        isLoading={isSettingBlock}
+      />
+
+      <ReportModal
+        isVisible={isReportVisible}
+        onClose={() => setReportVisible(false)}
+        name={context.proName}
+        canAlsoBlock={!context.blockedBy}
+        isSending={isReporting}
+        onSend={handleSendReport}
+      />
+
+      <SuccessModal
+        isVisible={isReportSentVisible}
+        onClose={() => setReportSentVisible(false)}
+        descr={t("report_sent")}
+      />
+
       {/* Same ErrorModal and same copy the job screen shows when a cancel
-          fails — no point inventing a second wording for one outcome. */}
+          fails — no point inventing a second wording for one outcome. Block
+          and report failures say the same. */}
       <ErrorModal
-        isVisible={isCancelErrorVisible}
-        onClose={() => setCancelErrorVisible(false)}
+        isVisible={isErrorVisible}
+        onClose={() => setErrorVisible(false)}
         descr={t("an_error_occurred")}
       />
     </SafeAreaView>
