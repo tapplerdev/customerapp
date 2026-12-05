@@ -71,7 +71,13 @@ export type ChatType = {
   job?: JobType
   archivedAt?: string
   createdAt?: string
+  /** Who placed a block between this customer and pro, or null for none. */
+  blockedBy?: "customer" | "pro" | null
 }
+
+/** What the customer can report a pro for (POST /chats/:chatId/report). */
+export type ChatReportReason =
+  "harassment" | "offPlatform" | "scam" | "noShow" | "inappropriate" | "other"
 
 export type ChatPreviewType = {
   chat: ChatType

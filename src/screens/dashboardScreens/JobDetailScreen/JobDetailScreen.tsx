@@ -115,9 +115,10 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
   // order already being prepared — could show a "too late" error for a cancel
   // that had in fact just succeeded.
   const [isCancellingFood, setCancellingFood] = useState(false)
-  // Null means "use the generic copy". Only the food path sets it, so the other
-  // five callers of setErrorModalVisible keep the message they always had.
-  const [foodCancelError, setFoodCancelError] = useState<string | null>(null)
+  // Null means "use the generic copy". Only the food cancel and a refused
+  // Select set it, so the other callers of setErrorModalVisible keep the
+  // message they always had.
+  const [errorCopy, setErrorCopy] = useState<string | null>(null)
 
   // Sync local state when RTK cache updates (e.g. after mutation invalidation)
   useEffect(() => {
@@ -222,7 +223,7 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
           ? t("food_order_already_preparing")
           : t("an_error_occurred")
       setCancelModalVisible(false)
-      setFoodCancelError(message)
+      setErrorCopy(message)
       setErrorModalVisible(true)
     } finally {
       setCancellingFood(false)
@@ -353,6 +354,14 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
 
   const handleAcceptOpportunity = useCallback(
     (jobPro: JobProType) => {
+      // This Select's own moved banner, so its refusal takes back only that
+      // one: a second Select can be out before the first one's answer.
+      let isMovedBannerShown = false
+      const movedBannerTimer = setTimeout(() => {
+        isMovedBannerShown = true
+        showBanner("pro_moved")
+      }, 400)
+
       // Fire API call but don't await — update UI immediately
       respondToOpportunity({
         jobId: localJob?.id,
@@ -360,7 +369,28 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
         selectionStatus: "offer",
       })
         .unwrap()
-        .catch(() => {
+        .catch((error) => {
+          // Put the card back. The refusal's Jobs invalidation refetches the
+          // job, but an unchanged answer keeps the cached object, so the sync
+          // from it never undoes the row set below.
+          setLocalJob(
+            (prev) =>
+              prev && {
+                ...prev,
+                pros: prev.pros?.map((p) =>
+                  p.proId === jobPro.proId ? jobPro : p
+                ),
+              }
+          )
+          // The card is back, so no banner may say it moved.
+          clearTimeout(movedBannerTimer)
+          if (isMovedBannerShown) {
+            setBannerType((type) => (type === "pro_moved" ? null : type))
+          }
+          // A block between the two: nothing to try again.
+          if (error?.data?.code === "JOB_PAIR_BLOCKED") {
+            setErrorCopy(t("request_no_longer_available"))
+          }
           setErrorModalVisible(true)
         })
 
@@ -378,9 +408,8 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
             : p
         ),
       }))
-      setTimeout(() => showBanner("pro_moved"), 400)
     },
-    [localJob?.id, respondToOpportunity, showBanner]
+    [localJob?.id, respondToOpportunity, showBanner, t]
   )
 
   const handleRejectOpportunity = useCallback(
@@ -792,9 +821,9 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
             isVisible={isErrorModalVisible}
             onClose={() => {
               setErrorModalVisible(false)
-              setFoodCancelError(null)
+              setErrorCopy(null)
             }}
-            descr={foodCancelError ?? t("an_error_occurred")}
+            descr={errorCopy ?? t("an_error_occurred")}
           />
         </Animated.View>
       </SafeAreaView>
@@ -1046,9 +1075,9 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
           isVisible={isErrorModalVisible}
           onClose={() => {
             setErrorModalVisible(false)
-            setFoodCancelError(null)
+            setErrorCopy(null)
           }}
-          descr={foodCancelError ?? t("an_error_occurred")}
+          descr={errorCopy ?? t("an_error_occurred")}
         />
 
         {/* Cancelled confirmation. Leaving is deliberately tied to acknowledging

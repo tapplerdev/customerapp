@@ -36,6 +36,12 @@ describe("chatBlockCodeOf", () => {
     ).toBe("CHAT_BLOCK_UNVERIFIED")
   })
 
+  it("reads CHAT_BLOCKED, a block between the customer and the pro", () => {
+    expect(
+      chatBlockCodeOf({ status: 403, data: { code: "CHAT_BLOCKED" } })
+    ).toBe("CHAT_BLOCKED")
+  })
+
   it("ignores codes that are not chat blocks", () => {
     expect(chatBlockCodeOf({ data: { code: "RATE_LIMITED" } })).toBeUndefined()
     expect(

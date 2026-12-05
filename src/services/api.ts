@@ -37,6 +37,7 @@ import {
 import {
   ChatType,
   ChatMessageType,
+  ChatReportReason,
   GetChatsRequest,
   ListChatsResponse,
   ListMessagesResponse,
@@ -810,6 +811,32 @@ export const api = createApi({
       invalidatesTags: ["Chats"],
     }),
 
+    // Answers the chat without its job, pro or customer, so the answer is not
+    // written into the cache: the Chats refetch brings the new blockedBy.
+    setChatBlock: builder.mutation<
+      void,
+      { chatId: number; isBlocked: boolean }
+    >({
+      query: ({ chatId, isBlocked }) => ({
+        url: `/chats/${chatId}/block`,
+        method: "PATCH",
+        body: { isBlocked },
+      }),
+      invalidatesTags: ["Chats"],
+    }),
+
+    // Opens a ticket for Quality; the pro is not told. No body back.
+    reportChat: builder.mutation<
+      void,
+      { chatId: number; reason: ChatReportReason; note?: string }
+    >({
+      query: ({ chatId, ...body }) => ({
+        url: `/chats/${chatId}/report`,
+        method: "POST",
+        body,
+      }),
+    }),
+
     // The endpoint has accepted customers since it was written —
     // @UseAuth([AuthUserType.pro, AuthUserType.customer]) — but only the pro
     // app ever called it, so no customer had a registration token and every
@@ -875,6 +902,8 @@ export const {
   useUploadFileMutation,
   useMarkAllAsReadMutation,
   useArchiveChatMutation,
+  useSetChatBlockMutation,
+  useReportChatMutation,
   useGetProProfileQuery,
   useLazyGetProProfileQuery,
   useGetProMenuQuery,

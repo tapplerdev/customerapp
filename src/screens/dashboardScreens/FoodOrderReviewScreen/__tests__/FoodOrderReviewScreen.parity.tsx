@@ -334,6 +334,43 @@ describe("FoodOrderReviewScreen, the controls", () => {
   )
 
   it.each(envs)(
+    "a restaurant this customer can't order from: the app's line, and the basket kept [$env.language $env.platform]",
+    async ({ env }) => {
+      const session = await openScreen(
+        load,
+        options(CASES[0], env, {
+          createJob: {
+            error: {
+              status: 400,
+              data: {
+                statusCode: 400,
+                code: "JOB_PROS_NOT_SERVING",
+                message: "This pro no longer matches your selection.",
+              },
+            },
+          },
+        })
+      )
+      try {
+        await session.act(() => {
+          pressTitled(session.root, copy(env, "submit_order"))
+        })
+        const shown = JSON.stringify(session.tree())
+        expect(shown).toContain(copy(env, "food_restaurant_unavailable"))
+        expect(shown).not.toContain("no longer matches")
+        expect(session.navigation.actions).toEqual([])
+        expect(
+          Object.keys(
+            (session.store.getState() as { cart: { carts: object } }).cart.carts
+          )
+        ).toEqual([String(PRO_FOOD.id)])
+      } finally {
+        session.unmount()
+      }
+    }
+  )
+
+  it.each(envs)(
     "Submit Order is dead with an empty basket [$env.language $env.platform]",
     async ({ env }) => {
       const session = await openScreen(load, options(CASES[7], env))

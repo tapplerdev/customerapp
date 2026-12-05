@@ -27,6 +27,13 @@ import {
  */
 
 const noop = () => undefined
+// The chat names both rows: Block or Unblock, and who.
+const BLOCK_AND_REPORT = {
+  blockLabel: "Block Omar Hassan",
+  onBlock: noop,
+  reportLabel: "Report Omar Hassan",
+  onReport: noop,
+}
 
 type Case = {
   state: string
@@ -41,8 +48,7 @@ const CASES: Case[] = [
       onShowDetails: noop,
       cancelLabel: "Cancel service request",
       onCancel: noop,
-      onBlock: noop,
-      onReport: noop,
+      ...BLOCK_AND_REPORT,
     },
   },
   { state: "details only", props: { onShowDetails: noop } },
@@ -50,15 +56,14 @@ const CASES: Case[] = [
     state: "details and cancel",
     props: { onShowDetails: noop, cancelLabel: "Cancel order", onCancel: noop },
   },
-  { state: "block and report", props: { onBlock: noop, onReport: noop } },
+  { state: "block and report", props: BLOCK_AND_REPORT },
   {
     state: "all four, no bottom inset",
     props: {
       onShowDetails: noop,
       cancelLabel: "Cancel service request",
       onCancel: noop,
-      onBlock: noop,
-      onReport: noop,
+      ...BLOCK_AND_REPORT,
     },
     insets: { bottom: BOTTOM_GAP_INSETS[0] },
   },
@@ -68,8 +73,7 @@ const CASES: Case[] = [
       onShowDetails: noop,
       cancelLabel: "Cancel service request",
       onCancel: noop,
-      onBlock: noop,
-      onReport: noop,
+      ...BLOCK_AND_REPORT,
     },
     insets: { bottom: BOTTOM_GAP_INSETS[1] },
   },
@@ -114,15 +118,20 @@ describe("JobMenuSheet: each row calls its handler once", () => {
         onReport: jest.fn(),
       }
       const session = await openScreen(
-        sheet({ ...handlers, cancelLabel: "Cancel service request" }),
+        sheet({
+          ...handlers,
+          cancelLabel: "Cancel service request",
+          blockLabel: BLOCK_AND_REPORT.blockLabel,
+          reportLabel: BLOCK_AND_REPORT.reportLabel,
+        }),
         options(env)
       )
       try {
         const press = [
           [copy(env, "my_request_details"), handlers.onShowDetails],
           ["Cancel service request", handlers.onCancel],
-          [copy(env, "block_pro"), handlers.onBlock],
-          [copy(env, "file_a_complain_against_pro"), handlers.onReport],
+          [BLOCK_AND_REPORT.blockLabel, handlers.onBlock],
+          [BLOCK_AND_REPORT.reportLabel, handlers.onReport],
         ] as const
         for (const [label, handler] of press) {
           // eslint-disable-next-line no-await-in-loop
