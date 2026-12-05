@@ -1,4 +1,4 @@
-import React, { useState } from "react"
+import React, { useRef, useState } from "react"
 import { TextInput } from "react-native"
 import { useTranslation } from "react-i18next"
 
@@ -35,7 +35,8 @@ interface Props {
   /** False once there is a block, whoever placed it: blocking changes nothing then. */
   canAlsoBlock: boolean
   isSending: boolean
-  onSend: (report: ChatReport) => void
+  /** Resolves true once the report has gone, false when it failed. */
+  onSend: (report: ChatReport) => Promise<boolean>
 }
 
 /** The customer's report of a pro, from the chat's ••• menu. */
@@ -58,23 +59,28 @@ const ReportModal: React.FC<Props> = ({
   // Other needs a note; a blank one is none, as the server reads it.
   const canSend = !!reason && (reason !== "other" || !!trimmedNote)
 
-  // Methods
-  // The card stays mounted with the screen, so the next report starts afresh
-  // once this one has gone.
-  const reset = () => {
-    setReason(null)
-    setNote("")
-    setAlsoBlocking(true)
-  }
+  // Refs
+  // Set once the report has gone. Only then does the card, which stays
+  // mounted with the screen, clear as it hides: a failed send, the dim and
+  // back keep the reason and the note for another try.
+  const isSentRef = useRef(false)
 
   // Handlers
-  const handleSend = () => {
+  const handleSend = async () => {
     if (!reason) return
-    onSend({
+    isSentRef.current = await onSend({
       reason,
       note: trimmedNote || undefined,
       alsoBlock: canAlsoBlock && isAlsoBlocking,
     })
+  }
+
+  const handleModalHide = () => {
+    if (!isSentRef.current) return
+    isSentRef.current = false
+    setReason(null)
+    setNote("")
+    setAlsoBlocking(true)
   }
 
   return (
@@ -82,7 +88,7 @@ const ReportModal: React.FC<Props> = ({
       bare
       isVisible={isVisible}
       onClose={onClose}
-      onModalHide={reset}
+      onModalHide={handleModalHide}
       preventBackdropPressable={isSending}
       onBackButtonPress={isSending ? undefined : onClose}
       modalStyle={[a.px_0, a.items_center]}

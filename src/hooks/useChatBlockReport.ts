@@ -44,23 +44,26 @@ export const useChatBlockReport = (params: {
   }
 
   // The report goes first, and the block only once it has landed: a report
-  // that fails blocks nobody.
-  const sendReport = async ({ reason, note, alsoBlock }: ChatReport) => {
+  // that fails blocks nobody. True as soon as the report has gone, before the
+  // block, so the card knows to clear before it has finished hiding.
+  const sendReport = async ({
+    reason,
+    note,
+    alsoBlock,
+  }: ChatReport): Promise<boolean> => {
     try {
       await reportChat({ chatId, reason, note }).unwrap()
     } catch {
       setReportVisible(false)
       onError()
-      return
+      return false
     }
     setReportVisible(false)
     setReportSentVisible(true)
-    if (!alsoBlock) return
-    try {
-      await setChatBlock({ chatId, isBlocked: true }).unwrap()
-    } catch {
-      onError()
+    if (alsoBlock) {
+      setChatBlock({ chatId, isBlocked: true }).unwrap().catch(onError)
     }
+    return true
   }
 
   return {

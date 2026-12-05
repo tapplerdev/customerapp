@@ -2,6 +2,7 @@ import { describe, expect, it } from "@jest/globals"
 
 import {
   copy,
+  only,
   openScreen,
   pressIcon,
   pressText,
@@ -333,6 +334,117 @@ describe("MessagesDetailsScreen: the report", () => {
         expect(texts(failed)).not.toContain(copy(env, "report_sent"))
       } finally {
         failed.unmount()
+      }
+    }
+  )
+
+  /** The report's note field (the composer is a text field too). */
+  const noteOf = (session: Session, env: ParityEnv) => {
+    const [input] = session.root.findAll(
+      (node) =>
+        (node.type as unknown) === "TextInput" &&
+        node.props.placeholder === copy(env, "report_note_placeholder")
+    )
+    if (!input) throw new Error("the report card isn't open")
+    return input
+  }
+  const writeNote = async (session: Session, env: ParityEnv, note: string) => {
+    await session.act(() => {
+      noteOf(session, env).props.onChangeText(note)
+    })
+  }
+  // The card's dim, and Android's back, as a customer uses them: the only
+  // nameless full-window press there is, and the open Modal's onRequestClose.
+  const pressDim = async (session: Session) => {
+    await session.act(() => {
+      only(
+        session.root,
+        (node) =>
+          typeof node.type !== "string" &&
+          node.props.importantForAccessibility === "no" &&
+          typeof node.props.onPress === "function",
+        "dim"
+      ).props.onPress()
+    }, 800)
+  }
+  const pressBack = async (session: Session) => {
+    await session.act(() => {
+      only(
+        session.root,
+        (node) =>
+          (node.type as unknown) === "Modal" &&
+          typeof node.props.onRequestClose === "function",
+        "open pop-up"
+      ).props.onRequestClose()
+    }, 800)
+  }
+
+  it.each(envs)(
+    "a failed send keeps the reason and the note for the next try [$env.language $env.platform]",
+    async ({ env }) => {
+      const session = await report(env, { reportChat: SERVER_ERROR })
+      try {
+        await pressRow(session, named(env, "report_name"))
+        await session.act(() => {
+          pressText(session.root, copy(env, "report_reason_other"))
+        })
+        await writeNote(session, env, "He shouted at me and asked for cash")
+        await send(session, env)
+        expect(texts(session)).toContain(copy(env, "an_error_occurred"))
+        await session.act(() => {
+          pressTitled(session.root, copy(env, "OK"))
+        }, 3000)
+
+        await pressRow(session, named(env, "report_name"))
+        expect(noteOf(session, env).props.value).toBe(
+          "He shouted at me and asked for cash"
+        )
+        await send(session, env)
+        expect(bodyOf(session, "reportChat")).toEqual([
+          { reason: "other", note: "He shouted at me and asked for cash" },
+          { reason: "other", note: "He shouted at me and asked for cash" },
+        ])
+      } finally {
+        session.unmount()
+      }
+    }
+  )
+
+  it.each(envs)(
+    "the dim and back close the card without losing the note; a sent report starts the next one afresh [$env.language $env.platform]",
+    async ({ env }) => {
+      const session = await report(env)
+      try {
+        await pressRow(session, named(env, "report_name"))
+        await session.act(() => {
+          pressText(session.root, copy(env, "report_reason_harassment"))
+        })
+        await writeNote(session, env, "He shouted at me")
+        await pressDim(session)
+        expect(() => noteOf(session, env)).toThrow(/isn't open/)
+
+        await pressRow(session, named(env, "report_name"))
+        expect(noteOf(session, env).props.value).toBe("He shouted at me")
+        await pressBack(session)
+        expect(() => noteOf(session, env)).toThrow(/isn't open/)
+
+        await pressRow(session, named(env, "report_name"))
+        expect(noteOf(session, env).props.value).toBe("He shouted at me")
+        await send(session, env)
+        expect(bodyOf(session, "reportChat")).toEqual([
+          { reason: "harassment", note: "He shouted at me" },
+        ])
+        await session.act(() => {
+          pressTitled(session.root, copy(env, "OK"))
+        }, 3000)
+
+        await pressRow(session, named(env, "report_name"))
+        expect(noteOf(session, env).props.value).toBe("")
+        expect(() =>
+          pressTitled(session.root, copy(env, "send_report"))
+        ).toThrow(/disabled/)
+      } finally {
+        session.unmount()
       }
     }
   )
