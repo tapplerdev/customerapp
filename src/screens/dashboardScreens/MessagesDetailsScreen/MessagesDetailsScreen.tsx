@@ -1407,27 +1407,31 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
                 </DmView>
               ) : null
             }
+            // A blocked pair can't message or send an offer, so an empty
+            // thread promises neither: the bar below says where it stands.
             ListEmptyComponent={
-              <DmView style={[a.items_center, a.px_30]}>
-                <DmView
-                  style={[
-                    a.px_20,
-                    a.py_16,
-                    styles.requestSentToProInfoWrap,
-                    styles.emptyBg,
-                  ]}
-                >
-                  <Text
-                    size={13}
-                    leading="loose"
-                    color="tertiary"
-                    align="center"
-                    style={styles.italic}
+              context.blockedBy ? null : (
+                <DmView style={[a.items_center, a.px_30]}>
+                  <DmView
+                    style={[
+                      a.px_20,
+                      a.py_16,
+                      styles.requestSentToProInfoWrap,
+                      styles.emptyBg,
+                    ]}
                   >
-                    {t("request_sent_to_pro_info")}
-                  </Text>
+                    <Text
+                      size={13}
+                      leading="loose"
+                      color="tertiary"
+                      align="center"
+                      style={styles.italic}
+                    >
+                      {t("request_sent_to_pro_info")}
+                    </Text>
+                  </DmView>
                 </DmView>
-              </DmView>
+              )
             }
           />
 

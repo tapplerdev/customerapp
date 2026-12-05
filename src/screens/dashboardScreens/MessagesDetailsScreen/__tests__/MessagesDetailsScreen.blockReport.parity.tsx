@@ -226,6 +226,35 @@ describe("MessagesDetailsScreen: the bar in the composer's place", () => {
   )
 
   it.each(envs)(
+    "an empty blocked chat never promises the pro's offer above the bar [$env.language $env.platform]",
+    async ({ env }) => {
+      const emptyThread = async (side: "customer" | "pro" | null) => {
+        const session = await open(env, blockedBy(side), {
+          getChatMessages: {
+            data: { data: [], page: 1, perPage: 20, total: 0 },
+          },
+        })
+        try {
+          return texts(session)
+        } finally {
+          session.unmount()
+        }
+      }
+      const promise = copy(env, "request_sent_to_pro_info")
+      const none = await emptyThread(null)
+      expect(none).toContain(promise)
+
+      const mine = await emptyThread("customer")
+      expect(mine).toContain(named(env, "you_blocked_name"))
+      expect(mine).not.toContain(promise)
+
+      const theirs = await emptyThread("pro")
+      expect(theirs).toContain(copy(env, "chat_cant_reply"))
+      expect(theirs).not.toContain(promise)
+    }
+  )
+
+  it.each(envs)(
     "a send refused with CHAT_BLOCKED shows no banner, and the chat's refetch puts the bar in [$env.language $env.platform]",
     async ({ env }) => {
       let refused = false
