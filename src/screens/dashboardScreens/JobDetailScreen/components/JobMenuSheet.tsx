@@ -117,8 +117,6 @@ const JobMenuSheet: React.FC<Props> = ({
             onPress={onBlock}
           >
             <DmView style={[jobMenuSheetStyles.iconWrap, a.items_center]}>
-              {/* block.svg draws in the fill it is given: red here, grey
-                  on the chat's blocked card. */}
               <BlockIcon width={20} height={20} fill={color.brand.primary} />
             </DmView>
             <Text size={14} style={rtlRow}>
