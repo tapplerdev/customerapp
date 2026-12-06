@@ -14,6 +14,8 @@ const useChatContext = (chatPreview: ChatPreviewType) => {
 
   const proName = pro?.businessName || pro?.registeredName || ""
   const blockedBy = chat.blockedBy ?? null
+  // Their account is suspended: the thread stays open for them to come back to.
+  const isProSuspended = pro?.accountStatus === "suspended"
 
   // A block between the two hides presence, whichever side placed it.
   const lastSeenText = (() => {
@@ -76,6 +78,7 @@ const useChatContext = (chatPreview: ChatPreviewType) => {
     serviceCategoryId: chat.serviceCategoryId,
     jobId: chat.job?.id,
     blockedBy,
+    isProSuspended,
   }
 }
 

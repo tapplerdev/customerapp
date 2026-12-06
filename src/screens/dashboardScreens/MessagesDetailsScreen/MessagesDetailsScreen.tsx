@@ -50,6 +50,7 @@ import { takeFontStyles } from "@tappler/shared/src/helpers/helpers"
 import { formatMoney } from "@tappler/shared/src/helpers/money"
 import { scheduleLayoutAnimation } from "helpers/layoutAnimation"
 import { chatBlockCodeOf } from "utils/chatBlockCode"
+import { customerSuspensionOf } from "utils/customerSuspended"
 import { uuidV4 } from "utils/uuid"
 
 import ChevronLeftIcon from "assets/icons/chevron-left.svg"
@@ -90,6 +91,7 @@ import { Divider, Text, a, px } from "@tappler/shared/src/ds"
 import Animated, { LayoutAnimationConfig } from "react-native-reanimated"
 import BlockedChatCard from "./components/BlockedChatCard"
 import BlockedChatNote from "./components/BlockedChatNote"
+import SuspendedProNote from "./components/SuspendedProNote"
 import { BLOCK_ENTERING, BLOCK_EXITING } from "./blockMotion"
 
 // Short, soft reflow when the input bar swaps its bottom padding as the
@@ -551,6 +553,9 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
       // a refusal too) refetches the chat, and its blockedBy puts the card in
       // the composer's place. Nothing else to say.
       if (code === "CHAT_BLOCKED") return
+      // A suspended account: the app-wide pop-up says so, and the typed text
+      // is already back in the input.
+      if (customerSuspensionOf(e)) return
       if (code === "CHAT_BLOCK_PROFANITY") {
         showBlockedModal(t("message_violates_community_standards"))
         return
@@ -1498,6 +1503,9 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
                 exiting={BLOCK_EXITING}
                 style={[a.px_20, a.pt_12]}
               >
+                {context.isProSuspended && (
+                  <SuspendedProNote name={context.proName} />
+                )}
                 {/* WhatsApp-style: + / field / send on one row, focused or not.
                     The field is one line tall until the text fills it, then
                     grows a line at a time and scrolls after six (styles). The

@@ -13,6 +13,7 @@ import { useChatSocket } from "hooks/useChatSocket"
 import { usePushNotifications } from "hooks/usePushNotifications"
 import { navigationRef } from "navigation/navigationRef"
 import InAppMessageBanner from "components/InAppMessageBanner/InAppMessageBanner"
+import CustomerSuspendedModal from "components/CustomerSuspendedModal"
 import SheetDim from "@tappler/shared/src/components/NativeSheet/SheetDim"
 import "locales/i18n"
 import "react-native-gesture-handler"
@@ -96,6 +97,10 @@ function App(): React.JSX.Element {
               {/* Global in-app message banner — overlays everything, above
                   the navigator so it's visible on any screen. */}
               <InAppMessageBanner />
+
+              {/* One per app. A suspended customer's refused request, from
+                  any screen, answers here (see api.ts). */}
+              <CustomerSuspendedModal />
             </View>
           </GestureHandlerRootView>
         </SafeAreaProvider>

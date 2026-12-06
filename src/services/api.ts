@@ -10,7 +10,9 @@ import { API_URL } from "config"
 import { deleteToken, getMessaging } from "@react-native-firebase/messaging"
 import { chatBlockRegistry } from "services/chatBlockRegistry"
 import { chatReadRegistry } from "services/chatReadRegistry"
+import { customerSuspendedEventBus } from "events/customerSuspendedEventBus"
 import { withRetryAfter } from "utils/authErrors"
+import { customerSuspensionOf } from "utils/customerSuspended"
 import { RootState } from "store"
 import { setTokens, logout } from "store/auth/slice"
 import { PresetType, ServiceType, ServicesResponse } from "types/cms"
@@ -279,9 +281,28 @@ const baseQueryWithReauth: BaseQueryFn<
   }
 }
 
+// Whichever screen sent it, a request refused for a suspended customer's
+// account raises the one pop-up (CustomerSuspendedModal). Outside the reauth
+// wrapper, so the answer to a retried request is the one read. Only while the
+// account that sent it is still signed in: a late refusal must not raise A's
+// pop-up over B's session or the signed-out screens.
+const baseQueryWithSuspension: typeof baseQueryWithReauth = async (
+  args,
+  apiBase,
+  extraOptions
+) => {
+  const sentBy = (apiBase.getState() as RootState).auth.user?.id
+  const result = await baseQueryWithReauth(args, apiBase, extraOptions)
+  const suspension = customerSuspensionOf(result.error)
+  if (suspension && stillSignedInAs(apiBase, sentBy)) {
+    customerSuspendedEventBus.emit("customer:suspended", suspension)
+  }
+  return result
+}
+
 export const api = createApi({
   reducerPath: "api",
-  baseQuery: baseQueryWithReauth,
+  baseQuery: baseQueryWithSuspension,
   tagTypes: [
     "Auth",
     "Preset",
