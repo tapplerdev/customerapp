@@ -17,6 +17,7 @@ import ErrorModal from "components/ErrorModal"
 import { CreateJobRequest } from "types/job"
 import { uuidV4 } from "utils/uuid"
 import { replayedChanges } from "utils/jobReplay"
+import { customerSuspensionOf } from "utils/customerSuspended"
 import {
   JobRequestRefusal,
   JobRequestRefusalCode,
@@ -179,6 +180,8 @@ const RequestSummaryScreen: React.FC<Props> = ({ route, navigation }) => {
         "[RequestSummary] Job creation error:",
         JSON.stringify(error?.data || error, null, 2)
       )
+      // A suspended account: the app-wide pop-up says so.
+      if (customerSuspensionOf(error)) return
       const refused = jobRequestRefusalOf(error)
       if (refused) {
         setRefusal(refused)
