@@ -283,15 +283,18 @@ const baseQueryWithReauth: BaseQueryFn<
 
 // Whichever screen sent it, a request refused for a suspended customer's
 // account raises the one pop-up (CustomerSuspendedModal). Outside the reauth
-// wrapper, so the answer to a retried request is the one read.
+// wrapper, so the answer to a retried request is the one read. Only while the
+// account that sent it is still signed in: a late refusal must not raise A's
+// pop-up over B's session or the signed-out screens.
 const baseQueryWithSuspension: typeof baseQueryWithReauth = async (
   args,
   apiBase,
   extraOptions
 ) => {
+  const sentBy = (apiBase.getState() as RootState).auth.user?.id
   const result = await baseQueryWithReauth(args, apiBase, extraOptions)
   const suspension = customerSuspensionOf(result.error)
-  if (suspension) {
+  if (suspension && stillSignedInAs(apiBase, sentBy)) {
     customerSuspendedEventBus.emit("customer:suspended", suspension)
   }
   return result

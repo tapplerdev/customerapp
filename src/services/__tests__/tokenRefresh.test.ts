@@ -15,7 +15,9 @@ import { configureStore } from "@reduxjs/toolkit"
  * account-switch guard: a 401 that comes back after the customer signed out,
  * or after another account signed in, is handed back without a refresh, so
  * account A's late answer can neither replay A's request as B nor sign B out.
- * Also that a release build logs nothing.
+ * The same guard keeps A's late CUSTOMER_SUSPENDED answer from raising the
+ * suspended pop-up over B's session or the signed-out screens. Also that a
+ * release build logs nothing.
  */
 
 jest.mock("@react-native-firebase/messaging", () => ({
@@ -32,6 +34,7 @@ jest.mock("store/auth/slice", () => ({
 }))
 
 import { api } from "services/api"
+import { customerSuspendedEventBus } from "events/customerSuspendedEventBus"
 
 type Auth = {
   token?: string
@@ -372,6 +375,50 @@ describe("token refresh (the real base query)", () => {
     expect((b.error as any)?.status).toBe(401)
     // Neither request went out again once the session was gone.
     expect(seen.filter((entry) => entry.authorization === null)).toEqual([])
+  })
+
+  describe("a 403 CUSTOMER_SUSPENDED answer", () => {
+    const UNTIL = "2026-12-09T12:00:00.000Z"
+    const suspended = () =>
+      json(403, { code: "CUSTOMER_SUSPENDED", suspendedUntil: UNTIL })
+    let raised: unknown[] = []
+    const listener = (suspension: unknown) => {
+      raised.push(suspension)
+    }
+    beforeEach(() => {
+      raised = []
+      customerSuspendedEventBus.on("customer:suspended", listener)
+    })
+    afterEach(() => {
+      customerSuspendedEventBus.off("customer:suspended", listener)
+    })
+
+    it("raises the pop-up for the account that sent the request", async () => {
+      profileAnswer = async () => suspended()
+      const store = makeStore()
+      await store.dispatch(api.endpoints.getCustomerMe.initiate(undefined))
+
+      expect(raised).toEqual([{ suspendedUntil: UNTIL }])
+    })
+
+    it.each([
+      ["after B signed in", ACCOUNT_B],
+      ["after sign-out", { isAuth: false }],
+    ])("raises nothing for A's late answer %s", async (_when, next) => {
+      const answer = deferred<Response>()
+      profileAnswer = () => answer.promise
+      const store = makeStore()
+      const pending = store.dispatch(
+        api.endpoints.getCustomerMe.initiate(undefined)
+      )
+      await tick()
+
+      store.dispatch({ type: "test/signIn", payload: next })
+      answer.settle(suspended())
+      await pending
+
+      expect(raised).toEqual([])
+    })
   })
 
   describe("in a release build", () => {
