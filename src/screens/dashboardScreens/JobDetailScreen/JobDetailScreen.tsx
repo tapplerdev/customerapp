@@ -39,6 +39,7 @@ import MailIcon from "assets/icons/mail.svg"
 import SvgUriContainer from "components/SvgUriContainer/SvgUriContainer"
 import ProCardBase from "components/ProCardBase/ProCardBase"
 import ErrorModal from "components/ErrorModal"
+import { customerSuspensionOf } from "utils/customerSuspended"
 import SkeletonLoader from "components/SkeletonLoader/SkeletonLoader"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import DetailsIcon from "assets/icons/details-icon.svg"
@@ -387,6 +388,8 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
           if (isMovedBannerShown) {
             setBannerType((type) => (type === "pro_moved" ? null : type))
           }
+          // A suspended account: the app-wide pop-up says so.
+          if (customerSuspensionOf(error)) return
           // A block between the two: nothing to try again.
           if (error?.data?.code === "JOB_PAIR_BLOCKED") {
             setErrorCopy(t("request_no_longer_available"))
