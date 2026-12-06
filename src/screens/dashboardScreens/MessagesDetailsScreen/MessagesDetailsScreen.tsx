@@ -548,7 +548,7 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
     (e: any) => {
       const code = chatBlockCodeOf(e)
       // A block between the two: the send's Chats invalidation (RTK runs it on
-      // a refusal too) refetches the chat, and its blockedBy puts the bar in
+      // a refusal too) refetches the chat, and its blockedBy puts the card in
       // the composer's place. Nothing else to say.
       if (code === "CHAT_BLOCKED") return
       if (code === "CHAT_BLOCK_PROFANITY") {
