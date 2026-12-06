@@ -957,3 +957,122 @@ describe("MessagesDetailsScreen: the report", () => {
     }
   )
 })
+
+describe("MessagesDetailsScreen: the report card to a screen reader", () => {
+  const REASON_KEYS = [
+    "report_reason_harassment",
+    "report_reason_off_platform",
+    "report_reason_scam",
+    "report_reason_no_show",
+    "report_reason_inappropriate",
+    "report_reason_other",
+  ]
+  // The touchables that announce themselves as `role`, outermost views only.
+  const rowsAs = (session: Session, role: string) =>
+    session.root.findAll(
+      (node) =>
+        (node.type as unknown) === "View" &&
+        node.props.accessibilityRole === role
+    )
+  const wordsOf = (row: ReactTestInstance) =>
+    row
+      .findAll((node) => (node.type as unknown) === "Text")
+      .map((node) => node.props.children)
+      .join("")
+  const state = (rows: ReactTestInstance[], field: string) =>
+    rows.map(
+      (row) =>
+        (row.props.accessibilityState as Record<string, unknown> | undefined)?.[
+          field
+        ]
+    )
+  const openReport = async (session: Session, env: ParityEnv) => {
+    await pressRow(session, named(env, "report_name"))
+  }
+
+  it.each(envs)(
+    "six radios, in order, each saying whether it is the chosen reason, and picking one clears the last [$env.language $env.platform]",
+    async ({ env }) => {
+      const session = await open(env, blockedBy(null), {
+        reportChat: { data: null },
+      })
+      try {
+        await openReport(session, env)
+        const radios = rowsAs(session, "radio")
+        expect(radios.map(wordsOf)).toEqual(
+          REASON_KEYS.map((key) => copy(env, key))
+        )
+        expect(state(radios, "selected")).toEqual(REASON_KEYS.map(() => false))
+
+        const choose = async (key: string) => {
+          const row = rowsAs(session, "radio")[REASON_KEYS.indexOf(key)]
+          await session.act(() => {
+            row.props.onClick()
+          })
+          return state(rowsAs(session, "radio"), "selected")
+        }
+        expect(await choose("report_reason_scam")).toEqual(
+          REASON_KEYS.map((key) => key === "report_reason_scam")
+        )
+        expect(await choose("report_reason_no_show")).toEqual(
+          REASON_KEYS.map((key) => key === "report_reason_no_show")
+        )
+      } finally {
+        session.unmount()
+      }
+    }
+  )
+
+  it.each(envs)(
+    "Also block is one checkbox that says whether it is ticked, and each row is a single stop for the reader [$env.language $env.platform]",
+    async ({ env }) => {
+      const session = await open(env, blockedBy(null), {
+        reportChat: { data: null },
+      })
+      try {
+        await openReport(session, env)
+        const boxes = rowsAs(session, "checkbox")
+        expect(boxes.map(wordsOf)).toEqual([named(env, "also_block_name")])
+        expect(state(boxes, "checked")).toEqual([true])
+        await session.act(() => {
+          boxes[0].props.onClick()
+        })
+        expect(state(rowsAs(session, "checkbox"), "checked")).toEqual([false])
+
+        // The icon and label inside a row take no focus of their own.
+        const rows = [
+          ...rowsAs(session, "radio"),
+          ...rowsAs(session, "checkbox"),
+        ]
+        rows.forEach((row) => {
+          expect(
+            row.findAll(
+              (node) =>
+                node !== row &&
+                (node.type as unknown) === "View" &&
+                node.props.accessible === true
+            )
+          ).toHaveLength(0)
+        })
+      } finally {
+        session.unmount()
+      }
+    }
+  )
+
+  it.each(envs)(
+    "a blocked chat's report keeps the six radios and has no checkbox [$env.language $env.platform]",
+    async ({ env }) => {
+      const session = await open(env, blockedBy("customer"), {
+        reportChat: { data: null },
+      })
+      try {
+        await openReport(session, env)
+        expect(rowsAs(session, "radio")).toHaveLength(REASON_KEYS.length)
+        expect(rowsAs(session, "checkbox")).toHaveLength(0)
+      } finally {
+        session.unmount()
+      }
+    }
+  )
+})

@@ -117,18 +117,25 @@ const ReportModal: React.FC<Props> = ({
               </DmView>
             </DmView>
 
-            {/* The app's single-choice row, as the question flow draws it. */}
+            {/* The app's single-choice row, as the question flow draws it.
+                DmChecbox carries no role or selected state, so the row is
+                the radio a screen reader hears and it only draws here. */}
             {(Object.keys(REASONS) as ChatReportReason[]).map((key) => (
-              <DmChecbox
+              <DmView
                 key={key}
-                variant="circle"
-                isChecked={reason === key}
                 onPress={() => setReason(key)}
-                title={t(REASONS[key])}
-                textType={{ size: 13, leading: "normal", weight: "regular" }}
-                textStyle={a.flex_1}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: reason === key }}
                 style={a.mt_12}
-              />
+              >
+                <DmChecbox
+                  variant="circle"
+                  isChecked={reason === key}
+                  title={t(REASONS[key])}
+                  textType={{ size: 13, leading: "normal", weight: "regular" }}
+                  textStyle={a.flex_1}
+                />
+              </DmView>
             ))}
 
             <TextInput
@@ -142,14 +149,19 @@ const ReportModal: React.FC<Props> = ({
             />
 
             {canAlsoBlock && (
-              <DmChecbox
-                variant="square"
-                isChecked={isAlsoBlocking}
+              <DmView
                 onPress={() => setAlsoBlocking(!isAlsoBlocking)}
-                title={t("also_block_name", { name })}
-                textType={{ size: 13, leading: "normal" }}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: isAlsoBlocking }}
                 style={a.mt_12}
-              />
+              >
+                <DmChecbox
+                  variant="square"
+                  isChecked={isAlsoBlocking}
+                  title={t("also_block_name", { name })}
+                  textType={{ size: 13, leading: "normal" }}
+                />
+              </DmView>
             )}
 
             <DmView style={a.mt_16}>
