@@ -237,6 +237,11 @@ const useAttachments = (params: {
         // already take their bubble down, and the screen keeps a bubble that
         // isn't in the page yet, so this one would otherwise stay for good.
         onMessageRemoved?.(optimisticId)
+        // Nothing picked is lost either: the photos go back beside the text
+        // the screen puts back, ahead of any picked while this one was out.
+        setPending((current) =>
+          [...attachmentsCopy, ...current].slice(0, maxCount)
+        )
         throw e
       } finally {
         setIsUploading(false)
@@ -244,6 +249,7 @@ const useAttachments = (params: {
     },
     [
       pending,
+      maxCount,
       chatId,
       sendMessage,
       uploadFile,

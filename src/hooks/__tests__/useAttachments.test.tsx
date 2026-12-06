@@ -5,7 +5,8 @@ import TestRenderer, { act } from "react-test-renderer"
 /*
  * A photo send that fails (an upload error, or the server blocking the
  * caption) takes its bubble back down. The open thread keeps a bubble that
- * isn't in the page yet, so a failed one left up would stay for good.
+ * isn't in the page yet, so a failed one left up would stay for good. The
+ * photos go back in the composer beside the text the screen puts back.
  */
 
 jest.mock("@react-native-camera-roll/camera-roll", () => ({
@@ -64,7 +65,8 @@ const open = async () => {
     })
     return error
   }
-  return { sent, removed, replaced, send }
+  const pending = () => latest.current.pending
+  return { sent, removed, replaced, send, pending }
 }
 
 describe("a photo send", () => {
@@ -102,5 +104,22 @@ describe("a photo send", () => {
 
     expect(chat.replaced).toEqual([chat.sent[0].id])
     expect(chat.removed).toEqual([])
+    expect(chat.pending()).toEqual([])
+  })
+
+  it("puts the photos back when a suspended account's send is refused", async () => {
+    mockUpload.mockResolvedValue({ storageKey: "k" })
+    mockSend.mockRejectedValue({
+      status: 403,
+      data: { code: "CUSTOMER_SUSPENDED", suspendedUntil: null },
+    })
+    const chat = await open()
+
+    await chat.send("here are the photos")
+
+    expect(chat.removed).toEqual([chat.sent[0].id])
+    expect(chat.pending()).toEqual([
+      { path: "file:///photo.jpg", mime: "image/jpeg", filename: "photo.jpg" },
+    ])
   })
 })
