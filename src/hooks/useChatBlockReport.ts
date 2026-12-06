@@ -31,6 +31,11 @@ export const useChatBlockReport = (params: {
 
   const [setChatBlock, { isLoading: isSettingBlock }] =
     useSetChatBlockMutation()
+  // The report's Also block on its own, so the report card is busy only with
+  // its own requests: the confirm closes before its toggle is out, and the
+  // menu's Report can be opened while it is.
+  const [setAlsoBlock, { isLoading: isAlsoBlocking }] =
+    useSetChatBlockMutation()
   const [reportChat, { isLoading: isReporting }] = useReportChatMutation()
 
   const openConfirm = (blocking: boolean) => {
@@ -78,7 +83,7 @@ export const useChatBlockReport = (params: {
     let hasBlockFailed = false
     if (alsoBlock) {
       try {
-        await setChatBlock({ chatId, isBlocked: true }).unwrap()
+        await setAlsoBlock({ chatId, isBlocked: true }).unwrap()
       } catch {
         hasBlockFailed = true
       }
@@ -99,7 +104,7 @@ export const useChatBlockReport = (params: {
     closeConfirm: () => setConfirmVisible(false),
     confirm,
     isReportVisible,
-    isSendingReport: isReporting || isSettingBlock,
+    isSendingReport: isReporting || isAlsoBlocking,
     openReport: () => setReportVisible(true),
     closeReport: () => setReportVisible(false),
     sendReport,

@@ -152,4 +152,36 @@ describe("useChatBlockReport", () => {
     expect(hook.current.isConfirmVisible).toBe(false)
     expect(errors).toEqual(["failed"])
   })
+
+  it("opens the report card idle while the confirm's block is still out, and busy only while its own requests are", async () => {
+    const server = serve()
+    const { hook, step } = await mount()
+
+    await step(() => hook.current.openConfirm(true))
+    const blocking = await step(() => hook.current.confirm())
+    // Report from the menu, right after Block.
+    await step(() => hook.current.openReport())
+    expect(hook.current.isReportVisible).toBe(true)
+    expect(hook.current.isSendingReport).toBe(false)
+    await step(async () => {
+      await server.answer(() => json({ id: 7, blockedBy: "customer" }))
+      await blocking.result
+    })
+
+    // Its own Also block holds the card until it has answered.
+    const reporting = await step(() =>
+      hook.current.sendReport({
+        reason: "scam",
+        note: "",
+        alsoBlock: true,
+      } as Parameters<typeof hook.current.sendReport>[0])
+    )
+    expect(hook.current.isSendingReport).toBe(true)
+    await step(async () => {
+      await server.answer(() => json({ id: 7, blockedBy: "customer" }))
+      await reporting.result
+    })
+    expect(hook.current.isSendingReport).toBe(false)
+    expect(hook.current.isReportSentVisible).toBe(true)
+  })
 })
