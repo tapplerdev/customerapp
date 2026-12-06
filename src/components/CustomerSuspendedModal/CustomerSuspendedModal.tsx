@@ -10,7 +10,8 @@ import { useTranslation } from "react-i18next"
 // Helpers & Types
 import { customerSuspendedEventBus } from "events/customerSuspendedEventBus"
 import { isArLang } from "@tappler/shared/src/helpers/helpers"
-import { suspendedDay, type CustomerSuspension } from "utils/customerSuspended"
+import { formatDay } from "helpers/digits"
+import { type CustomerSuspension } from "utils/customerSuspended"
 
 /**
  * The one pop-up for a suspended customer's refused request, whichever screen
@@ -48,7 +49,7 @@ const CustomerSuspendedModal: React.FC = () => {
       descr={
         until
           ? t("account_suspended_until", {
-              date: suspendedDay(until, isArLang(i18n)),
+              date: formatDay(new Date(until), isArLang(i18n)),
             })
           : t("account_suspended_indefinite")
       }

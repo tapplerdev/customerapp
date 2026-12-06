@@ -12,7 +12,7 @@ import LocationIcon from "assets/icons/location-red.svg"
 import DocumentIcon from "assets/icons/my-documents.svg"
 import { parseOfferUpdate } from "components/OfferUpdateCard/OfferUpdateCard"
 import { formatMoney } from "@tappler/shared/src/helpers/money"
-import { localizeDateString } from "helpers/digits"
+import { formatDay, localizeDateString } from "helpers/digits"
 
 import styles from "./styles"
 import { Text, a } from "@tappler/shared/src/ds"
@@ -66,9 +66,7 @@ const MessagesComponent: React.FC<Props> = React.memo(
         if (isYesterday(date)) {
           return t("yesterday")
         }
-        return isAr
-          ? localizeDateString(format(date, "yyyy/MM/dd"), true)
-          : format(date, "dd/MM/yyyy")
+        return formatDay(date, isAr)
       },
       [isAr, t]
     )
