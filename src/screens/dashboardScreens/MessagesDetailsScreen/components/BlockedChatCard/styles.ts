@@ -10,4 +10,8 @@ export default StyleSheet.create({
     backgroundColor: color.surface.sunken,
     ...corners(radius.full),
   },
+  // The customer's own block: the brand's red ban sits on its pink.
+  chipBrand: {
+    backgroundColor: color.brand.tint,
+  },
 })
