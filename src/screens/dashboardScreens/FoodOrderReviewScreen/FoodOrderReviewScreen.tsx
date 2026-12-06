@@ -29,6 +29,7 @@ import {
 import { buildFoodOrderItems, repairCart } from "utils/foodCartRepair"
 import { uuidV4 } from "utils/uuid"
 import { replayedChanges } from "utils/jobReplay"
+import { customerSuspensionOf } from "utils/customerSuspended"
 import {
   JobRequestRefusal,
   JobRequestRefusalCode,
@@ -225,6 +226,8 @@ const FoodOrderReviewScreen: React.FC<Props> = ({ route, navigation }) => {
     } catch (error: any) {
       // Before the repair: its change to the basket is what drops the key.
       if (isDefinitiveRefusal(error)) dispatch(markSubmitKeyRefused(proId))
+      // A suspended account: the app-wide pop-up says so, and the basket stays.
+      if (customerSuspensionOf(error)) return
       if (isMenuChangedRefusal(error) && (await repairBasket())) return
 
       const validationErrors = error?.data?.validationErrors
