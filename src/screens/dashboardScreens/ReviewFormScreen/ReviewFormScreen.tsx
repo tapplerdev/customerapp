@@ -8,6 +8,7 @@ import { requestGalleryPermission } from "@tappler/shared/src/hooks/permissionHo
 
 import { DmChecbox, DmView } from "@tappler/shared/src/components/UI"
 import { openPermissionAlert } from "utils/openPermissionAlert"
+import { customerSuspensionOf } from "utils/customerSuspended"
 import ErrorModal from "components/ErrorModal"
 import { MainModal } from "@tappler/shared/src/components"
 import MediaViewerModal from "@tappler/shared/src/components/MediaViewer/MediaViewerModal"
@@ -117,6 +118,8 @@ const ReviewFormScreen: React.FC<Props> = ({ route, navigation }) => {
       // OK leaves once the card has faded (navigating under it doesn't).
       setSubmitted(true)
     } catch (error: any) {
+      // A suspended account: the app-wide pop-up says so, and the form stays.
+      if (customerSuspensionOf(error)) return
       setErrorText(error?.data?.message || t("an_error_occurred"))
     } finally {
       setLoading(false)
