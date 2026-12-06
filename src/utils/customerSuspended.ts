@@ -3,7 +3,7 @@
  * (sending a message, a request or an order, hiring a pro, a review). The
  * end of the suspension rides beside the code, null when it has none.
  */
-export const CUSTOMER_SUSPENDED = "CUSTOMER_SUSPENDED"
+const CUSTOMER_SUSPENDED = "CUSTOMER_SUSPENDED"
 
 export type CustomerSuspension = {
   /** An ISO instant, or null for a suspension only an admin lifts. */
