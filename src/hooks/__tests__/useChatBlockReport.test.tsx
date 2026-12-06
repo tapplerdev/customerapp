@@ -143,7 +143,6 @@ describe("useChatBlockReport", () => {
     // Unblock on the card, while the block is still out.
     await step(() => hook.current.openConfirm(false))
     expect(hook.current.isConfirmVisible).toBe(true)
-    expect(hook.current.isConfirmBusy).toBe(true)
 
     await step(async () => {
       await server.answer(() => json({}, 500))

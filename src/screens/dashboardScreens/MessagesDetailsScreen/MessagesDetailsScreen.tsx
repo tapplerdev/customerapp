@@ -1731,7 +1731,6 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
         titleBtnSecond={t("cancel")}
         onPress={blockReport.confirm}
         onPressSecond={blockReport.closeConfirm}
-        isLoading={blockReport.isConfirmBusy}
       />
 
       <ReportModal

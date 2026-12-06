@@ -45,9 +45,9 @@ export const useChatBlockReport = (params: {
 
   // The confirm closes at once and the chat swaps with it: the toggle writes
   // the new blockedBy before it is sent, and takes it back if it fails,
-  // ahead of the error card. One toggle at a time. A confirm opened again
-  // while it was out goes with a failure: the chat is back as it was, so
-  // what that confirm offered no longer holds.
+  // ahead of the error card. One toggle at a time: a confirm opened again
+  // while it is out sends nothing, and stays free to cancel. It goes with a
+  // failure: the chat is back as it was, so what it offered no longer holds.
   const confirm = async () => {
     if (isSettingBlock) return
     setConfirmVisible(false)
@@ -97,9 +97,6 @@ export const useChatBlockReport = (params: {
   return {
     isConfirmVisible,
     isBlocking,
-    // Dots only on a confirm opened again while a toggle is still out: the
-    // one that sent it fades out as it was.
-    isConfirmBusy: isConfirmVisible && isSettingBlock,
     openConfirm,
     closeConfirm: () => setConfirmVisible(false),
     confirm,

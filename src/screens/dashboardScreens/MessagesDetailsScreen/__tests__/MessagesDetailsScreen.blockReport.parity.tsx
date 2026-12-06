@@ -503,24 +503,27 @@ describe("MessagesDetailsScreen: the swap happens at once, and undoes itself on 
   )
 
   it.each(envs)(
-    "the confirm that sent closes as it was; opened again while that toggle is out, it holds its dots and sends nothing more [$env.language $env.platform]",
+    "a confirm opened again while the toggle is out sends nothing more, and Cancel closes it [$env.language $env.platform]",
     async ({ env }) => {
       const session = await open(env, blockedBy(null), {
         setChatBlock: "loading",
       })
       try {
         await block(session, env)
-        expect(
-          confirmOf(session, env, "block_name_confirm").props.isLoading
-        ).toBe(false)
         await session.act(() => {
           pressTitled(session.root, copy(env, "unblock"))
         }, 800)
-        const again = confirmOf(session, env, "unblock_name_confirm")
-        expect(again.props.isVisible).toBe(true)
-        expect(again.props.isLoading).toBe(true)
-        expect(() => pressTitled(again, copy(env, "unblock"))).toThrow()
+        const again = () => confirmOf(session, env, "unblock_name_confirm")
+        expect(again().props.isVisible).toBe(true)
+        await session.act(() => {
+          pressTitled(again(), copy(env, "unblock"))
+        }, 800)
         expect(sent(session, "setChatBlock")).toHaveLength(1)
+        expect(again().props.isVisible).toBe(true)
+        await session.act(() => {
+          pressTitled(again(), copy(env, "cancel"))
+        }, 800)
+        expect(again().props.isVisible).toBe(false)
       } finally {
         session.unmount()
       }
