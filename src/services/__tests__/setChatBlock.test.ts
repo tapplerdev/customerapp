@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, jest } from "@jest/globals"
 import { configureStore } from "@reduxjs/toolkit"
 
 import { isChatVisible } from "helpers/chatVisibility"
-import type { ChatPreviewType } from "types/chat"
+import type { ChatMessageType, ChatPreviewType } from "types/chat"
 
 /*
  * The block toggle's write before the server answers, through the real api
@@ -24,13 +24,14 @@ jest.mock("store/auth/slice", () => ({
 }))
 
 import { api } from "services/api"
+import { applyIncomingMessage } from "services/chatCache"
 
 const PITCH = { id: 5, ownerType: "pro", createdAt: "2026-12-01T10:00:00Z" }
 
 /** A job chat the pro pitched in and the customer never answered: hidden. */
 const pitched = (
   id: number,
-  blockedBy: "customer" | null,
+  blockedBy: "customer" | "pro" | null,
   notReadMessages = 0
 ): ChatPreviewType =>
   ({
@@ -59,10 +60,16 @@ type Answer = () => Response
 
 /**
  * The server: the chats list as it stands, and the toggle held until the
- * test answers it.
+ * test answers it. Once told to, it holds the lists too, each until the test
+ * answers it with the list as it stands then.
  */
-const serve = (lists: { blockedBy: "customer" | null }) => {
+const serve = (
+  lists: { blockedBy: "customer" | null },
+  chats = () => [pitched(1, lists.blockedBy), pitched(2, lists.blockedBy, 3)]
+) => {
   let answerToggle: ((answer: Answer) => void) | null = null
+  let isHoldingLists = false
+  const heldLists: ((answer: Answer) => void)[] = []
   global.fetch = jest.fn(async (input: unknown) => {
     const request = input as Request
     if (request.method === "PATCH") {
@@ -71,14 +78,26 @@ const serve = (lists: { blockedBy: "customer" | null }) => {
       })
       return answer()
     }
-    return json({
-      data: [pitched(1, lists.blockedBy), pitched(2, lists.blockedBy, 3)],
-    })
+    if (isHoldingLists) {
+      const answer = await new Promise<Answer>((resolve) => {
+        heldLists.push(resolve)
+      })
+      return answer()
+    }
+    return json({ data: chats() })
   }) as unknown as typeof fetch
   return {
     answer: async (answer: Answer) => {
       while (!answerToggle) await Promise.resolve()
       answerToggle(answer)
+    },
+    holdLists: () => {
+      isHoldingLists = true
+    },
+    /** The oldest held list, answered as the server stands now. */
+    answerList: async () => {
+      while (!heldLists.length) await Promise.resolve()
+      heldLists.shift()!(() => json({ data: chats() }))
     },
   }
 }
@@ -187,6 +206,47 @@ describe("setChatBlock from the confirm", () => {
       expect(isChatVisible(preview(1)!)).toBe(visibleBefore)
     }
   )
+
+  it("puts back only the chat it wrote when a message has moved the list while the toggle was out", async () => {
+    const server = serve({ blockedBy: null }, () => [
+      pitched(10, null),
+      pitched(11, "pro"),
+      pitched(12, null),
+      pitched(13, null),
+    ])
+    const { store, preview } = await storeWithChats()
+
+    const toggle = store.dispatch(
+      api.endpoints.setChatBlock.initiate({
+        chatId: 12,
+        isBlocked: true,
+        optimistic: true,
+      })
+    )
+    // The pro writes in another chat, which goes to the top of the list.
+    applyIncomingMessage(store.dispatch, store.getState, {
+      id: 501,
+      chatId: 13,
+      ownerType: "pro",
+      text: "Still free on Sunday?",
+      createdAt: "2026-12-01T11:00:00Z",
+    } as unknown as ChatMessageType)
+    expect(
+      api.endpoints.getChats
+        .select()(store.getState())
+        .data?.data?.map((item) => item.chat.id)
+    ).toEqual([13, 10, 11, 12])
+
+    // The failure's refetch is held, as on a connection that hangs.
+    server.holdLists()
+    await server.answer(() => json({}, 500))
+    await toggle
+    expect(preview(12)?.chat.blockedBy).toBeNull()
+    expect(preview(11)?.chat.blockedBy).toBe("pro")
+    expect(preview(10)?.chat.blockedBy).toBeNull()
+    expect(preview(13)?.chat.blockedBy).toBeNull()
+    await server.answerList()
+  })
 
   it("writes nothing ahead of the answer for the report's Also block", async () => {
     const server = serve({ blockedBy: null })

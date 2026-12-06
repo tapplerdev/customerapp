@@ -830,22 +830,30 @@ export const api = createApi({
         { dispatch, getState, queryFulfilled }
       ) {
         if (!optimistic) return
-        const patches = api.util
-          .selectCachedArgsForQuery(getState(), "getChats")
-          .map((arg) =>
-            dispatch(
-              api.util.updateQueryData("getChats", arg, (draft) => {
-                const preview = draft?.data?.find((c) => c.chat.id === chatId)
-                if (preview) {
-                  preview.chat.blockedBy = isBlocked ? "customer" : null
-                }
-              })
-            )
+        // Written and taken back by the chat's id, never by a patch's undo:
+        // the undo finds the chat by its place in the list, and a message
+        // that lands while the toggle is out moves its chat to the top. The
+        // first write keeps what it replaced in each list.
+        const before = new Map<GetChatsRequest | void, ChatType["blockedBy"]>()
+        const write = (
+          arg: GetChatsRequest | void,
+          blockedBy: ChatType["blockedBy"]
+        ) =>
+          dispatch(
+            api.util.updateQueryData("getChats", arg, (draft) => {
+              const preview = draft?.data?.find((c) => c.chat.id === chatId)
+              if (!preview) return
+              if (!before.has(arg)) before.set(arg, preview.chat.blockedBy)
+              preview.chat.blockedBy = blockedBy
+            })
           )
+        api.util
+          .selectCachedArgsForQuery(getState(), "getChats")
+          .forEach((arg) => write(arg, isBlocked ? "customer" : null))
         try {
           await queryFulfilled
         } catch {
-          patches.forEach((patch) => patch.undo())
+          before.forEach((blockedBy, arg) => write(arg, blockedBy))
         }
       },
       invalidatesTags: ["Chats"],
