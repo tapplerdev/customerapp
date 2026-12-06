@@ -153,6 +153,24 @@ describe("a refused send from the chat: the app-wide suspended pop-up", () => {
   )
 
   it.each(envs)(
+    "the pop-up is titled Account suspended, not the default Error, whether or not there is an end date [$env.language $env.platform]",
+    async ({ env }) => {
+      const title = env.language === "ar" ? "الحساب موقوف" : "Account suspended"
+      for (const answer of [refusal(UNTIL), refusal(null)]) {
+        const session = await open(env, { sendMessage: answer })
+        try {
+          await send(session, "On my way")
+          const shown = texts(session)
+          expect(shown).toContain(title)
+          expect(shown).not.toContain(copy(env, "error"))
+        } finally {
+          session.unmount()
+        }
+      }
+    }
+  )
+
+  it.each(envs)(
     "the keyboard goes down as the pop-up opens, as for the chat's other refusals, and the message stays [$env.language $env.platform]",
     async ({ env }) => {
       const keyboard = spyOnKeyboard(load, { countDismissals: true })

@@ -450,6 +450,7 @@
   "blocked_pro_descr": "لا يمكنه مراسلتك، ولن يظهر في نتائج بحثك.",
   "chat_cant_reply": "لم يعد بإمكانك الرد على هذه المحادثة.",
   "pro_unavailable_note": "{{name}} غير متاح حاليًا. سيرى رسائلك عند عودته.",
+  "account_suspended_title": "الحساب موقوف",
   "account_suspended_until": "حسابك موقوف حتى {{date}}.",
   "account_suspended_indefinite": "حسابك موقوف. تواصل معنا لمعرفة المزيد.",
   "couldnt_reach_tappler": "تعذّر الاتصال بتابلر. تحقق من اتصالك وحاول مرة أخرى.",

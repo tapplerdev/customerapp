@@ -46,6 +46,7 @@ const CustomerSuspendedModal: React.FC = () => {
     <ErrorModal
       isVisible={!!suspension}
       onClose={() => setSuspension(null)}
+      title={t("account_suspended_title")}
       descr={
         until
           ? t("account_suspended_until", {
