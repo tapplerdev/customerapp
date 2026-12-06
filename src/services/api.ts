@@ -879,12 +879,12 @@ export const api = createApi({
         ) =>
           dispatch(
             api.util.updateQueryData("getChats", arg, (draft) => {
-              const preview = draft?.data?.find((c) => c.chat.id === chatId)
-              if (!preview) return
+              const row = draft?.data?.find((c) => c.chat.id === chatId)
+              if (!row) return
               if (!before.has(arg)) {
-                before.set(arg, preview.chat.blockedBy ?? null)
+                before.set(arg, row.chat.blockedBy ?? null)
               }
-              preview.chat.blockedBy = blockedBy
+              row.chat.blockedBy = blockedBy
             })
           )
         api.util
