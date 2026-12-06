@@ -90,6 +90,7 @@ import { Divider, Text, a, px } from "@tappler/shared/src/ds"
 import Animated, { LayoutAnimationConfig } from "react-native-reanimated"
 import BlockedChatCard from "./components/BlockedChatCard"
 import BlockedChatNote from "./components/BlockedChatNote"
+import SuspendedProNote from "./components/SuspendedProNote"
 import { BLOCK_ENTERING, BLOCK_EXITING } from "./blockMotion"
 
 // Short, soft reflow when the input bar swaps its bottom padding as the
@@ -1498,6 +1499,9 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
                 exiting={BLOCK_EXITING}
                 style={[a.px_20, a.pt_12]}
               >
+                {context.isProSuspended && (
+                  <SuspendedProNote name={context.proName} />
+                )}
                 {/* WhatsApp-style: + / field / send on one row, focused or not.
                     The field is one line tall until the text fills it, then
                     grows a line at a time and scrolls after six (styles). The

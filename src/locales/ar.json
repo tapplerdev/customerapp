@@ -449,6 +449,7 @@
   "you_blocked_name": "لقد حظرت {{name}}",
   "blocked_pro_descr": "لا يمكنه مراسلتك، ولن يظهر في نتائج بحثك.",
   "chat_cant_reply": "لم يعد بإمكانك الرد على هذه المحادثة.",
+  "pro_unavailable_note": "{{name}} غير متاح حاليًا. سيرى رسائلك عند عودته.",
   "couldnt_reach_tappler": "تعذّر الاتصال بتابلر. تحقق من اتصالك وحاول مرة أخرى.",
   "report_reason_harassment": "مضايقة أو سلوك غير محترم",
   "report_reason_off_platform": "طلب الدفع أو التواصل خارج تابلر",
