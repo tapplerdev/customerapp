@@ -1,6 +1,8 @@
 import { describe, expect, it } from "@jest/globals"
+import type { ReactTestInstance } from "react-test-renderer"
 
 import {
+  REFRESH_TIMED_OUT as TIMED_OUT,
   copy,
   only,
   openScreen,
@@ -10,6 +12,7 @@ import {
   rowsByPlatform,
   typeInto,
   type BackendFixtures,
+  type EndpointAnswer,
 } from "testing/screenKit"
 import { screenState } from "testing/screenKit/states"
 import { DATA, SERVER_ERROR } from "testing/screenKit/fixtures/api"
@@ -21,18 +24,29 @@ import {
 import type { ChatPreviewType } from "types/chat"
 
 import { THREAD, WITH_OFFER } from "../__fixtures__/chat"
+import { spyOnKeyboard } from "../__fixtures__/keyboard"
 
 /*
  * Block and report, from the chat's ••• menu: which rows the menu offers by
- * who placed a block, the confirm and the request it sends, the bar in the
- * composer's place for each side, a send refused because of a block, and the
- * report (report first, the block only after it, none when it fails or isn't
- * asked for). Behaviour only: no tree is captured.
+ * who placed a block, the confirm and the request it sends, the card in the
+ * composer's place for each side and the note at the thread's end, the
+ * header's presence, the swap at once and its undoing when the request
+ * fails, a send refused because of a block, and the report (report first,
+ * the block only after it, none when it fails or isn't asked for).
+ * Behaviour only: no tree is captured.
  */
 
 const load = () => require("../MessagesDetailsScreen")
 const PRO = "Omar Hassan"
 const envs = rowsByPlatform([{}], PARITY_MATRIX)
+
+/**
+ * What fetchBaseQuery gives a request that never got an answer. TIMED_OUT,
+ * the kit's, is one its 20 s timeout (services/api.ts) cut off.
+ */
+const UNREACHABLE = {
+  error: { status: "FETCH_ERROR", error: "TypeError: Network request failed" },
+} as const
 
 const blockedBy = (side: "customer" | "pro" | null): ChatPreviewType => ({
   ...WITH_OFFER,
@@ -42,9 +56,10 @@ const blockedBy = (side: "customer" | "pro" | null): ChatPreviewType => ({
 const open = (
   env: ParityEnv,
   preview: ChatPreviewType,
-  extra: BackendFixtures = {}
+  extra: BackendFixtures = {},
+  loader = load
 ) =>
-  openScreen(load, {
+  openScreen(loader, {
     ...screenState("data"),
     api: {
       ...DATA,
@@ -91,6 +106,56 @@ const bodyOf = (session: Session, endpoint: string) =>
 const hasComposer = (session: Session) =>
   session.root.findAll((node) => (node.type as unknown) === "TextInput")
     .length > 0
+
+/** Every drawn text node with exactly these words. */
+const textNodes = (root: ReactTestInstance, text: string) =>
+  root.findAll(
+    (node) => (node.type as unknown) === "Text" && node.props.children === text
+  )
+
+/** What an icon is (the svg it draws), or the fill it is given. */
+const nameOf = (icon: ReactTestInstance) => String(icon.type)
+const fillOf = (icon: ReactTestInstance) => icon.props.fill
+/** The grey the blocked card's icons draw in: color.text.secondary. */
+const GREY = "#707070"
+
+/** The icons drawn in the box a text node sits in, read by `read`. */
+const iconsBeside = (node: ReactTestInstance, read = nameOf) => {
+  let box = node.parent
+  while (box && (box.type as unknown) !== "View") box = box.parent
+  return (
+    box?.findAll((child) => String(child.type).startsWith("svg:")) ?? []
+  ).map(read)
+}
+
+/** The icons beside the first text with these words. */
+const iconsWith = (session: Session, text: string, read = nameOf) => {
+  const [node] = textNodes(session.root, text)
+  return node ? iconsBeside(node, read) : []
+}
+
+/** The thread: the one inverted list. */
+const threadOf = (session: Session) =>
+  only(
+    session.root,
+    (node) => typeof node.type !== "string" && node.props.inverted === true,
+    "thread"
+  )
+
+/** The header's "Last seen ..." line, if it draws one. */
+const presenceOf = (session: Session, env: ParityEnv) =>
+  texts(session).filter((text) => text.startsWith(copy(env, "last_seen")))
+
+/** The block or unblock confirm, asked to show or not. */
+const confirmOf = (session: Session, env: ParityEnv, key: string) =>
+  only(
+    session.root,
+    (node) =>
+      typeof node.type !== "string" &&
+      node.props.title === named(env, key) &&
+      typeof node.props.isVisible === "boolean",
+    key
+  )
 
 // The ••• is the only control with a 12pt hit slop on every side.
 const openMenu = async (session: Session) => {
@@ -179,9 +244,9 @@ describe("MessagesDetailsScreen: the menu's block and report rows", () => {
   )
 })
 
-describe("MessagesDetailsScreen: the bar in the composer's place", () => {
+describe("MessagesDetailsScreen: the card in the composer's place", () => {
   it.each(envs)(
-    "the customer's own block names the pro, and its Unblock confirms and lifts it [$env.language $env.platform]",
+    "the customer's own block: the block icon, who they blocked and what it does, and an Unblock button that confirms and lifts it [$env.language $env.platform]",
     async ({ env }) => {
       const session = await open(env, blockedBy("customer"), {
         setChatBlock: { data: {} },
@@ -191,10 +256,25 @@ describe("MessagesDetailsScreen: the bar in the composer's place", () => {
         expect(() =>
           pressIcon(session.root, { icon: "svg:sendArrow" })
         ).toThrow()
-        expect(texts(session)).toContain(named(env, "you_blocked_name"))
-        // The touchable the Unblock link sits in, innermost: a button to a
+        const shown = texts(session)
+        expect(shown).toContain(named(env, "you_blocked_name"))
+        expect(shown).toContain(copy(env, "blocked_pro_descr"))
+        expect(iconsWith(session, copy(env, "blocked_pro_descr"))).toEqual([
+          "svg:block",
+        ])
+        // Grey in its neutral chip (the menu's Block row draws it red).
+        expect(
+          iconsWith(session, copy(env, "blocked_pro_descr"), fillOf)
+        ).toEqual([GREY])
+        if (env.language === "en") {
+          expect(named(env, "you_blocked_name")).toBe(`You blocked ${PRO}`)
+          expect(copy(env, "blocked_pro_descr")).toBe(
+            "They can't message you, and they won't show up in your results."
+          )
+        }
+        // The touchable the Unblock title sits in, innermost: a button to a
         // screen reader.
-        const unblockLink = session.root
+        const unblockButton = session.root
           .findAll(
             (node) =>
               (node.type as unknown) === "View" &&
@@ -204,13 +284,14 @@ describe("MessagesDetailsScreen: the bar in the composer's place", () => {
               ).length > 0
           )
           .at(-1)!
-        expect(unblockLink.props.accessibilityRole).toBe("button")
-        await session.act(() => {
-          pressText(session.root, copy(env, "unblock"))
-        }, 800)
-        expect(texts(session)).toContain(named(env, "unblock_name_confirm"))
+        expect(unblockButton.props.accessibilityRole).toBe("button")
         await session.act(() => {
           pressTitled(session.root, copy(env, "unblock"))
+        }, 800)
+        const confirm = confirmOf(session, env, "unblock_name_confirm")
+        expect(confirm.props.isVisible).toBe(true)
+        await session.act(() => {
+          pressTitled(confirm, copy(env, "unblock"))
         }, 800)
         expect(bodyOf(session, "setChatBlock")).toEqual([{ isBlocked: false }])
       } finally {
@@ -220,15 +301,20 @@ describe("MessagesDetailsScreen: the bar in the composer's place", () => {
   )
 
   it.each(envs)(
-    "the pro's block only says the customer can't reply: no button, never the word blocked [$env.language $env.platform]",
+    "the pro's block: a lock card that only says the customer can't reply, with no button and no note, never the word blocked [$env.language $env.platform]",
     async ({ env }) => {
       const session = await open(env, blockedBy("pro"))
       try {
         expect(hasComposer(session)).toBe(false)
         const shown = texts(session)
         expect(shown).toContain(copy(env, "chat_cant_reply"))
+        expect(iconsWith(session, copy(env, "chat_cant_reply"))).toEqual([
+          "svg:lock",
+        ])
         expect(shown).not.toContain(copy(env, "unblock"))
         expect(shown).not.toContain(named(env, "you_blocked_name"))
+        expect(shown).not.toContain(copy(env, "blocked_pro_descr"))
+        expect(threadOf(session).props.ListHeaderComponent ?? null).toBeNull()
         if (env.language === "en") {
           expect(shown.filter((text) => /block/i.test(text))).toEqual([])
         }
@@ -239,7 +325,56 @@ describe("MessagesDetailsScreen: the bar in the composer's place", () => {
   )
 
   it.each(envs)(
-    "an empty blocked chat never promises the pro's offer above the bar [$env.language $env.platform]",
+    "the note at the thread's end: the customer's own block only, as the newest item of the inverted list [$env.language $env.platform]",
+    async ({ env }) => {
+      const noteIn = async (side: "customer" | "pro" | null) => {
+        const session = await open(env, blockedBy(side))
+        try {
+          const thread = threadOf(session)
+          const notes = textNodes(thread, named(env, "you_blocked_name"))
+          return {
+            header: thread.props.ListHeaderComponent ?? null,
+            inThread: notes.map((note) => iconsBeside(note)),
+            fills: notes.map((note) => iconsBeside(note, fillOf)),
+          }
+        } finally {
+          session.unmount()
+        }
+      }
+      const mine = await noteIn("customer")
+      expect(mine.header).not.toBeNull()
+      expect(mine.inThread).toEqual([["svg:block"]])
+      expect(mine.fills).toEqual([[GREY]])
+
+      const theirs = await noteIn("pro")
+      expect(theirs.header).toBeNull()
+      expect(theirs.inThread).toEqual([])
+
+      const none = await noteIn(null)
+      expect(none.header).toBeNull()
+      expect(none.inThread).toEqual([])
+    }
+  )
+
+  it.each(envs)(
+    "the header shows no presence while either side has blocked [$env.language $env.platform]",
+    async ({ env }) => {
+      const presence = async (side: "customer" | "pro" | null) => {
+        const session = await open(env, blockedBy(side))
+        try {
+          return presenceOf(session, env)
+        } finally {
+          session.unmount()
+        }
+      }
+      expect(await presence(null)).toHaveLength(1)
+      expect(await presence("customer")).toEqual([])
+      expect(await presence("pro")).toEqual([])
+    }
+  )
+
+  it.each(envs)(
+    "an empty blocked chat never promises the pro's offer above the card [$env.language $env.platform]",
     async ({ env }) => {
       const emptyThread = async (side: "customer" | "pro" | null) => {
         const session = await open(env, blockedBy(side), {
@@ -268,7 +403,7 @@ describe("MessagesDetailsScreen: the bar in the composer's place", () => {
   )
 
   it.each(envs)(
-    "a send refused with CHAT_BLOCKED shows no banner, and the chat's refetch puts the bar in [$env.language $env.platform]",
+    "a send refused with CHAT_BLOCKED shows no banner, and the chat's refetch puts the card in [$env.language $env.platform]",
     async ({ env }) => {
       let refused = false
       const session = await open(env, blockedBy(null), {
@@ -296,6 +431,240 @@ describe("MessagesDetailsScreen: the bar in the composer's place", () => {
         expect(hasComposer(session)).toBe(false)
       } finally {
         session.unmount()
+      }
+    }
+  )
+})
+
+describe("MessagesDetailsScreen: the swap happens at once, and undoes itself on failure", () => {
+  /** Block from the menu, through its confirm. */
+  const block = async (session: Session, env: ParityEnv) => {
+    await pressRow(session, named(env, "block_name"))
+    await session.act(() => {
+      pressTitled(
+        confirmOf(session, env, "block_name_confirm"),
+        copy(env, "block")
+      )
+    }, 800)
+  }
+  /** Unblock from the card, through its confirm. */
+  const unblock = async (session: Session, env: ParityEnv) => {
+    await session.act(() => {
+      pressTitled(session.root, copy(env, "unblock"))
+    }, 800)
+    await session.act(() => {
+      pressTitled(
+        confirmOf(session, env, "unblock_name_confirm"),
+        copy(env, "unblock")
+      )
+    }, 800)
+  }
+
+  it.each(envs)(
+    "Block closes its confirm at once and the card shows while the request is still out [$env.language $env.platform]",
+    async ({ env }) => {
+      const session = await open(env, blockedBy(null), {
+        setChatBlock: "loading",
+      })
+      try {
+        expect(presenceOf(session, env)).toHaveLength(1)
+        await block(session, env)
+        expect(sent(session, "setChatBlock")).toHaveLength(1)
+        expect(
+          confirmOf(session, env, "block_name_confirm").props.isVisible
+        ).toBe(false)
+        expect(hasComposer(session)).toBe(false)
+        expect(texts(session)).toContain(copy(env, "blocked_pro_descr"))
+        expect(threadOf(session).props.ListHeaderComponent).toBeTruthy()
+        expect(presenceOf(session, env)).toEqual([])
+      } finally {
+        session.unmount()
+      }
+    }
+  )
+
+  it.each(envs)(
+    "a chat the cached list doesn't hold yet (just opened from a pro's Message) swaps at once too [$env.language $env.platform]",
+    async ({ env }) => {
+      const session = await open(env, blockedBy(null), {
+        getChats: { data: { data: [] } },
+        setChatBlock: "loading",
+      })
+      try {
+        await block(session, env)
+        expect(sent(session, "setChatBlock")).toHaveLength(1)
+        expect(hasComposer(session)).toBe(false)
+        expect(texts(session)).toContain(copy(env, "blocked_pro_descr"))
+        expect(presenceOf(session, env)).toEqual([])
+      } finally {
+        session.unmount()
+      }
+    }
+  )
+
+  it.each(envs)(
+    "a confirm opened again while the toggle is out sends nothing more, and Cancel closes it [$env.language $env.platform]",
+    async ({ env }) => {
+      const session = await open(env, blockedBy(null), {
+        setChatBlock: "loading",
+      })
+      try {
+        await block(session, env)
+        await session.act(() => {
+          pressTitled(session.root, copy(env, "unblock"))
+        }, 800)
+        const again = () => confirmOf(session, env, "unblock_name_confirm")
+        expect(again().props.isVisible).toBe(true)
+        await session.act(() => {
+          pressTitled(again(), copy(env, "unblock"))
+        }, 800)
+        expect(sent(session, "setChatBlock")).toHaveLength(1)
+        expect(again().props.isVisible).toBe(true)
+        await session.act(() => {
+          pressTitled(again(), copy(env, "cancel"))
+        }, 800)
+        expect(again().props.isVisible).toBe(false)
+      } finally {
+        session.unmount()
+      }
+    }
+  )
+
+  it.each(envs)(
+    "Unblock closes its confirm at once and the composer and presence come back while the request is still out [$env.language $env.platform]",
+    async ({ env }) => {
+      const session = await open(env, blockedBy("customer"), {
+        setChatBlock: "loading",
+      })
+      try {
+        await unblock(session, env)
+        expect(sent(session, "setChatBlock")).toHaveLength(1)
+        expect(
+          confirmOf(session, env, "unblock_name_confirm").props.isVisible
+        ).toBe(false)
+        expect(hasComposer(session)).toBe(true)
+        expect(texts(session)).not.toContain(copy(env, "blocked_pro_descr"))
+        expect(threadOf(session).props.ListHeaderComponent ?? null).toBeNull()
+        expect(presenceOf(session, env)).toHaveLength(1)
+      } finally {
+        session.unmount()
+      }
+    }
+  )
+
+  it.each(envs)(
+    "a block the server refuses puts the composer back with the generic line; one that never got an answer or timed out says to check the connection [$env.language $env.platform]",
+    async ({ env }) => {
+      const failedBlock = async (answer: EndpointAnswer) => {
+        const session = await open(env, blockedBy(null), {
+          setChatBlock: answer,
+        })
+        try {
+          await block(session, env)
+          return { hasComposer: hasComposer(session), shown: texts(session) }
+        } finally {
+          session.unmount()
+        }
+      }
+      const refused = await failedBlock(SERVER_ERROR)
+      expect(refused.hasComposer).toBe(true)
+      expect(refused.shown).not.toContain(copy(env, "blocked_pro_descr"))
+      expect(refused.shown).toContain(copy(env, "an_error_occurred"))
+      expect(refused.shown).not.toContain(copy(env, "couldnt_reach_tappler"))
+
+      // No network, and the 20 s request timeout running out.
+      for (const answer of [UNREACHABLE, TIMED_OUT]) {
+        const unreachable = await failedBlock(answer)
+        expect(unreachable.hasComposer).toBe(true)
+        expect(unreachable.shown).not.toContain(copy(env, "blocked_pro_descr"))
+        expect(unreachable.shown).toContain(copy(env, "couldnt_reach_tappler"))
+        expect(unreachable.shown).not.toContain(copy(env, "an_error_occurred"))
+      }
+      if (env.language === "en") {
+        expect(copy(env, "couldnt_reach_tappler")).toBe(
+          "We couldn't reach Tappler. Check your connection and try again."
+        )
+      }
+    }
+  )
+
+  it.each(envs)(
+    "an unblock that never got an answer puts the card back and says to check the connection [$env.language $env.platform]",
+    async ({ env }) => {
+      const session = await open(env, blockedBy("customer"), {
+        setChatBlock: UNREACHABLE,
+      })
+      try {
+        await unblock(session, env)
+        expect(hasComposer(session)).toBe(false)
+        const shown = texts(session)
+        expect(shown).toContain(copy(env, "blocked_pro_descr"))
+        expect(shown).toContain(copy(env, "couldnt_reach_tappler"))
+        expect(presenceOf(session, env)).toEqual([])
+      } finally {
+        session.unmount()
+      }
+    }
+  )
+
+  it.each(envs)(
+    "the keyboard goes down when the block lands: the customer's own, and the pro's that a refused send brings [$env.language $env.platform]",
+    async ({ env }) => {
+      const keyboard = spyOnKeyboard(load, { countDismissals: true })
+      const show =
+        env.platform === "android" ? "keyboardDidShow" : "keyboardWillShow"
+
+      const mine = await open(
+        env,
+        blockedBy(null),
+        { setChatBlock: "loading" },
+        keyboard.loader
+      )
+      try {
+        await mine.act(() => {
+          keyboard.handlers[show]()
+        })
+        await pressRow(mine, named(env, "block_name"))
+        const before = keyboard.dismissals
+        await mine.act(() => {
+          pressTitled(
+            confirmOf(mine, env, "block_name_confirm"),
+            copy(env, "block")
+          )
+        }, 800)
+        expect(keyboard.dismissals).toBeGreaterThan(before)
+      } finally {
+        mine.unmount()
+      }
+
+      let refused = false
+      const theirs = await open(
+        env,
+        blockedBy(null),
+        {
+          getChats: () => ({
+            data: { data: [blockedBy(refused ? "pro" : null)] },
+          }),
+          sendMessage: () => {
+            refused = true
+            return { error: { status: 403, data: { code: "CHAT_BLOCKED" } } }
+          },
+        },
+        keyboard.loader
+      )
+      try {
+        await theirs.act(() => {
+          keyboard.handlers[show]()
+          typeInto(theirs.root, 0, "On my way")
+        })
+        const before = keyboard.dismissals
+        await theirs.act(() => {
+          pressIcon(theirs.root, { icon: "svg:sendArrow" })
+        }, 800)
+        expect(hasComposer(theirs)).toBe(false)
+        expect(keyboard.dismissals).toBeGreaterThan(before)
+      } finally {
+        theirs.unmount()
       }
     }
   )

@@ -594,7 +594,8 @@ editing them in an area branch.
 - **Module state is fresh for every row** (`screenKit/rowState.ts`). The kit reuses a registry for
   every row of a platform, direction and window, and some app modules keep state at module scope:
   chatReadRegistry's read chats (a 20 s TTL the frozen clock never reaches: one MessagesDetails
-  row's mark-all zeroed that chat's unread count in every later row), svgCache's art, chatCache's
+  row's mark-all zeroed that chat's unread count in every later row), chatBlockRegistry's block
+  toggles, svgCache's art, chatCache's
   open chat, useAttachments' optimistic ids, layoutAnimation's frame flag, the event buses'
   listeners and shared's sheet dim. Each is the module's own code, evaluated again from its source
   for every row (`PER_ROW`, mocked in setup.ts and pinned against it). A module that keeps state

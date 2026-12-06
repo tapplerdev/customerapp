@@ -2,6 +2,11 @@ import { useState } from "react"
 
 import type { ChatReport } from "components/ReportModal"
 import { useReportChatMutation, useSetChatBlockMutation } from "services/api"
+import type { ChatPreviewType } from "types/chat"
+import { isUnreachable } from "utils/authErrors"
+
+/** Why a request failed, as the error card tells it. */
+export type ChatBlockFailure = "unreachable" | "failed"
 
 /**
  * Block, unblock and report the pro from the chat's ••• menu: the confirm,
@@ -9,10 +14,12 @@ import { useReportChatMutation, useSetChatBlockMutation } from "services/api"
  * error card stays with the screen, which shares it with the cancel flow.
  */
 export const useChatBlockReport = (params: {
-  chatId: number
-  onError: () => void
+  /** The open chat as the screen draws it. */
+  chatPreview: ChatPreviewType
+  onError: (failure: ChatBlockFailure) => void
 }) => {
-  const { chatId, onError } = params
+  const { chatPreview, onError } = params
+  const chatId = chatPreview.chat.id
 
   // Whether the confirm blocks is kept apart from its visibility, so the card
   // reads the same while it fades out after blockedBy has flipped under it.
@@ -24,6 +31,11 @@ export const useChatBlockReport = (params: {
 
   const [setChatBlock, { isLoading: isSettingBlock }] =
     useSetChatBlockMutation()
+  // The report's Also block on its own, so the report card is busy only with
+  // its own requests: the confirm closes before its toggle is out, and the
+  // menu's Report can be opened while it is.
+  const [setAlsoBlock, { isLoading: isAlsoBlocking }] =
+    useSetChatBlockMutation()
   const [reportChat, { isLoading: isReporting }] = useReportChatMutation()
 
   const openConfirm = (blocking: boolean) => {
@@ -31,16 +43,24 @@ export const useChatBlockReport = (params: {
     setConfirmVisible(true)
   }
 
-  // The confirm stays up with its dots while the toggle is out. The answer
-  // has no job or pro in it, so the Chats refetch the toggle invalidates is
-  // what brings the new blockedBy.
+  // The confirm closes at once and the chat swaps with it: the toggle writes
+  // the new blockedBy before it is sent, and takes it back if it fails,
+  // ahead of the error card. One toggle at a time: a confirm opened again
+  // while it is out sends nothing, and stays free to cancel. It goes with a
+  // failure: the chat is back as it was, so what it offered no longer holds.
   const confirm = async () => {
+    if (isSettingBlock) return
+    setConfirmVisible(false)
     try {
-      await setChatBlock({ chatId, isBlocked: isBlocking }).unwrap()
-    } catch {
-      onError()
-    } finally {
+      await setChatBlock({
+        chatId,
+        isBlocked: isBlocking,
+        optimistic: true,
+        preview: chatPreview,
+      }).unwrap()
+    } catch (error) {
       setConfirmVisible(false)
+      onError(isUnreachable(error) ? "unreachable" : "failed")
     }
   }
 
@@ -57,13 +77,13 @@ export const useChatBlockReport = (params: {
       await reportChat({ chatId, reason, note }).unwrap()
     } catch {
       setReportVisible(false)
-      onError()
+      onError("failed")
       return false
     }
     let hasBlockFailed = false
     if (alsoBlock) {
       try {
-        await setChatBlock({ chatId, isBlocked: true }).unwrap()
+        await setAlsoBlock({ chatId, isBlocked: true }).unwrap()
       } catch {
         hasBlockFailed = true
       }
@@ -77,12 +97,11 @@ export const useChatBlockReport = (params: {
   return {
     isConfirmVisible,
     isBlocking,
-    isSettingBlock,
     openConfirm,
     closeConfirm: () => setConfirmVisible(false),
     confirm,
     isReportVisible,
-    isSendingReport: isReporting || isSettingBlock,
+    isSendingReport: isReporting || isAlsoBlocking,
     openReport: () => setReportVisible(true),
     closeReport: () => setReportVisible(false),
     sendReport,

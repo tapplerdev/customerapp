@@ -102,6 +102,9 @@ jest.mock("@reduxjs/toolkit/query/react", () => {
 jest.mock("services/chatReadRegistry", () =>
   require("testing/screenKit/rowState").perRow("services/chatReadRegistry")
 )
+jest.mock("services/chatBlockRegistry", () =>
+  require("testing/screenKit/rowState").perRow("services/chatBlockRegistry")
+)
 jest.mock("services/svgCache", () =>
   require("testing/screenKit/rowState").perRow("services/svgCache")
 )

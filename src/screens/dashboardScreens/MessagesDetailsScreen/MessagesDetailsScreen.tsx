@@ -72,7 +72,10 @@ import SuccessModal from "components/SuccessModal"
 import { MainModal } from "@tappler/shared/src/components"
 import ErrorModal from "components/ErrorModal"
 import useCancelJob from "hooks/useCancelJob"
-import { useChatBlockReport } from "hooks/useChatBlockReport"
+import {
+  useChatBlockReport,
+  type ChatBlockFailure,
+} from "hooks/useChatBlockReport"
 import ChevronDownIcon from "assets/icons/chevron-down.svg"
 import ChevronRightIcon from "assets/icons/chevron-right.svg"
 import ClockIcon from "assets/icons/clock-red-big.svg"
@@ -81,10 +84,13 @@ import MapPinMarker from "@tappler/shared/src/components/MapPinMarker"
 import LinearGradient from "react-native-linear-gradient"
 import { useTypedSelector } from "store"
 import colors from "@tappler/shared/src/styles/colors"
-import { HIT_SLOP_DEFAULT } from "@tappler/shared/src/styles/helpersStyles"
 import styles from "./styles"
 import { AppFlatList, AppScrollView } from "components/scroll"
 import { Divider, Text, a, px } from "@tappler/shared/src/ds"
+import Animated, { LayoutAnimationConfig } from "react-native-reanimated"
+import BlockedChatCard from "./components/BlockedChatCard"
+import BlockedChatNote from "./components/BlockedChatNote"
+import { BLOCK_ENTERING, BLOCK_EXITING } from "./blockMotion"
 
 // Short, soft reflow when the input bar swaps its bottom padding as the
 // keyboard comes and goes. Kept in lockstep with proapp.
@@ -97,6 +103,14 @@ const COMPOSER_ANIM = LayoutAnimation.create(
 )
 
 type Props = RootStackScreenProps<"MessagesDetailsScreen">
+
+type ErrorCopy = "an_error_occurred" | "couldnt_reach_tappler"
+
+// The error card's line for a block, unblock or report that failed.
+const FAILURE_COPY: Record<ChatBlockFailure, ErrorCopy> = {
+  unreachable: "couldnt_reach_tappler",
+  failed: "an_error_occurred",
+}
 
 const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
   const { chatPreview: chatPreviewParam } = route.params
@@ -136,7 +150,8 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
   // same shared components, so the flows cannot drift.
   const [isCancelConfirmVisible, setCancelConfirmVisible] = useState(false)
   const [isCancelFeedbackVisible, setCancelFeedbackVisible] = useState(false)
-  const [isErrorVisible, setErrorVisible] = useState(false)
+  // The error card's line while it is up, null while it isn't.
+  const [errorCopy, setErrorCopy] = useState<ErrorCopy | null>(null)
   // Each card opens as the one before it closes (the menu sheet, the
   // confirm, the reasons, a failure's error), and the pop-up slot presents it
   // only once that one has gone: a modal presented while another is still
@@ -155,13 +170,13 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
     },
     onError: () => {
       setCancelFeedbackVisible(false)
-      setErrorVisible(true)
+      setErrorCopy("an_error_occurred")
     },
   })
   // Block and report, from the same menu, by the same rule.
   const blockReport = useChatBlockReport({
-    chatId: context.chatId,
-    onError: () => setErrorVisible(true),
+    chatPreview,
+    onError: (failure) => setErrorCopy(FAILURE_COPY[failure]),
   })
   // Warm the history in the background so the sheet's first open renders
   // instantly from cache (its own open-refetch still revalidates silently).
@@ -246,6 +261,12 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
       hideSub.remove()
     }
   }, [])
+  // A block takes the composer away, so a keyboard it had up goes down too.
+  // Only this screen's: the pro's block can land while another is on top.
+  useEffect(() => {
+    if (!context.blockedBy || !keyboardVisibleRef.current) return
+    if (navigation.isFocused()) Keyboard.dismiss()
+  }, [context.blockedBy, navigation])
   const [attachmentSheetVisible, setAttachmentSheetVisible] = useState(false)
   // "More" sheet — single everything-about-this-conversation entry point
   // (replaces the old action bar + offer bar + decorative three-dot menu).
@@ -527,7 +548,7 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
     (e: any) => {
       const code = chatBlockCodeOf(e)
       // A block between the two: the send's Chats invalidation (RTK runs it on
-      // a refusal too) refetches the chat, and its blockedBy puts the bar in
+      // a refusal too) refetches the chat, and its blockedBy puts the card in
       // the composer's place. Nothing else to say.
       if (code === "CHAT_BLOCKED") return
       if (code === "CHAT_BLOCK_PROFANITY") {
@@ -741,31 +762,6 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
         height={22}
         color={canSend ? colors.white : colors.grey6}
       />
-    </DmView>
-  )
-
-  // A block between the two takes the composer's place, attachments and all.
-  // Only the customer's own block is named, with the way back; the pro's is
-  // never called a block.
-  const blockedRow = (
-    <DmView style={[a.flex_row, a.items_center, a.px_20, a.pt_16, a.pb_6]}>
-      <Text size={13} color="secondary" style={[a.flex_1, rtlText]}>
-        {context.blockedBy === "customer"
-          ? t("you_blocked_name", { name: context.proName })
-          : t("chat_cant_reply")}
-      </Text>
-      {context.blockedBy === "customer" && (
-        <DmView
-          onPress={() => blockReport.openConfirm(false)}
-          accessibilityRole="button"
-          hitSlop={HIT_SLOP_DEFAULT}
-          style={a.ml_12}
-        >
-          <Text size={13} weight="semibold" color="brand">
-            {t("unblock")}
-          </Text>
-        </DmView>
-      )}
     </DmView>
   )
 
@@ -1371,60 +1367,72 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
 
         {/* Messages list */}
         <DmView style={[a.flex_1, styles.relative]}>
-          <AppFlatList
-            ref={flatListRef}
-            data={groups.flatData}
-            keyExtractor={(item) => item.id}
-            renderItem={renderItem}
-            inverted
-            style={[a.flex_1, styles.box4]}
-            contentContainerStyle={
-              groups.flatData.length === 0
-                ? { flex: 1, justifyContent: "center" }
-                : { paddingBottom: 10 }
-            }
-            onEndReached={handleLoadMore}
-            onEndReachedThreshold={0.3}
-            onScroll={handleScroll}
-            scrollEventThrottle={16}
-            keyboardDismissMode="interactive"
-            removeClippedSubviews
-            windowSize={10}
-            maxToRenderPerBatch={10}
-            ListFooterComponent={
-              isLoadingMore ? (
-                <DmView style={[a.py_16, a.items_center]}>
-                  <ActivityIndicator size="small" color={colors.red} />
-                </DmView>
-              ) : null
-            }
-            // A blocked pair can't message or send an offer, so an empty
-            // thread promises neither: the bar below says where it stands.
-            ListEmptyComponent={
-              context.blockedBy ? null : (
-                <DmView style={[a.items_center, a.px_30]}>
-                  <DmView
-                    style={[
-                      a.px_20,
-                      a.py_16,
-                      styles.requestSentToProInfoWrap,
-                      styles.emptyBg,
-                    ]}
-                  >
-                    <Text
-                      size={13}
-                      leading="loose"
-                      color="tertiary"
-                      align="center"
-                      style={styles.italic}
-                    >
-                      {t("request_sent_to_pro_info")}
-                    </Text>
+          {/* The note fades in when the block lands, not when the chat opens. */}
+          <LayoutAnimationConfig skipEntering>
+            <AppFlatList
+              ref={flatListRef}
+              data={groups.flatData}
+              keyExtractor={(item) => item.id}
+              renderItem={renderItem}
+              inverted
+              style={[a.flex_1, styles.box4]}
+              // An empty blocked thread keeps the note at the bottom, where
+              // the newest item sits.
+              contentContainerStyle={
+                groups.flatData.length === 0 && !context.blockedBy
+                  ? { flex: 1, justifyContent: "center" }
+                  : { paddingBottom: 10 }
+              }
+              onEndReached={handleLoadMore}
+              onEndReachedThreshold={0.3}
+              onScroll={handleScroll}
+              scrollEventThrottle={16}
+              keyboardDismissMode="interactive"
+              removeClippedSubviews
+              windowSize={10}
+              maxToRenderPerBatch={10}
+              // The customer's own block, as the newest item (the list is
+              // inverted). The pro's is never named.
+              ListHeaderComponent={
+                context.blockedBy === "customer" ? (
+                  <BlockedChatNote name={context.proName} />
+                ) : undefined
+              }
+              ListFooterComponent={
+                isLoadingMore ? (
+                  <DmView style={[a.py_16, a.items_center]}>
+                    <ActivityIndicator size="small" color={colors.red} />
                   </DmView>
-                </DmView>
-              )
-            }
-          />
+                ) : null
+              }
+              // A blocked pair can't message or send an offer, so an empty
+              // thread promises neither: the card below says where it stands.
+              ListEmptyComponent={
+                context.blockedBy ? null : (
+                  <DmView style={[a.items_center, a.px_30]}>
+                    <DmView
+                      style={[
+                        a.px_20,
+                        a.py_16,
+                        styles.requestSentToProInfoWrap,
+                        styles.emptyBg,
+                      ]}
+                    >
+                      <Text
+                        size={13}
+                        leading="loose"
+                        color="tertiary"
+                        align="center"
+                        style={styles.italic}
+                      >
+                        {t("request_sent_to_pro_info")}
+                      </Text>
+                    </DmView>
+                  </DmView>
+                )
+              }
+            />
+          </LayoutAnimationConfig>
 
           {/* Scroll-to-bottom FAB */}
           {showScrollDown && (
@@ -1475,38 +1483,50 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
             { paddingBottom: isKeyboardVisible ? 12 : insets.bottom + 10 },
           ]}
         >
-          {context.blockedBy ? (
-            blockedRow
-          ) : (
-            <DmView style={[a.px_20, a.pt_12]}>
-              {/* WhatsApp-style: + / field / send on one row, focused or not.
-                  The field is one line tall until the text fills it, then grows
-                  a line at a time and scrolls after six (styles). The row is
-                  bottom-aligned, so the buttons ride the last line. This
-                  replaced the focus reflow that dropped + and send to a toolbar
-                  row under the text (2026-10-06 ticket). */}
-              <DmView style={styles.composerCard}>
-                <DmView style={[a.flex_row, a.items_end]}>
-                  {plusButton}
-                  <TextInput
-                    ref={inputRef}
-                    value={messageText}
-                    onChangeText={setMessageText}
-                    placeholder={t("type_a_message")}
-                    placeholderTextColor={colors.greyPlaceholder}
-                    multiline
-                    maxLength={1000}
-                    style={[
-                      styles.textInput,
-                      takeFontStyles("font-custom400", i18n.language),
-                      { textAlign: isAr ? "right" : "left" },
-                    ]}
-                  />
-                  {sendButton}
+          {/* A block between the two takes the composer's place, attachments
+              and all. The swap fades both ways; opening a chat doesn't. */}
+          <LayoutAnimationConfig skipEntering>
+            {context.blockedBy ? (
+              <BlockedChatCard
+                blockedBy={context.blockedBy}
+                name={context.proName}
+                onUnblock={() => blockReport.openConfirm(false)}
+              />
+            ) : (
+              <Animated.View
+                entering={BLOCK_ENTERING}
+                exiting={BLOCK_EXITING}
+                style={[a.px_20, a.pt_12]}
+              >
+                {/* WhatsApp-style: + / field / send on one row, focused or not.
+                    The field is one line tall until the text fills it, then
+                    grows a line at a time and scrolls after six (styles). The
+                    row is bottom-aligned, so the buttons ride the last line.
+                    This replaced the focus reflow that dropped + and send to a
+                    toolbar row under the text (2026-10-06 ticket). */}
+                <DmView style={styles.composerCard}>
+                  <DmView style={[a.flex_row, a.items_end]}>
+                    {plusButton}
+                    <TextInput
+                      ref={inputRef}
+                      value={messageText}
+                      onChangeText={setMessageText}
+                      placeholder={t("type_a_message")}
+                      placeholderTextColor={colors.greyPlaceholder}
+                      multiline
+                      maxLength={1000}
+                      style={[
+                        styles.textInput,
+                        takeFontStyles("font-custom400", i18n.language),
+                        { textAlign: isAr ? "right" : "left" },
+                      ]}
+                    />
+                    {sendButton}
+                  </DmView>
                 </DmView>
-              </DmView>
-            </DmView>
-          )}
+              </Animated.View>
+            )}
+          </LayoutAnimationConfig>
 
           {/* Pending attachments preview */}
           {!context.blockedBy && attachments.pending.length > 0 && (
@@ -1711,7 +1731,6 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
         titleBtnSecond={t("cancel")}
         onPress={blockReport.confirm}
         onPressSecond={blockReport.closeConfirm}
-        isLoading={blockReport.isSettingBlock}
       />
 
       <ReportModal
@@ -1740,11 +1759,12 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
 
       {/* Same ErrorModal and same copy the job screen shows when a cancel
           fails — no point inventing a second wording for one outcome. Block
-          and report failures say the same. */}
+          and report failures say the same, except a block or unblock that
+          got no answer, which asks the customer to check the connection. */}
       <ErrorModal
-        isVisible={isErrorVisible}
-        onClose={() => setErrorVisible(false)}
-        descr={t("an_error_occurred")}
+        isVisible={!!errorCopy}
+        onClose={() => setErrorCopy(null)}
+        descr={errorCopy ? t(errorCopy) : undefined}
       />
     </SafeAreaView>
   )

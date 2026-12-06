@@ -8,6 +8,7 @@ import { API_URL } from "config"
 // Firebase 26 deleted the namespaced API; deleteToken is now modular and takes
 // the Messaging instance.
 import { deleteToken, getMessaging } from "@react-native-firebase/messaging"
+import { chatBlockRegistry } from "services/chatBlockRegistry"
 import { chatReadRegistry } from "services/chatReadRegistry"
 import { withRetryAfter } from "utils/authErrors"
 import { RootState } from "store"
@@ -37,6 +38,7 @@ import {
 import {
   ChatType,
   ChatMessageType,
+  ChatPreviewType,
   ChatReportReason,
   GetChatsRequest,
   ListChatsResponse,
@@ -706,6 +708,10 @@ export const api = createApi({
       // a chat can land AFTER the local zero carrying pre-read server counts —
       // without this guard it would resurrect the unread state. (Mirrors the
       // proapp pattern.)
+      // The same for the confirm's block toggle: an answer that still shows
+      // the chat as the toggle found it keeps the toggle's blockedBy
+      // (chatBlockRegistry). Any other answer, the pro's block among them, is
+      // the server's word.
       transformResponse: (response: ListChatsResponse) => {
         response?.data?.forEach((preview) => {
           if (
@@ -713,6 +719,13 @@ export const api = createApi({
             chatReadRegistry.has(preview.chat.id)
           ) {
             preview.notReadMessages = 0
+          }
+          const isBlocked = chatBlockRegistry.isBlocked(preview.chat.id)
+          if (
+            isBlocked !== undefined &&
+            (preview.chat.blockedBy ?? null) === (isBlocked ? null : "customer")
+          ) {
+            preview.chat.blockedBy = isBlocked ? "customer" : null
           }
         })
         return response
@@ -813,15 +826,78 @@ export const api = createApi({
 
     // Answers the chat without its job, pro or customer, so the answer is not
     // written into the cache: the Chats refetch brings the new blockedBy.
+    // `optimistic` (the confirm's block or unblock) writes it into every
+    // cached list first, keeps it there against a list that was already on
+    // its way (chatBlockRegistry), and takes it back if the toggle fails.
+    // `preview` is the open chat as the screen draws it: one the list doesn't
+    // hold yet (a pro's Message opens a bare chat) goes in with it, last,
+    // where the server lists a chat with no messages, and stays if the toggle
+    // fails, as the server has it too. The report's Also block leaves both
+    // out: its card is still up, drawn from blockedBy.
     setChatBlock: builder.mutation<
       void,
-      { chatId: number; isBlocked: boolean }
+      {
+        chatId: number
+        isBlocked: boolean
+        optimistic?: boolean
+        preview?: ChatPreviewType
+      }
     >({
       query: ({ chatId, isBlocked }) => ({
         url: `/chats/${chatId}/block`,
         method: "PATCH",
         body: { isBlocked },
       }),
+      async onQueryStarted(
+        { chatId, isBlocked, optimistic, preview },
+        { dispatch, getState, queryFulfilled }
+      ) {
+        // The report's Also block: lists asked for from now on are the
+        // server's word, so a guard an earlier unblock left can't undo it.
+        if (!optimistic) {
+          chatBlockRegistry.remove(chatId)
+          return
+        }
+        chatBlockRegistry.add(chatId, isBlocked)
+        if (preview) {
+          dispatch(
+            api.util.updateQueryData("getChats", undefined, (draft) => {
+              if (draft?.data?.some((c) => c.chat.id === chatId) === false) {
+                draft.data.push({ ...preview })
+              }
+            })
+          )
+        }
+        // Written and taken back by the chat's id, never by a patch's undo:
+        // the undo finds the chat by its place in the list, and a message
+        // that lands while the toggle is out moves its chat to the top. The
+        // first write keeps what it replaced in each list.
+        const before = new Map<GetChatsRequest | void, ChatType["blockedBy"]>()
+        const write = (
+          arg: GetChatsRequest | void,
+          blockedBy: ChatType["blockedBy"]
+        ) =>
+          dispatch(
+            api.util.updateQueryData("getChats", arg, (draft) => {
+              const row = draft?.data?.find((c) => c.chat.id === chatId)
+              if (!row) return
+              if (!before.has(arg)) {
+                before.set(arg, row.chat.blockedBy ?? null)
+              }
+              row.chat.blockedBy = blockedBy
+            })
+          )
+        api.util
+          .selectCachedArgsForQuery(getState(), "getChats")
+          .forEach((arg) => write(arg, isBlocked ? "customer" : null))
+        try {
+          await queryFulfilled
+          chatBlockRegistry.commit(chatId)
+        } catch {
+          chatBlockRegistry.remove(chatId)
+          before.forEach((blockedBy, arg) => write(arg, blockedBy))
+        }
+      },
       invalidatesTags: ["Chats"],
     }),
 

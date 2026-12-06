@@ -13,9 +13,11 @@ const useChatContext = (chatPreview: ChatPreviewType) => {
   const pro = chat.pro
 
   const proName = pro?.businessName || pro?.registeredName || ""
+  const blockedBy = chat.blockedBy ?? null
 
+  // A block between the two hides presence, whichever side placed it.
   const lastSeenText = (() => {
-    if (!pro?.lastSeen) return ""
+    if (blockedBy || !pro?.lastSeen) return ""
     const now = new Date()
     const seen = new Date(pro.lastSeen)
     const diffMins = differenceInMinutes(now, seen)
@@ -73,7 +75,7 @@ const useChatContext = (chatPreview: ChatPreviewType) => {
     hasJob,
     serviceCategoryId: chat.serviceCategoryId,
     jobId: chat.job?.id,
-    blockedBy: chat.blockedBy ?? null,
+    blockedBy,
   }
 }
 

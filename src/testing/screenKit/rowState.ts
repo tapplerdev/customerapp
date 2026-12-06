@@ -10,7 +10,9 @@
  * that platform and window (index.ts), and some app modules keep state at
  * module scope: chatReadRegistry's read chats (a 20 s TTL on the kit's
  * frozen clock never expires, so one MessagesDetails row's mark-all zeroed
- * that chat's unread count in every later Messages row), svgCache's art and
+ * that chat's unread count in every later Messages row), chatBlockRegistry's
+ * block toggles (one a "loading" answer holds kept that chat blocked in every
+ * later render), svgCache's art and
  * requests, chatCache's open chat and applied ids, useAttachments' optimistic
  * ids, layoutAnimation's frame flag, the event buses' listeners, shared's
  * sheet dim stack and its owner. Each of those (PER_ROW below, mocked in
@@ -40,6 +42,8 @@ const ROOT = path.resolve(__dirname, "../../..")
  */
 export const PER_ROW: Record<string, string> = {
   "services/chatReadRegistry": "read chats, a TTL on the frozen clock",
+  "services/chatBlockRegistry":
+    "block toggles still out, a TTL on the frozen clock",
   "services/svgCache": "fetched SVG art and its in-flight requests",
   "services/chatCache": "the open chat, applied message ids",
   "hooks/useAttachments": "the optimistic message id counter",
