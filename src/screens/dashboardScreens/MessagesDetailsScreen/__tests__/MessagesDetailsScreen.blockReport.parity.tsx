@@ -472,6 +472,25 @@ describe("MessagesDetailsScreen: the swap happens at once, and undoes itself on 
   )
 
   it.each(envs)(
+    "a chat the cached list doesn't hold yet (just opened from a pro's Message) swaps at once too [$env.language $env.platform]",
+    async ({ env }) => {
+      const session = await open(env, blockedBy(null), {
+        getChats: { data: { data: [] } },
+        setChatBlock: "loading",
+      })
+      try {
+        await block(session, env)
+        expect(sent(session, "setChatBlock")).toHaveLength(1)
+        expect(hasComposer(session)).toBe(false)
+        expect(texts(session)).toContain(copy(env, "blocked_pro_descr"))
+        expect(presenceOf(session, env)).toEqual([])
+      } finally {
+        session.unmount()
+      }
+    }
+  )
+
+  it.each(envs)(
     "the confirm that sent closes as it was; opened again while that toggle is out, it holds its dots and sends nothing more [$env.language $env.platform]",
     async ({ env }) => {
       const session = await open(env, blockedBy(null), {

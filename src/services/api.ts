@@ -38,6 +38,7 @@ import {
 import {
   ChatType,
   ChatMessageType,
+  ChatPreviewType,
   ChatReportReason,
   GetChatsRequest,
   ListChatsResponse,
@@ -827,12 +828,20 @@ export const api = createApi({
     // written into the cache: the Chats refetch brings the new blockedBy.
     // `optimistic` (the confirm's block or unblock) writes it into every
     // cached list first, keeps it there against a list that was already on
-    // its way (chatBlockRegistry), and takes it back if the toggle fails. The
-    // report's
-    // Also block leaves it out: its card is still up, drawn from blockedBy.
+    // its way (chatBlockRegistry), and takes it back if the toggle fails.
+    // `preview` is the open chat as the screen draws it: one the list doesn't
+    // hold yet (a pro's Message opens a bare chat) goes in with it, last,
+    // where the server lists a chat with no messages, and stays if the toggle
+    // fails, as the server has it too. The report's Also block leaves both
+    // out: its card is still up, drawn from blockedBy.
     setChatBlock: builder.mutation<
       void,
-      { chatId: number; isBlocked: boolean; optimistic?: boolean }
+      {
+        chatId: number
+        isBlocked: boolean
+        optimistic?: boolean
+        preview?: ChatPreviewType
+      }
     >({
       query: ({ chatId, isBlocked }) => ({
         url: `/chats/${chatId}/block`,
@@ -840,11 +849,20 @@ export const api = createApi({
         body: { isBlocked },
       }),
       async onQueryStarted(
-        { chatId, isBlocked, optimistic },
+        { chatId, isBlocked, optimistic, preview },
         { dispatch, getState, queryFulfilled }
       ) {
         if (!optimistic) return
         chatBlockRegistry.add(chatId, isBlocked)
+        if (preview) {
+          dispatch(
+            api.util.updateQueryData("getChats", undefined, (draft) => {
+              if (draft?.data?.some((c) => c.chat.id === chatId) === false) {
+                draft.data.push({ ...preview })
+              }
+            })
+          )
+        }
         // Written and taken back by the chat's id, never by a patch's undo:
         // the undo finds the chat by its place in the list, and a message
         // that lands while the toggle is out moves its chat to the top. The
@@ -858,7 +876,9 @@ export const api = createApi({
             api.util.updateQueryData("getChats", arg, (draft) => {
               const preview = draft?.data?.find((c) => c.chat.id === chatId)
               if (!preview) return
-              if (!before.has(arg)) before.set(arg, preview.chat.blockedBy)
+              if (!before.has(arg)) {
+                before.set(arg, preview.chat.blockedBy ?? null)
+              }
               preview.chat.blockedBy = blockedBy
             })
           )

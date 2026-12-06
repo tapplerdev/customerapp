@@ -180,7 +180,7 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
   })
   // Block and report, from the same menu, by the same rule.
   const blockReport = useChatBlockReport({
-    chatId: context.chatId,
+    chatPreview,
     onError: (failure) => showError(FAILURE_COPY[failure]),
   })
   // Warm the history in the background so the sheet's first open renders

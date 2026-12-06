@@ -2,6 +2,7 @@ import { useState } from "react"
 
 import type { ChatReport } from "components/ReportModal"
 import { useReportChatMutation, useSetChatBlockMutation } from "services/api"
+import type { ChatPreviewType } from "types/chat"
 import { isUnreachable } from "utils/authErrors"
 
 /** Why a request failed, as the error card tells it. */
@@ -13,10 +14,12 @@ export type ChatBlockFailure = "unreachable" | "failed"
  * error card stays with the screen, which shares it with the cancel flow.
  */
 export const useChatBlockReport = (params: {
-  chatId: number
+  /** The open chat as the screen draws it. */
+  chatPreview: ChatPreviewType
   onError: (failure: ChatBlockFailure) => void
 }) => {
-  const { chatId, onError } = params
+  const { chatPreview, onError } = params
+  const chatId = chatPreview.chat.id
 
   // Whether the confirm blocks is kept apart from its visibility, so the card
   // reads the same while it fades out after blockedBy has flipped under it.
@@ -46,6 +49,7 @@ export const useChatBlockReport = (params: {
         chatId,
         isBlocked: isBlocking,
         optimistic: true,
+        preview: chatPreview,
       }).unwrap()
     } catch (error) {
       onError(isUnreachable(error) ? "unreachable" : "failed")

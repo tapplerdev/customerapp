@@ -296,6 +296,46 @@ describe("setChatBlock from the confirm", () => {
     }
   )
 
+  it.each([
+    ["goes through", () => json({ id: 31, blockedBy: "customer" }), "customer"],
+    ["fails", () => json({}, 500), null],
+  ])(
+    "lists a bare chat the list didn't hold yet, blocked, last, and keeps it there when the toggle %s",
+    async (_, answer, settled) => {
+      const server = serve({ blockedBy: null })
+      const { store, preview } = await storeWithChats()
+      // A pro's Message opens a chat with nothing in it, and no job.
+      const bare = {
+        chat: { id: 31, status: "active", proId: 8, customerId: 2 },
+        notReadMessages: 0,
+      } as unknown as ChatPreviewType
+
+      const toggle = store.dispatch(
+        api.endpoints.setChatBlock.initiate({
+          chatId: 31,
+          isBlocked: true,
+          optimistic: true,
+          preview: bare,
+        })
+      )
+      const ids = () =>
+        api.endpoints.getChats
+          .select()(store.getState())
+          .data?.data?.map((item) => item.chat.id)
+      expect(ids()).toEqual([1, 2, 31])
+      expect(preview(31)?.chat.blockedBy).toBe("customer")
+      // Its card is the only way back, so the Messages list draws it.
+      expect(isChatVisible(preview(31)!)).toBe(true)
+
+      server.holdLists()
+      await server.answer(answer)
+      await toggle
+      expect(ids()).toEqual([1, 2, 31])
+      expect(preview(31)?.chat.blockedBy).toBe(settled)
+      await server.answerList()
+    }
+  )
+
   it("writes nothing ahead of the answer for the report's Also block", async () => {
     const server = serve({ blockedBy: null })
     const { store, preview } = await storeWithChats()
