@@ -22,6 +22,7 @@ import {
 } from "testing/hostTreeParity"
 
 import { THREAD, WITH_OFFER } from "../__fixtures__/chat"
+import { spyOnKeyboard } from "../__fixtures__/keyboard"
 
 /*
  * A suspended customer's new activity is refused by the backend with a 403
@@ -61,8 +62,8 @@ const refusal = (suspendedUntil?: string | null): EndpointAnswer => ({
   },
 })
 
-const open = (env: ParityEnv, extra: BackendFixtures = {}) =>
-  openScreen(load, {
+const open = (env: ParityEnv, extra: BackendFixtures = {}, loader = load) =>
+  openScreen(loader, {
     ...screenState("data"),
     api: {
       ...DATA,
@@ -140,6 +141,40 @@ describe("a refused send from the chat: the app-wide suspended pop-up", () => {
           pressTitled(session.root, copy(env, "OK"))
         }, 3000)
         expect(texts(session)).not.toContain(line)
+        expect(composerValue(session)).toBe("On my way")
+      } finally {
+        session.unmount()
+      }
+    }
+  )
+
+  it.each(envs)(
+    "the keyboard goes down as the pop-up opens, as for the chat's other refusals, and the message stays [$env.language $env.platform]",
+    async ({ env }) => {
+      const keyboard = spyOnKeyboard(load, { countDismissals: true })
+      const show =
+        env.platform === "android" ? "keyboardDidShow" : "keyboardWillShow"
+      const session = await open(
+        env,
+        { sendMessage: refusal(UNTIL) },
+        keyboard.loader
+      )
+      try {
+        await session.act(() => {
+          keyboard.handlers[show]()
+          typeInto(session.root, 0, "On my way")
+        })
+        const before = keyboard.dismissals
+        await session.act(() => {
+          pressIcon(session.root, { icon: "svg:sendArrow" })
+        }, 3000)
+        expect(texts(session)).toContain(
+          copy(env, "account_suspended_until").replace(
+            "{{date}}",
+            env.language === "ar" ? "٢٠٢٦/١٢/٠٩" : "09/12/2026"
+          )
+        )
+        expect(keyboard.dismissals).toBeGreaterThan(before)
         expect(composerValue(session)).toBe("On my way")
       } finally {
         session.unmount()

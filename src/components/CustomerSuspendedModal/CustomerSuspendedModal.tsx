@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react"
+import { Keyboard } from "react-native"
 
 // Components
 import ErrorModal from "components/ErrorModal"
@@ -26,9 +27,16 @@ const CustomerSuspendedModal: React.FC = () => {
 
   // Hooks
   useEffect(() => {
-    customerSuspendedEventBus.on("customer:suspended", setSuspension)
+    // The keyboard goes down first, as for the chat's other refusals: the
+    // card is centred with no keyboard avoidance, so the keyboard would
+    // cover its OK. What was typed stays where it was.
+    const show = (next: CustomerSuspension) => {
+      Keyboard.dismiss()
+      setSuspension(next)
+    }
+    customerSuspendedEventBus.on("customer:suspended", show)
     return () => {
-      customerSuspendedEventBus.off("customer:suspended", setSuspension)
+      customerSuspendedEventBus.off("customer:suspended", show)
     }
   }, [])
 
