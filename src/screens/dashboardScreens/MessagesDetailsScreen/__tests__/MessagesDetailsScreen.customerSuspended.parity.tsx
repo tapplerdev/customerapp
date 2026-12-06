@@ -62,7 +62,11 @@ const refusal = (suspendedUntil?: string | null): EndpointAnswer => ({
   },
 })
 
-const open = (env: ParityEnv, extra: BackendFixtures = {}, loader = load) =>
+const open = (
+  env: ParityEnv,
+  extra: BackendFixtures = {},
+  loader: () => unknown = load
+) =>
   openScreen(loader, {
     ...screenState("data"),
     api: {
