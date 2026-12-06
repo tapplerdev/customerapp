@@ -10,7 +10,7 @@ import DetailsIcon from "assets/icons/details-icon.svg"
 import TrashRedIcon from "assets/icons/trash-red.svg"
 import BlockIcon from "assets/icons/block.svg"
 import ComplaintIcon from "assets/icons/complaint.svg"
-import { Text, a } from "@tappler/shared/src/ds"
+import { Text, a, color } from "@tappler/shared/src/ds"
 import { jobMenuSheetStyles } from "./styles"
 
 interface Props {
@@ -117,7 +117,9 @@ const JobMenuSheet: React.FC<Props> = ({
             onPress={onBlock}
           >
             <DmView style={[jobMenuSheetStyles.iconWrap, a.items_center]}>
-              <BlockIcon width={20} height={20} />
+              {/* block.svg draws in the fill it is given: red here, grey
+                  on the chat's blocked card. */}
+              <BlockIcon width={20} height={20} fill={color.brand.primary} />
             </DmView>
             <Text size={14} style={rtlRow}>
               {blockLabel}

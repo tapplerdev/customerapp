@@ -41,7 +41,7 @@ const BlockedChatCard: React.FC<Props> = ({ blockedBy, name, onUnblock }) => {
     >
       <DmView style={[a.items_center, a.justify_center, styles.chip]}>
         {isMine ? (
-          <BlockIcon width={22} height={22} />
+          <BlockIcon width={22} height={22} fill={color.text.secondary} />
         ) : (
           <LockIcon width={15} height={20} fill={color.text.secondary} />
         )}

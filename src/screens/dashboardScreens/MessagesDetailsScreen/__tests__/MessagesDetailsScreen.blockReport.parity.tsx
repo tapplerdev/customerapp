@@ -113,19 +113,25 @@ const textNodes = (root: ReactTestInstance, text: string) =>
     (node) => (node.type as unknown) === "Text" && node.props.children === text
   )
 
-/** The icons drawn in the box a text node sits in. */
-const iconsBeside = (node: ReactTestInstance) => {
+/** What an icon is (the svg it draws), or the fill it is given. */
+const nameOf = (icon: ReactTestInstance) => String(icon.type)
+const fillOf = (icon: ReactTestInstance) => icon.props.fill
+/** The grey the blocked card's icons draw in: color.text.secondary. */
+const GREY = "#707070"
+
+/** The icons drawn in the box a text node sits in, read by `read`. */
+const iconsBeside = (node: ReactTestInstance, read = nameOf) => {
   let box = node.parent
   while (box && (box.type as unknown) !== "View") box = box.parent
   return (
     box?.findAll((child) => String(child.type).startsWith("svg:")) ?? []
-  ).map((icon) => String(icon.type))
+  ).map(read)
 }
 
 /** The icons beside the first text with these words. */
-const iconsWith = (session: Session, text: string) => {
+const iconsWith = (session: Session, text: string, read = nameOf) => {
   const [node] = textNodes(session.root, text)
-  return node ? iconsBeside(node) : []
+  return node ? iconsBeside(node, read) : []
 }
 
 /** The thread: the one inverted list. */
@@ -256,6 +262,10 @@ describe("MessagesDetailsScreen: the card in the composer's place", () => {
         expect(iconsWith(session, copy(env, "blocked_pro_descr"))).toEqual([
           "svg:block",
         ])
+        // Grey in its neutral chip (the menu's Block row draws it red).
+        expect(
+          iconsWith(session, copy(env, "blocked_pro_descr"), fillOf)
+        ).toEqual([GREY])
         if (env.language === "en") {
           expect(named(env, "you_blocked_name")).toBe(`You blocked ${PRO}`)
           expect(copy(env, "blocked_pro_descr")).toBe(
@@ -321,11 +331,11 @@ describe("MessagesDetailsScreen: the card in the composer's place", () => {
         const session = await open(env, blockedBy(side))
         try {
           const thread = threadOf(session)
+          const notes = textNodes(thread, named(env, "you_blocked_name"))
           return {
             header: thread.props.ListHeaderComponent ?? null,
-            inThread: textNodes(thread, named(env, "you_blocked_name")).map(
-              iconsBeside
-            ),
+            inThread: notes.map((note) => iconsBeside(note)),
+            fills: notes.map((note) => iconsBeside(note, fillOf)),
           }
         } finally {
           session.unmount()
@@ -334,6 +344,7 @@ describe("MessagesDetailsScreen: the card in the composer's place", () => {
       const mine = await noteIn("customer")
       expect(mine.header).not.toBeNull()
       expect(mine.inThread).toEqual([["svg:block"]])
+      expect(mine.fills).toEqual([[GREY]])
 
       const theirs = await noteIn("pro")
       expect(theirs.header).toBeNull()

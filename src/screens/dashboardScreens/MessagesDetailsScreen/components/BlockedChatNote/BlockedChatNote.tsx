@@ -2,7 +2,7 @@ import React from "react"
 
 // Components
 import { DmView } from "@tappler/shared/src/components/UI"
-import { Text, a } from "@tappler/shared/src/ds"
+import { Text, a, color } from "@tappler/shared/src/ds"
 import Animated from "react-native-reanimated"
 
 // Hooks & Redux
@@ -37,7 +37,7 @@ const BlockedChatNote: React.FC<Props> = ({ name }) => {
       <DmView
         style={[a.flex_row, a.items_center, a.px_12, a.py_6, styles.pill]}
       >
-        <BlockIcon width={12} height={12} />
+        <BlockIcon width={12} height={12} fill={color.text.secondary} />
         <Text size={12} color="secondary" style={a.ml_6}>
           {t("you_blocked_name", { name })}
         </Text>
