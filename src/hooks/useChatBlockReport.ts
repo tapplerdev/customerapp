@@ -2,6 +2,10 @@ import { useState } from "react"
 
 import type { ChatReport } from "components/ReportModal"
 import { useReportChatMutation, useSetChatBlockMutation } from "services/api"
+import { isUnreachable } from "utils/authErrors"
+
+/** Why a request failed, as the error card tells it. */
+export type ChatBlockFailure = "unreachable" | "failed"
 
 /**
  * Block, unblock and report the pro from the chat's ••• menu: the confirm,
@@ -10,7 +14,7 @@ import { useReportChatMutation, useSetChatBlockMutation } from "services/api"
  */
 export const useChatBlockReport = (params: {
   chatId: number
-  onError: () => void
+  onError: (failure: ChatBlockFailure) => void
 }) => {
   const { chatId, onError } = params
 
@@ -31,16 +35,20 @@ export const useChatBlockReport = (params: {
     setConfirmVisible(true)
   }
 
-  // The confirm stays up with its dots while the toggle is out. The answer
-  // has no job or pro in it, so the Chats refetch the toggle invalidates is
-  // what brings the new blockedBy.
+  // The confirm closes at once and the chat swaps with it: the toggle writes
+  // the new blockedBy before it is sent, and takes it back if it fails,
+  // ahead of the error card. One toggle at a time.
   const confirm = async () => {
+    if (isSettingBlock) return
+    setConfirmVisible(false)
     try {
-      await setChatBlock({ chatId, isBlocked: isBlocking }).unwrap()
-    } catch {
-      onError()
-    } finally {
-      setConfirmVisible(false)
+      await setChatBlock({
+        chatId,
+        isBlocked: isBlocking,
+        optimistic: true,
+      }).unwrap()
+    } catch (error) {
+      onError(isUnreachable(error) ? "unreachable" : "failed")
     }
   }
 
@@ -57,7 +65,7 @@ export const useChatBlockReport = (params: {
       await reportChat({ chatId, reason, note }).unwrap()
     } catch {
       setReportVisible(false)
-      onError()
+      onError("failed")
       return false
     }
     let hasBlockFailed = false
@@ -77,7 +85,9 @@ export const useChatBlockReport = (params: {
   return {
     isConfirmVisible,
     isBlocking,
-    isSettingBlock,
+    // Dots only on a confirm opened again while a toggle is still out: the
+    // one that sent it fades out as it was.
+    isConfirmBusy: isConfirmVisible && isSettingBlock,
     openConfirm,
     closeConfirm: () => setConfirmVisible(false),
     confirm,
