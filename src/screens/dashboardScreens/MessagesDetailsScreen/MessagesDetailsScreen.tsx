@@ -50,6 +50,7 @@ import { takeFontStyles } from "@tappler/shared/src/helpers/helpers"
 import { formatMoney } from "@tappler/shared/src/helpers/money"
 import { scheduleLayoutAnimation } from "helpers/layoutAnimation"
 import { chatBlockCodeOf } from "utils/chatBlockCode"
+import { customerSuspensionOf } from "utils/customerSuspended"
 import { uuidV4 } from "utils/uuid"
 
 import ChevronLeftIcon from "assets/icons/chevron-left.svg"
@@ -552,6 +553,9 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
       // a refusal too) refetches the chat, and its blockedBy puts the card in
       // the composer's place. Nothing else to say.
       if (code === "CHAT_BLOCKED") return
+      // A suspended account: the app-wide pop-up says so, and the typed text
+      // is already back in the input.
+      if (customerSuspensionOf(e)) return
       if (code === "CHAT_BLOCK_PROFANITY") {
         showBlockedModal(t("message_violates_community_standards"))
         return

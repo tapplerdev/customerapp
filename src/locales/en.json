@@ -450,6 +450,8 @@
   "blocked_pro_descr": "They can't message you, and they won't show up in your results.",
   "chat_cant_reply": "You can't reply to this conversation anymore.",
   "pro_unavailable_note": "{{name}} isn't available right now. They'll see your messages when they're back.",
+  "account_suspended_until": "Your account is suspended until {{date}}.",
+  "account_suspended_indefinite": "Your account is suspended. Contact us to learn more.",
   "couldnt_reach_tappler": "We couldn't reach Tappler. Check your connection and try again.",
   "report_reason_harassment": "Harassment or rude behaviour",
   "report_reason_off_platform": "Asked to pay or talk outside Tappler",
