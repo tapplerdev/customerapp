@@ -2,6 +2,7 @@ import { describe, expect, it } from "@jest/globals"
 import type { ReactTestInstance } from "react-test-renderer"
 
 import {
+  REFRESH_TIMED_OUT as TIMED_OUT,
   copy,
   only,
   openScreen,
@@ -23,6 +24,7 @@ import {
 import type { ChatPreviewType } from "types/chat"
 
 import { THREAD, WITH_OFFER } from "../__fixtures__/chat"
+import { spyOnKeyboard } from "../__fixtures__/keyboard"
 
 /*
  * Block and report, from the chat's ••• menu: which rows the menu offers by
@@ -38,13 +40,12 @@ const load = () => require("../MessagesDetailsScreen")
 const PRO = "Omar Hassan"
 const envs = rowsByPlatform([{}], PARITY_MATRIX)
 
-/** What fetchBaseQuery gives a request that never got an answer. */
+/**
+ * What fetchBaseQuery gives a request that never got an answer. TIMED_OUT,
+ * the kit's, is one its 20 s timeout (services/api.ts) cut off.
+ */
 const UNREACHABLE = {
   error: { status: "FETCH_ERROR", error: "TypeError: Network request failed" },
-} as const
-/** And one its 20 s timeout (services/api.ts) cut off. */
-const TIMED_OUT = {
-  error: { status: "TIMEOUT_ERROR", error: "AbortError: Aborted" },
 } as const
 
 const blockedBy = (side: "customer" | "pro" | null): ChatPreviewType => ({
@@ -595,23 +596,7 @@ describe("MessagesDetailsScreen: the swap happens at once, and undoes itself on 
   it.each(envs)(
     "the keyboard goes down when the block lands: the customer's own, and the pro's that a refused send brings [$env.language $env.platform]",
     async ({ env }) => {
-      // The screen listens to the keyboard's show event: catch its handler as
-      // it registers, and count the dismissals (React Native's jest setup
-      // draws no keyboard of its own).
-      const handlers: Record<string, () => void> = {}
-      let dismissals = 0
-      const spying = () => {
-        const { Keyboard } = require("react-native")
-        const original = Keyboard.addListener
-        Keyboard.addListener = (name: string, handler: () => void) => {
-          handlers[name] = handler
-          return original.call(Keyboard, name, handler)
-        }
-        Keyboard.dismiss = () => {
-          dismissals += 1
-        }
-        return load()
-      }
+      const keyboard = spyOnKeyboard(load, { countDismissals: true })
       const show =
         env.platform === "android" ? "keyboardDidShow" : "keyboardWillShow"
 
@@ -619,21 +604,21 @@ describe("MessagesDetailsScreen: the swap happens at once, and undoes itself on 
         env,
         blockedBy(null),
         { setChatBlock: "loading" },
-        spying
+        keyboard.loader
       )
       try {
         await mine.act(() => {
-          handlers[show]()
+          keyboard.handlers[show]()
         })
         await pressRow(mine, named(env, "block_name"))
-        const before = dismissals
+        const before = keyboard.dismissals
         await mine.act(() => {
           pressTitled(
             confirmOf(mine, env, "block_name_confirm"),
             copy(env, "block")
           )
         }, 800)
-        expect(dismissals).toBeGreaterThan(before)
+        expect(keyboard.dismissals).toBeGreaterThan(before)
       } finally {
         mine.unmount()
       }
@@ -651,19 +636,19 @@ describe("MessagesDetailsScreen: the swap happens at once, and undoes itself on 
             return { error: { status: 403, data: { code: "CHAT_BLOCKED" } } }
           },
         },
-        spying
+        keyboard.loader
       )
       try {
         await theirs.act(() => {
-          handlers[show]()
+          keyboard.handlers[show]()
           typeInto(theirs.root, 0, "On my way")
         })
-        const before = dismissals
+        const before = keyboard.dismissals
         await theirs.act(() => {
           pressIcon(theirs.root, { icon: "svg:sendArrow" })
         }, 800)
         expect(hasComposer(theirs)).toBe(false)
-        expect(dismissals).toBeGreaterThan(before)
+        expect(keyboard.dismissals).toBeGreaterThan(before)
       } finally {
         theirs.unmount()
       }

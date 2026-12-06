@@ -49,6 +49,7 @@ import {
   WITH_OFFER,
   WITH_OFFER_60000,
 } from "../__fixtures__/chat"
+import { spyOnKeyboard } from "../__fixtures__/keyboard"
 
 /*
  * MessagesDetailsScreen (a conversation), captured before its conversion:
@@ -327,25 +328,14 @@ describe("MessagesDetailsScreen, the composer", () => {
   it.each(envs)(
     "the keyboard swaps the bar's bottom padding for 12 [$env.language $env.platform]",
     async ({ env }) => {
-      // The screen listens to the keyboard's show event: catch its handler as it
-      // registers (React Native's jest setup draws no keyboard of its own).
-      const handlers: Record<string, () => void> = {}
-      const spying = () => {
-        const { Keyboard } = require("react-native")
-        const original = Keyboard.addListener
-        Keyboard.addListener = (name: string, handler: () => void) => {
-          handlers[name] = handler
-          return original.call(Keyboard, name, handler)
-        }
-        return load()
-      }
+      const keyboard = spyOnKeyboard(load)
       const event =
         env.platform === "android" ? "keyboardDidShow" : "keyboardWillShow"
-      const session = await open(WITH_OFFER_CASE, env, spying)
+      const session = await open(WITH_OFFER_CASE, env, keyboard.loader)
       try {
-        expect(typeof handlers[event]).toBe("function")
+        expect(typeof keyboard.handlers[event]).toBe("function")
         await session.act(() => {
-          handlers[event]()
+          keyboard.handlers[event]()
         })
         expectParity(parityName("keyboard up", env), session.tree())
       } finally {
