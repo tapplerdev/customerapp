@@ -89,7 +89,9 @@ const serve = (
   return {
     answer: async (answer: Answer) => {
       while (!answerToggle) await Promise.resolve()
-      answerToggle(answer)
+      const answerHeld = answerToggle
+      answerToggle = null
+      answerHeld(answer)
     },
     holdLists: () => {
       isHoldingLists = true
@@ -335,6 +337,47 @@ describe("setChatBlock from the confirm", () => {
       await server.answerList()
     }
   )
+
+  it("shows the report's Also block sent just after the confirm's unblock went through", async () => {
+    const lists: { blockedBy: "customer" | null } = { blockedBy: "customer" }
+    const server = serve(lists, () => [pitched(41, lists.blockedBy)])
+    const { store, preview } = await storeWithChats()
+    server.holdLists()
+    // settle() waits only on lists asked for with initiate(), not on the
+    // refetch a toggle's invalidation starts: wait on the list itself.
+    const landed = async () => {
+      while (
+        api.endpoints.getChats.select()(store.getState()).status === "pending"
+      ) {
+        await new Promise((resolve) => setTimeout(resolve, 0))
+      }
+    }
+
+    const unblock = store.dispatch(
+      api.endpoints.setChatBlock.initiate({
+        chatId: 41,
+        isBlocked: false,
+        optimistic: true,
+      })
+    )
+    lists.blockedBy = null
+    await server.answer(() => json({ id: 41, blockedBy: null }))
+    await unblock
+    await server.answerList()
+    await landed()
+    expect(preview(41)?.chat.blockedBy).toBeNull()
+
+    // Report, with Also block, within the unblock's guard window.
+    const alsoBlock = store.dispatch(
+      api.endpoints.setChatBlock.initiate({ chatId: 41, isBlocked: true })
+    )
+    lists.blockedBy = "customer"
+    await server.answer(() => json({ id: 41, blockedBy: "customer" }))
+    await alsoBlock
+    await server.answerList()
+    await landed()
+    expect(preview(41)?.chat.blockedBy).toBe("customer")
+  })
 
   it("writes nothing ahead of the answer for the report's Also block", async () => {
     const server = serve({ blockedBy: null })

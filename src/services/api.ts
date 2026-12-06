@@ -852,7 +852,12 @@ export const api = createApi({
         { chatId, isBlocked, optimistic, preview },
         { dispatch, getState, queryFulfilled }
       ) {
-        if (!optimistic) return
+        // The report's Also block: lists asked for from now on are the
+        // server's word, so a guard an earlier unblock left can't undo it.
+        if (!optimistic) {
+          chatBlockRegistry.remove(chatId)
+          return
+        }
         chatBlockRegistry.add(chatId, isBlocked)
         if (preview) {
           dispatch(
