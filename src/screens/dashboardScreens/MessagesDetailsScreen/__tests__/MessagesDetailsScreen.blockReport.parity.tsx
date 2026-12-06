@@ -1002,14 +1002,14 @@ describe("MessagesDetailsScreen: the report card to a screen reader", () => {
         expect(radios.map(wordsOf)).toEqual(
           REASON_KEYS.map((key) => copy(env, key))
         )
-        expect(state(radios, "selected")).toEqual(REASON_KEYS.map(() => false))
+        expect(state(radios, "checked")).toEqual(REASON_KEYS.map(() => false))
 
         const choose = async (key: string) => {
           const row = rowsAs(session, "radio")[REASON_KEYS.indexOf(key)]
           await session.act(() => {
             row.props.onClick()
           })
-          return state(rowsAs(session, "radio"), "selected")
+          return state(rowsAs(session, "radio"), "checked")
         }
         expect(await choose("report_reason_scam")).toEqual(
           REASON_KEYS.map((key) => key === "report_reason_scam")

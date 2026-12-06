@@ -118,14 +118,14 @@ const ReportModal: React.FC<Props> = ({
             </DmView>
 
             {/* The app's single-choice row, as the question flow draws it.
-                DmChecbox carries no role or selected state, so the row is
+                DmChecbox carries no role or checked state, so the row is
                 the radio a screen reader hears and it only draws here. */}
             {(Object.keys(REASONS) as ChatReportReason[]).map((key) => (
               <DmView
                 key={key}
                 onPress={() => setReason(key)}
                 accessibilityRole="radio"
-                accessibilityState={{ selected: reason === key }}
+                accessibilityState={{ checked: reason === key }}
                 style={a.mt_12}
               >
                 <DmChecbox
