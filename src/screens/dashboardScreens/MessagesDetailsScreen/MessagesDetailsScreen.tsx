@@ -150,13 +150,8 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
   // same shared components, so the flows cannot drift.
   const [isCancelConfirmVisible, setCancelConfirmVisible] = useState(false)
   const [isCancelFeedbackVisible, setCancelFeedbackVisible] = useState(false)
-  const [isErrorVisible, setErrorVisible] = useState(false)
-  // Kept apart from the visibility, so the card reads the same as it fades.
-  const [errorCopy, setErrorCopy] = useState<ErrorCopy>("an_error_occurred")
-  const showError = (copyKey: ErrorCopy) => {
-    setErrorCopy(copyKey)
-    setErrorVisible(true)
-  }
+  // The error card's line while it is up, null while it isn't.
+  const [errorCopy, setErrorCopy] = useState<ErrorCopy | null>(null)
   // Each card opens as the one before it closes (the menu sheet, the
   // confirm, the reasons, a failure's error), and the pop-up slot presents it
   // only once that one has gone: a modal presented while another is still
@@ -175,13 +170,13 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
     },
     onError: () => {
       setCancelFeedbackVisible(false)
-      showError("an_error_occurred")
+      setErrorCopy("an_error_occurred")
     },
   })
   // Block and report, from the same menu, by the same rule.
   const blockReport = useChatBlockReport({
     chatPreview,
-    onError: (failure) => showError(FAILURE_COPY[failure]),
+    onError: (failure) => setErrorCopy(FAILURE_COPY[failure]),
   })
   // Warm the history in the background so the sheet's first open renders
   // instantly from cache (its own open-refetch still revalidates silently).
@@ -1768,9 +1763,9 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
           and report failures say the same, except a block or unblock that
           got no answer, which asks the customer to check the connection. */}
       <ErrorModal
-        isVisible={isErrorVisible}
-        onClose={() => setErrorVisible(false)}
-        descr={t(errorCopy)}
+        isVisible={!!errorCopy}
+        onClose={() => setErrorCopy(null)}
+        descr={errorCopy ? t(errorCopy) : undefined}
       />
     </SafeAreaView>
   )
