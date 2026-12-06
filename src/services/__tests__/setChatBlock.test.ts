@@ -248,6 +248,54 @@ describe("setChatBlock from the confirm", () => {
     await server.answerList()
   })
 
+  it.each([
+    ["while the toggle is still out", false],
+    ["after the toggle has gone through", true],
+  ])(
+    "keeps the write when a list asked for before the tap lands %s",
+    async (_, isToggleDone) => {
+      const lists: { blockedBy: "customer" | null } = { blockedBy: null }
+      const server = serve(lists, () => [pitched(21, lists.blockedBy)])
+      const { store, preview, settle } = await storeWithChats()
+
+      // A refetch out at the tap (a foreground, a reconnect, a send).
+      server.holdLists()
+      store.dispatch(
+        api.endpoints.getChats.initiate(undefined, {
+          forceRefetch: true,
+          subscribe: false,
+        })
+      )
+      const toggle = store.dispatch(
+        api.endpoints.setChatBlock.initiate({
+          chatId: 21,
+          isBlocked: true,
+          optimistic: true,
+        })
+      )
+      expect(preview(21)?.chat.blockedBy).toBe("customer")
+      if (isToggleDone) {
+        await server.answer(() => json({ id: 21, blockedBy: "customer" }))
+        await toggle
+      }
+
+      // It answers with the chat as it stood when it was asked for.
+      await server.answerList()
+      await settle()
+      expect(preview(21)?.chat.blockedBy).toBe("customer")
+
+      lists.blockedBy = "customer"
+      if (!isToggleDone) {
+        await server.answer(() => json({ id: 21, blockedBy: "customer" }))
+        await toggle
+      }
+      // The toggle's own refetch, which RTK held behind the one that was out.
+      await server.answerList()
+      await settle()
+      expect(preview(21)?.chat.blockedBy).toBe("customer")
+    }
+  )
+
   it("writes nothing ahead of the answer for the report's Also block", async () => {
     const server = serve({ blockedBy: null })
     const { store, preview } = await storeWithChats()
