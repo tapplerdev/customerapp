@@ -813,15 +813,41 @@ export const api = createApi({
 
     // Answers the chat without its job, pro or customer, so the answer is not
     // written into the cache: the Chats refetch brings the new blockedBy.
+    // `optimistic` (the confirm's block or unblock) writes it into every
+    // cached list first and takes it back if the toggle fails. The report's
+    // Also block leaves it out: its card is still up, drawn from blockedBy.
     setChatBlock: builder.mutation<
       void,
-      { chatId: number; isBlocked: boolean }
+      { chatId: number; isBlocked: boolean; optimistic?: boolean }
     >({
       query: ({ chatId, isBlocked }) => ({
         url: `/chats/${chatId}/block`,
         method: "PATCH",
         body: { isBlocked },
       }),
+      async onQueryStarted(
+        { chatId, isBlocked, optimistic },
+        { dispatch, getState, queryFulfilled }
+      ) {
+        if (!optimistic) return
+        const patches = api.util
+          .selectCachedArgsForQuery(getState(), "getChats")
+          .map((arg) =>
+            dispatch(
+              api.util.updateQueryData("getChats", arg, (draft) => {
+                const preview = draft?.data?.find((c) => c.chat.id === chatId)
+                if (preview) {
+                  preview.chat.blockedBy = isBlocked ? "customer" : null
+                }
+              })
+            )
+          )
+        try {
+          await queryFulfilled
+        } catch {
+          patches.forEach((patch) => patch.undo())
+        }
+      },
       invalidatesTags: ["Chats"],
     }),
 
