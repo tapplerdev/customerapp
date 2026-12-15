@@ -252,7 +252,8 @@ const AddNewAddressScreen: React.FC<Props> = ({ route, navigation }) => {
 
         {/* Spacer + Add Address Button */}
         <DmView style={a.flex_1} />
-        <DmView style={a.pb_40}>
+        {/* A centred column, 16 inside the fields on each side, as before. */}
+        <DmView style={[a.px_16, a.pb_40]}>
           <Button
             onPress={handleAddAddress}
             size="sm"

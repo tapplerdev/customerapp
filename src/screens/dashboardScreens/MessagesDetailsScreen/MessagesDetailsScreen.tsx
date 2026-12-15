@@ -474,10 +474,11 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
                         a.justify_center,
                       ]}
                     >
+                      {/* In a 22 circle: the same 13 line in both languages. */}
                       <Text
                         size={10}
                         weight="bold"
-                        leading="normal"
+                        leading={{ fixed: px(13) }}
                         color="inverse"
                       >
                         {selIndex + 1}
@@ -1179,10 +1180,11 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
                     a.mr_10,
                   ]}
                 >
+                  {/* In a 36 circle: the same 22 line in both languages. */}
                   <Text
                     size={14}
                     weight="semibold"
-                    leading="loose"
+                    leading={{ fixed: px(22) }}
                     color="inverse"
                   >
                     {context.proName.charAt(0)}

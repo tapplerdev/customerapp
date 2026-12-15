@@ -178,7 +178,8 @@ const ChangePasswordScreen: React.FC<Props> = ({ navigation }) => {
         </DmView>
 
         {/* Send Button */}
-        <DmView style={a.mt_32}>
+        {/* A centred column, 16 inside the fields on each side, as before. */}
+        <DmView style={[a.px_16, a.mt_32]}>
           <Button
             onPress={handleSave}
             size="sm"
