@@ -4,7 +4,6 @@ import { DmView } from "@tappler/shared/src/components/UI"
 import { useTranslation } from "react-i18next"
 import { SafeAreaView } from "react-native-safe-area-context"
 
-import ChevronLeftIcon from "assets/icons/chevron-left.svg"
 import PhoneIcon from "assets/icons/phone.svg"
 import FlagEgyptIcon from "assets/icons/flag-egypt.svg"
 import ChevronDownIcon from "assets/icons/chevron-down.svg"
@@ -15,6 +14,7 @@ import { useUpdateCustomerMutation } from "services/api"
 import ErrorModal from "components/ErrorModal"
 import SuccessModal from "components/SuccessModal"
 import { Text, Button, a, px } from "@tappler/shared/src/ds"
+import { ScreenHeader } from "@tappler/shared/src/ds/ScreenHeader"
 import styles from "./styles"
 
 const disabledLookLegacyMuted = { surface: "legacy", label: "muted" } as const
@@ -77,17 +77,7 @@ const UpdateMobileNumberScreen: React.FC<Props> = ({ navigation }) => {
   return (
     <SafeAreaView edges={["top"]} style={[a.flex_1, styles.safeArea]}>
       {/* Header - just back chevron, no title */}
-      <DmView style={[a.px_16, a.py_12]}>
-        <DmView
-          onPress={onGoBack}
-          style={[styles.iconWrap, a.items_center, a.justify_center]}
-        >
-          <ChevronLeftIcon
-            color={colors.red}
-            style={isAr ? { transform: [{ rotate: "180deg" }] } : undefined}
-          />
-        </DmView>
-      </DmView>
+      <ScreenHeader onBack={onGoBack} />
 
       {/* Current mobile number */}
       <DmView style={[a.flex_row, a.items_center, styles.row, a.mt_10]}>
@@ -170,7 +160,7 @@ const UpdateMobileNumberScreen: React.FC<Props> = ({ navigation }) => {
           />
         </DmView>
         {showMobileError && (
-          <Text size={11} leading="legacy" color="brand" style={a.mt_4}>
+          <Text size={11} leading="tight" color="brand" style={a.mt_4}>
             {t("invalid_mobile_format")}
           </Text>
         )}

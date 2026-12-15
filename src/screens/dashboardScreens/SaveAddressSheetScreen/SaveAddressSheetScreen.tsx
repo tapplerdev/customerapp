@@ -51,23 +51,23 @@ const SaveAddressSheetScreen: React.FC<Props> = ({ route, navigation }) => {
     <DmView style={[styles.container, a.p_24]}>
       <DmView style={[a.flex_row, a.items_center]}>
         <LocationRedIcon width={20} height={20} />
-        <Text size={16} weight="semibold" leading="legacy" style={a.mx_8}>
+        <Text size={16} weight="semibold" leading="tight" style={a.mx_8}>
           {t("save_this_address")}
         </Text>
       </DmView>
 
-      <Text size={13} leading="legacy" color="tertiary" style={a.mt_6}>
+      <Text size={13} leading="loose" color="tertiary" style={a.mt_6}>
         {t("save_address_descr")}
       </Text>
 
       <DmView
         style={[a.mt_16, a.px_14, a.py_12, styles.box, styles.addressPreviewBg]}
       >
-        <Text size={13} weight="medium" leading="legacy">
+        <Text size={13} weight="medium" leading="loose">
           {address?.address}
         </Text>
         {(address?.city || address?.governorate) && (
-          <Text size={12} leading="legacy" color="tertiary" style={styles.text}>
+          <Text size={12} leading="tight" color="tertiary" style={styles.text}>
             {[address.city, address.governorate].filter(Boolean).join(", ")}
           </Text>
         )}
@@ -82,7 +82,7 @@ const SaveAddressSheetScreen: React.FC<Props> = ({ route, navigation }) => {
             shape="r10"
             variant="white"
             label="sm"
-            labelLeading="legacy"
+            labelLeading="loose"
           />
         </DmView>
         <DmView style={a.flex_1}>
@@ -93,7 +93,7 @@ const SaveAddressSheetScreen: React.FC<Props> = ({ route, navigation }) => {
             shape="r10"
             label="sm"
             labelWeight="semibold"
-            labelLeading="legacy"
+            labelLeading="loose"
           />
         </DmView>
       </DmView>

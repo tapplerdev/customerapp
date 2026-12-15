@@ -5,23 +5,12 @@ export default StyleSheet.create({
   safeArea: {
     backgroundColor: colors.white,
   },
-  iconWrap: {
-    width: 32,
-    height: 32,
-  },
-  box: {
-    width: 32,
-  },
   input: {
     fontSize: 14,
     lineHeight: 22,
     color: colors.black,
   },
   mainModalTitle: {
-    marginTop: 17,
-  },
-  mainModalModal: {
-    paddingLeft: 17,
-    paddingRight: 17,
+    marginTop: 18,
   },
 })

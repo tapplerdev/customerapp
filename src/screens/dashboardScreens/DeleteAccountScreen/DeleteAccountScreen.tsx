@@ -5,13 +5,13 @@ import { MainModal } from "@tappler/shared/src/components"
 import { useTranslation } from "react-i18next"
 import { SafeAreaView } from "react-native-safe-area-context"
 
-import ChevronLeftIcon from "assets/icons/chevron-left.svg"
 import DeleteIcon from "assets/icons/Delete.svg"
 import { RootStackScreenProps } from "navigation/types"
 import colors from "@tappler/shared/src/styles/colors"
 import { takeFontStyles } from "@tappler/shared/src/helpers/helpers"
 import { AppKeyboardAwareScrollView } from "components/scroll"
 import { Divider, Text, Button, a, px } from "@tappler/shared/src/ds"
+import { ScreenHeader } from "@tappler/shared/src/ds/ScreenHeader"
 import styles from "./styles"
 
 type Props = RootStackScreenProps<"DeleteAccountScreen">
@@ -29,24 +29,7 @@ const DeleteAccountScreen: React.FC<Props> = ({ navigation }) => {
 
   return (
     <SafeAreaView edges={["top"]} style={[a.flex_1, styles.safeArea]}>
-      {/* Header */}
-      <DmView style={[a.flex_row, a.items_center, a.px_16, a.py_12]}>
-        <DmView
-          onPress={onGoBack}
-          style={[styles.iconWrap, a.items_center, a.justify_center]}
-        >
-          <ChevronLeftIcon
-            color={colors.red}
-            style={isAr ? { transform: [{ rotate: "180deg" }] } : undefined}
-          />
-        </DmView>
-        <DmView style={[a.flex_1, a.items_center]}>
-          <Text size={16} weight="semibold" leading="legacy">
-            {t("delete_account")}
-          </Text>
-        </DmView>
-        <DmView style={styles.box} />
-      </DmView>
+      <ScreenHeader title={t("delete_account")} onBack={onGoBack} />
       <Divider color={colors.grey19} />
 
       {/*
@@ -66,7 +49,7 @@ const DeleteAccountScreen: React.FC<Props> = ({ navigation }) => {
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        <DmView style={[a.flex_1, a.px_24, a.pt_24]}>
+        <DmView style={[a.flex_1, a.px_16, a.pt_24]}>
           {/* Warning text */}
           <DmView style={a.flex_row}>
             <Text size={13} leading="loose">
@@ -77,7 +60,7 @@ const DeleteAccountScreen: React.FC<Props> = ({ navigation }) => {
           {/* Reason field */}
           <DmView style={a.mt_24}>
             <DmView style={a.flex_row}>
-              <Text size={11} weight="bold" leading="legacy" style={a.mb_6}>
+              <Text size={11} weight="bold" leading="tight" style={a.mb_6}>
                 {t("reason_for_cancelling")}
               </Text>
             </DmView>
@@ -130,7 +113,6 @@ const DeleteAccountScreen: React.FC<Props> = ({ navigation }) => {
         onPressSecond={() => setModalVisible(false)}
         titleType={{ size: 14, leading: px(22) }}
         titleStyle={styles.mainModalTitle}
-        modalStyle={styles.mainModalModal}
       />
     </SafeAreaView>
   )

@@ -13,6 +13,6 @@ export default StyleSheet.create({
     borderBottomLeftRadius: 10,
   },
   text: {
-    marginTop: 3,
+    marginTop: 4,
   },
 })
