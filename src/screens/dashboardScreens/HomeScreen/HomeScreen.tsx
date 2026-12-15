@@ -88,7 +88,7 @@ const HomeScreen: React.FC = () => {
             <Text
               size={16}
               weight="semibold"
-              leading="legacy"
+              leading="tight"
               color="tertiary"
               align="center"
             >
@@ -98,7 +98,7 @@ const HomeScreen: React.FC = () => {
             </Text>
             <Text
               size={12}
-              leading="legacy"
+              leading="tight"
               color="tertiary"
               align="center"
               style={atoms.mt_8}

@@ -18,7 +18,13 @@ import SearchIcon from "assets/icons/search-red.svg"
 import CloseIcon from "@tappler/shared/src/assets/icons/close.svg"
 import { useServiceAddressFlow } from "hooks/useServiceAddressFlow"
 import { AppFlatList } from "components/scroll"
-import { Divider, Text, a } from "@tappler/shared/src/ds"
+import {
+  Divider,
+  Text,
+  a,
+  arabicLineHeight,
+  shadow,
+} from "@tappler/shared/src/ds"
 import styles from "./styles"
 
 type Props = RootStackScreenProps<"CategoriesScreen">
@@ -152,6 +158,9 @@ const CategoriesScreen: React.FC<Props> = ({ navigation }) => {
     </DmView>
   )
 
+  // A row: its 12 tight line (taller in Arabic), 18 above and below, 1 divider
+  const rowLength = (isAr ? arabicLineHeight(15, 12) : 15) + 36 + 1
+
   const showSkeleton = (!data && isLoading) || (isSearching && isFetching)
 
   return (
@@ -164,7 +173,7 @@ const CategoriesScreen: React.FC<Props> = ({ navigation }) => {
     // the results on every query.
     <SafeAreaView edges={["top"]} style={[a.flex_1, styles.safeArea]}>
       {/* Header */}
-      <DmView style={[a.flex_row, a.items_center, a.px_12, a.py_10]}>
+      <DmView style={[a.flex_row, a.items_center, a.px_16, a.py_10]}>
         <DmView
           style={[styles.iconWrap, a.items_center, a.justify_center]}
           hitSlop={HIT_SLOP_DEFAULT}
@@ -183,15 +192,8 @@ const CategoriesScreen: React.FC<Props> = ({ navigation }) => {
             a.mx_8,
             styles.row2,
             a.px_14,
-            {
-              borderWidth: 1,
-              borderColor: "#E0E0E0",
-              shadowColor: "#000",
-              shadowOffset: { width: 0, height: 2 },
-              shadowOpacity: 0.12,
-              shadowRadius: 4,
-              elevation: 3,
-            },
+            shadow.raised,
+            { borderWidth: 1, borderColor: "#E0E0E0" },
           ]}
         >
           <SearchIcon width={14} height={14} />
@@ -252,8 +254,8 @@ const CategoriesScreen: React.FC<Props> = ({ navigation }) => {
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{ paddingBottom: 20 }}
             getItemLayout={(_, index) => ({
-              length: 50,
-              offset: 50 * index,
+              length: rowLength,
+              offset: rowLength * index,
               index,
             })}
             ListEmptyComponent={
@@ -268,7 +270,7 @@ const CategoriesScreen: React.FC<Props> = ({ navigation }) => {
                 <Text
                   size={14}
                   weight="medium"
-                  leading="legacy"
+                  leading="loose"
                   color="tertiary"
                 >
                   {t("no_results_found")}
