@@ -106,7 +106,7 @@ const AccountScreen: React.FC = () => {
             <Text
               size={20}
               weight="semibold"
-              leading="legacy"
+              leading="tight"
               align="center"
               style={a.mt_24}
             >
@@ -114,7 +114,7 @@ const AccountScreen: React.FC = () => {
             </Text>
             <Text
               size={13}
-              leading="legacy"
+              leading="loose"
               color="tertiary"
               align="center"
               style={a.mt_8}
@@ -175,7 +175,7 @@ const AccountScreen: React.FC = () => {
             <DmView onPress={() => {}}>
               <Text
                 size={12}
-                leading="legacy"
+                leading="tight"
                 align="center"
                 style={styles.offeringServices}
               >
@@ -186,7 +186,7 @@ const AccountScreen: React.FC = () => {
               <TapplerLogoIcon width={100} height={24} />
               <Text
                 size={10}
-                leading="legacy"
+                leading="normal"
                 align="center"
                 style={[a.mt_4, styles.offeringServices]}
               >
@@ -310,7 +310,7 @@ const AccountScreen: React.FC = () => {
           <DmView onPress={() => {}}>
             <Text
               size={12}
-              leading="legacy"
+              leading="tight"
               align="center"
               style={styles.offeringServices}
             >
@@ -321,7 +321,7 @@ const AccountScreen: React.FC = () => {
             <TapplerLogoIcon width={100} height={24} />
             <Text
               size={10}
-              leading="legacy"
+              leading="normal"
               align="center"
               style={[a.mt_4, styles.offeringServices]}
             >

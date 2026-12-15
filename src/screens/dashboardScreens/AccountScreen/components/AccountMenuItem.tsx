@@ -35,7 +35,7 @@ const AccountMenuItem: React.FC<Props> = ({
           a.flex_row,
           a.items_center,
           a.justify_between,
-          a.px_24,
+          a.px_16,
         ]}
       >
         <DmView style={[a.flex_row, a.items_center]}>
@@ -71,7 +71,7 @@ const AccountMenuItem: React.FC<Props> = ({
       </DmView>
 
       {showSeparator && (
-        <DmView style={[a.border_b_1, styles.box, { marginEnd: 15 }]} />
+        <DmView style={[a.border_b_1, styles.box, { marginEnd: 16 }]} />
       )}
     </DmView>
   )
