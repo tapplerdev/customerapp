@@ -382,7 +382,7 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
         <DmView style={[a.px_18, a.pb_10]}>
           <Text
             size={11}
-            leading="legacy"
+            leading={{ fixed: px(14) }}
             color="tertiary"
             align="center"
             style={styles.italic}
@@ -403,13 +403,18 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
             a.pb_10,
           ]}
         >
-          <Text size={14} weight="semibold" leading="legacy">
+          <Text size={14} weight="semibold" leading={{ fixed: px(22) }}>
             {t("photos_and_videos")}
           </Text>
           <DmView
             onPress={context.isJobInactive ? undefined : handleGalleryPress}
           >
-            <Text size={13} weight="bold" leading="legacy" color="brand">
+            <Text
+              size={13}
+              weight="bold"
+              leading={{ fixed: px(22) }}
+              color="brand"
+            >
               {t("view_library")}
             </Text>
           </DmView>
@@ -472,7 +477,7 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
                       <Text
                         size={10}
                         weight="bold"
-                        leading="legacy"
+                        leading="normal"
                         color="inverse"
                       >
                         {selIndex + 1}
@@ -1177,7 +1182,7 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
                   <Text
                     size={14}
                     weight="semibold"
-                    leading="legacy"
+                    leading="loose"
                     color="inverse"
                   >
                     {context.proName.charAt(0)}
@@ -1316,13 +1321,13 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
             >
               <DmView style={[a.flex_row, a.items_center]}>
                 <CallIcon width={22} height={22} />
-                <Text size={13} leading="legacy" style={styles.call}>
+                <Text size={13} leading="loose" style={styles.call}>
                   {t("call")}
                 </Text>
               </DmView>
               <DmView style={[a.flex_row, a.items_center]}>
                 <ReviewsIcon width={32} height={20} />
-                <Text size={13} leading="legacy" style={styles.call}>
+                <Text size={13} leading="loose" style={styles.call}>
                   {t("my_review")}
                 </Text>
               </DmView>
@@ -1331,7 +1336,7 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
                 onPress={openRequestSheet}
               >
                 <DetailsIcon width={20} height={24} />
-                <Text size={13} leading="legacy" style={styles.call}>
+                <Text size={13} leading="loose" style={styles.call}>
                   {t("my_request")}
                 </Text>
               </DmView>
@@ -1465,7 +1470,7 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
             <Text
               size={12}
               weight="medium"
-              leading="legacy"
+              leading="tight"
               color="inverse"
               align="center"
             >
@@ -1710,7 +1715,6 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
         onPressSecond={() => setCancelConfirmVisible(false)}
         titleType={{ size: 14, leading: px(22) }}
         titleStyle={styles.mainModalTitle}
-        modalStyle={styles.mainModalModal}
       />
 
       <CancelJobFeedbackModal
