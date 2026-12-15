@@ -130,7 +130,7 @@ const SignInEmailScreen: React.FC<Props> = ({ route, navigation }) => {
         <DmView style={a.mt_18}>
           {/* Back button */}
           <DmView
-            style={[styles.iconWrap, a.items_center, a.justify_center]}
+            style={[styles.iconWrap, styles.chevronPull, a.justify_center]}
             hitSlop={HIT_SLOP_DEFAULT}
             onPress={handleGoBack}
           >
