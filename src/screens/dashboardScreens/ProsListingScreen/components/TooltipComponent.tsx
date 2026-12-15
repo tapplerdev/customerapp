@@ -7,7 +7,7 @@ import { DmView } from "@tappler/shared/src/components/UI"
 import { setDontShowBestDealTooltip } from "store/auth/slice"
 
 import TutorialArrowIcon from "assets/icons/tutorial-arrow.svg"
-import { Text, Button, a, px } from "@tappler/shared/src/ds"
+import { Text, Button, a, color, px } from "@tappler/shared/src/ds"
 import { tooltipComponentStyles } from "./styles"
 
 type TooltipProps = {
@@ -65,16 +65,16 @@ const TooltipComponent: React.FC<TooltipProps> = ({ handleStop }) => {
             a.border_1,
             a.items_center,
             a.justify_center,
-            dontShow ? { backgroundColor: "white" } : undefined,
+            dontShow ? { backgroundColor: color.surface.screen } : undefined,
           ]}
         >
           {dontShow && (
-            <Text size={10} weight="bold" leading="legacy" color="brand">
+            <Text size={10} weight="bold" leading="normal" color="brand">
               ✓
             </Text>
           )}
         </DmView>
-        <Text size={11} leading="legacy" color="inverse" style={a.ml_6}>
+        <Text size={11} leading="tight" color="inverse" style={a.ml_6}>
           {t("do_not_show_again")}
         </Text>
       </TouchableOpacity>
