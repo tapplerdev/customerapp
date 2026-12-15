@@ -136,9 +136,7 @@ const GuestLocationScreen: React.FC<Props> = ({ navigation, route }) => {
             onPress={loading ? undefined : handleEnable}
             // The dots are hidden from screen readers and the label leaves
             // the tree while it locates.
-            accessibilityLabel={
-              loading ? t("enable_your_location") : undefined
-            }
+            accessibilityLabel={loading ? t("enable_your_location") : undefined}
             style={[
               dsStyles.row,
               shadow.raised,

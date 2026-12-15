@@ -550,54 +550,54 @@ const MapPickerWithSearchView: React.FC<Props> = ({
               : { top: insets.top + 12 },
           ]}
         >
-            <DmView
-              style={
-                isSearchMode
-                  ? [mapPickerWithSearchViewStyles.rowSearchMode, shadow.raised]
-                  : [
-                      mapPickerWithSearchViewStyles.rowNotSearchMode,
-                      shadow.card,
-                      isResolvingAddress
-                        ? mapPickerWithSearchViewStyles.rowNotSearchModeResolvingAddress
-                        : mapPickerWithSearchViewStyles.container,
-                    ]
-              }
-            >
-              <DmView style={a.mr_4}>
-                <SearchIcon width={18} height={18} />
-              </DmView>
-              <DmView style={a.flex_1}>
-                <DmInput
-                  isAnimText={false}
-                  height={48}
-                  containerStyle={[
-                    mapPickerWithSearchViewStyles.dmInputContainer,
-                    a.border_b_0,
-                    a.px_8,
-                  ]}
-                  inputType={{
-                    size: 14,
-                    weight: "regular",
-                    arabicLeading: px(19),
-                  }}
-                  value={searchText}
-                  placeholder={searchPlaceholder}
-                  placeholderTextColor={placeholderColor}
-                  onChangeText={onSearchTextChange}
-                  onFocus={enterSearchMode}
-                />
-              </DmView>
-              <DmView
-                onPress={onClearOrClose}
-                style={[
-                  mapPickerWithSearchViewStyles.iconWrap2,
-                  a.items_center,
-                  a.justify_center,
-                ]}
-              >
-                <CloseIcon width={12} height={12} />
-              </DmView>
+          <DmView
+            style={
+              isSearchMode
+                ? [mapPickerWithSearchViewStyles.rowSearchMode, shadow.raised]
+                : [
+                    mapPickerWithSearchViewStyles.rowNotSearchMode,
+                    shadow.card,
+                    isResolvingAddress
+                      ? mapPickerWithSearchViewStyles.rowNotSearchModeResolvingAddress
+                      : mapPickerWithSearchViewStyles.container,
+                  ]
+            }
+          >
+            <DmView style={a.mr_4}>
+              <SearchIcon width={18} height={18} />
             </DmView>
+            <DmView style={a.flex_1}>
+              <DmInput
+                isAnimText={false}
+                height={48}
+                containerStyle={[
+                  mapPickerWithSearchViewStyles.dmInputContainer,
+                  a.border_b_0,
+                  a.px_8,
+                ]}
+                inputType={{
+                  size: 14,
+                  weight: "regular",
+                  arabicLeading: px(19),
+                }}
+                value={searchText}
+                placeholder={searchPlaceholder}
+                placeholderTextColor={placeholderColor}
+                onChangeText={onSearchTextChange}
+                onFocus={enterSearchMode}
+              />
+            </DmView>
+            <DmView
+              onPress={onClearOrClose}
+              style={[
+                mapPickerWithSearchViewStyles.iconWrap2,
+                a.items_center,
+                a.justify_center,
+              ]}
+            >
+              <CloseIcon width={12} height={12} />
+            </DmView>
+          </DmView>
 
           {/* Results / empty state / "use current location" — only when expanded */}
           {isSearchMode && (

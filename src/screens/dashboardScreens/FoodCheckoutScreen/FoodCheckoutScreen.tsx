@@ -586,7 +586,10 @@ const FoodCheckoutScreen: React.FC<Props> = ({ route, navigation }) => {
       style={[a.flex_1, styles.safeArea, { paddingBottom: keyboardInset }]}
     >
       {/* Header */}
-      <ScreenHeader title={t("checkout")} subtitle={cart.proName || undefined} />
+      <ScreenHeader
+        title={t("checkout")}
+        subtitle={cart.proName || undefined}
+      />
 
       <AppScrollView
         showsVerticalScrollIndicator={false}
