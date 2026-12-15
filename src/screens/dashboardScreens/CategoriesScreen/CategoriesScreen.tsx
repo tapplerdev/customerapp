@@ -158,8 +158,10 @@ const CategoriesScreen: React.FC<Props> = ({ navigation }) => {
     </DmView>
   )
 
-  // A row: its 12 tight line (taller in Arabic), 18 above and below, 1 divider
-  const rowLength = (isAr ? arabicLineHeight(15, 12) : 15) + 36 + 1
+  // A row: the taller of its 12 tight line (taller in Arabic) and the 16pt
+  // chevron, 18 above and below, 1 divider
+  const rowLine = isAr ? arabicLineHeight(15, 12) : 15
+  const rowLength = Math.max(rowLine, 16) + 36 + 1
 
   const showSkeleton = (!data && isLoading) || (isSearching && isFetching)
 
@@ -174,8 +176,10 @@ const CategoriesScreen: React.FC<Props> = ({ navigation }) => {
     <SafeAreaView edges={["top"]} style={[a.flex_1, styles.safeArea]}>
       {/* Header */}
       <DmView style={[a.flex_row, a.items_center, a.px_16, a.py_10]}>
+        {/* The chevron at its box's start, pulled back 8: its ink lands on the
+            16 gutter, as ScreenHeader draws it. */}
         <DmView
-          style={[styles.iconWrap, a.items_center, a.justify_center]}
+          style={[styles.iconWrap, styles.chevronPull, a.justify_center]}
           hitSlop={HIT_SLOP_DEFAULT}
           onPress={() => navigation.goBack()}
         >

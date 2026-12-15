@@ -28,6 +28,9 @@ export default StyleSheet.create({
     width: 32,
     height: 32,
   },
+  chevronPull: {
+    marginStart: -8,
+  },
   row2: {
     height: 42,
     backgroundColor: colors.white,

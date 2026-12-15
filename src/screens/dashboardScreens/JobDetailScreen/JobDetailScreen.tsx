@@ -681,12 +681,7 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
             title's place at the start. */}
         <DmView style={[a.flex_row, a.items_center, a.px_16, a.py_12]}>
           <DmView
-            style={[
-              styles.iconWrap,
-              styles.chevronWrap,
-              a.items_center,
-              a.justify_center,
-            ]}
+            style={[styles.iconWrap, styles.chevronWrap, a.justify_center]}
             hitSlop={HIT_SLOP_DEFAULT}
             onPress={handleGoBack}
           >

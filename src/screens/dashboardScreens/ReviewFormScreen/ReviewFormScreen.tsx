@@ -155,7 +155,7 @@ const ReviewFormScreen: React.FC<Props> = ({ route, navigation }) => {
       {/* Header */}
       <DmView style={[a.flex_row, a.items_center, a.px_16, a.py_12]}>
         <DmView
-          style={[styles.iconWrap, a.items_center, a.justify_center]}
+          style={[styles.iconWrap, styles.chevronPull, a.justify_center]}
           hitSlop={HIT_SLOP_DEFAULT}
           onPress={() => navigation.goBack()}
         >

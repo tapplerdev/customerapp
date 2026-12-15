@@ -166,7 +166,7 @@ const AuthGateScreen: React.FC<Props> = ({ navigation }) => {
           leading={px(18)}
           color="tertiary"
           align="center"
-          style={a.mt_14}
+          style={[a.mt_14, a.px_6]}
         >
           {t("terms_privacy_agreement")}
         </Text>

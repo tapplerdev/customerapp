@@ -42,7 +42,7 @@ const TapplyAIScreen: React.FC<Props> = ({ navigation }) => {
         <DmView style={[a.px_16, a.pt_8]}>
           <DmView
             onPress={() => navigation.goBack()}
-            style={[dsStyles.iconWrap, a.items_center, a.justify_center]}
+            style={[dsStyles.iconWrap, dsStyles.chevronPull, a.justify_center]}
             hitSlop={HIT_SLOP_DEFAULT}
           >
             <ChevronLeftIcon

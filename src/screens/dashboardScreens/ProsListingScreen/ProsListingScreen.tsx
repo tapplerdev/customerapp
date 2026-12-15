@@ -1212,15 +1212,10 @@ const ProsListingContent: React.FC<Props> = ({ route, navigation }) => {
             styles.row,
           ]}
         >
-          {/* The chevron's ink sits 8 inside its box: pulled back 8 it is on
-              the 16 gutter, as ScreenHeader draws it. */}
+          {/* The chevron at its box's start, its ink 8 in: pulled back 8 it is
+              on the 16 gutter, as ScreenHeader draws it. */}
           <DmView
-            style={[
-              styles.iconWrap,
-              styles.chevronWrap,
-              atoms.items_center,
-              atoms.justify_center,
-            ]}
+            style={[styles.iconWrap, styles.chevronWrap, atoms.justify_center]}
             hitSlop={HIT_SLOP_DEFAULT}
             onPress={handleGoBack}
           >
