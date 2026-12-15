@@ -529,7 +529,7 @@ const QuestionComponent: React.FC<Props> = ({
   }
 
   return (
-    <DmView style={[styles.container, atoms.px_14]}>
+    <DmView style={[styles.container, atoms.px_16]}>
       {(item.type === "oneChoice" || item.type === "multipleChoice") && (
         <>
           <Text

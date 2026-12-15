@@ -340,18 +340,16 @@ const AllQuestionsContent: React.FC<ContentProps> = ({
         {allQuestions.map((question) => (
           <React.Fragment key={`${question.id}-${resetKey}`}>
             <DmView style={[atoms.mx_16, dsStyles.box]} />
+            {/* QuestionComponent pads itself to the 16 gutter */}
             <DmView style={[atoms.pt_20, atoms.pb_4]}>
-              {/* QuestionComponent pads itself 14: 2 + 14 is the 16 gutter */}
-              <DmView style={atoms.px_2}>
-                <QuestionComponent
-                  item={question}
-                  onChangeAnswer={handleChangeAnswer}
-                  answers={answers}
-                  hideBorders
-                  compact
-                  allQuestions={allQuestions}
-                />
-              </DmView>
+              <QuestionComponent
+                item={question}
+                onChangeAnswer={handleChangeAnswer}
+                answers={answers}
+                hideBorders
+                compact
+                allQuestions={allQuestions}
+              />
             </DmView>
           </React.Fragment>
         ))}

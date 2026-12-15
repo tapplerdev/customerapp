@@ -265,6 +265,11 @@ export default StyleSheet.create({
     paddingTop: 12,
     paddingBottom: 12,
   },
+  // The chevron's ink sits 8 inside its box: pulled back 8, the ink lands on
+  // the 16 gutter (proapp's chat header does the same).
+  chevronPull: {
+    marginStart: -8,
+  },
   iconWrapRtl: {
     transform: [{ rotate: "180deg" }],
   },

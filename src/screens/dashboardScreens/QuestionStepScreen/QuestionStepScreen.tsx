@@ -250,7 +250,7 @@ const StepView: React.FC<{ stepIndex: number }> = ({ stepIndex }) => {
   })()
 
   const renderPlaceOfServiceStep = () => (
-    <DmView style={atoms.px_14}>
+    <DmView style={atoms.px_16}>
       <Text
         size={22}
         weight="bold"
@@ -275,7 +275,7 @@ const StepView: React.FC<{ stepIndex: number }> = ({ stepIndex }) => {
   )
 
   const renderFixedLocationStep = () => (
-    <DmView style={atoms.px_14}>
+    <DmView style={atoms.px_16}>
       <Text
         size={22}
         weight="bold"

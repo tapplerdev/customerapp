@@ -1129,11 +1129,14 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
         {/* Header */}
         <DmView style={styles.box4}>
           <DmView
-            style={[a.flex_row, a.items_center, a.px_20, a.pt_10, a.pb_14]}
+            style={[a.flex_row, a.items_center, a.px_16, a.pt_10, a.pb_14]}
           >
             <DmView
               onPress={() => navigation.goBack()}
-              style={I18nManager.isRTL && styles.iconWrapRtl}
+              style={[
+                styles.chevronPull,
+                I18nManager.isRTL && styles.iconWrapRtl,
+              ]}
             >
               <ChevronLeftIcon color={colors.red} />
             </DmView>

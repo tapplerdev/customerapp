@@ -318,7 +318,7 @@ const ServiceRequestDetailsScreen: React.FC<Props> = ({
   }))
 
   const renderDateStep = () => (
-    <DmView style={atoms.px_14}>
+    <DmView style={atoms.px_16}>
       <Text size={22} weight="bold" leading={px(28)} style={atoms.mb_24}>
         {t("when_do_you_need_job")}
       </Text>
