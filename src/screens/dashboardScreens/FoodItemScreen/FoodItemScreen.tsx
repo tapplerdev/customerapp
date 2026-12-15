@@ -33,6 +33,7 @@ import CloseIcon from "@tappler/shared/src/assets/icons/close.svg"
 import PlusIcon from "assets/icons/plus.svg"
 import MinusIcon from "assets/icons/minus.svg"
 import { AppScrollView } from "components/scroll"
+import { useBottomSpace } from "@tappler/shared/src/hooks/useBottomSpace"
 import { Text, Button, a, px } from "@tappler/shared/src/ds"
 
 type Props = RootStackScreenProps<"FoodItemScreen">
@@ -57,6 +58,7 @@ const FoodItemScreen: React.FC<Props> = ({ route, navigation }) => {
 
   const { t } = useTranslation()
   const insets = useSafeAreaInsets()
+  const bottom = useBottomSpace()
   const dispatch = useDispatch()
 
   const { data: menu, isLoading } = useGetProMenuQuery({
@@ -311,15 +313,7 @@ const FoodItemScreen: React.FC<Props> = ({ route, navigation }) => {
   const menuItemDiscounted = hasDiscount(menuItem)
 
   return (
-    <SafeAreaView
-      edges={["bottom"]}
-      style={[
-        a.flex_1,
-        styles.safeArea,
-        a.justify_between,
-        { paddingBottom: insets.bottom > 45 ? 0 : 45 - insets.bottom },
-      ]}
-    >
+    <DmView style={[a.flex_1, styles.safeArea, a.justify_between]}>
       <DmView
         style={[
           a.absolute,
@@ -403,7 +397,16 @@ const FoodItemScreen: React.FC<Props> = ({ route, navigation }) => {
           {(menuItem.options || []).map(renderOption)}
         </DmView>
       </AppScrollView>
-      <DmView style={[styles.safeArea, a.px_28, styles.footerShadow]}>
+      <DmView
+        style={[
+          styles.safeArea,
+          a.px_28,
+          styles.footerShadow,
+          // A footer bar: it ends 12 above the home indicator (the
+          // bottom-inset standard), not at the old max(inset, 45).
+          { paddingBottom: bottom.footerBar },
+        ]}
+      >
         <DmView style={[a.mt_24, a.flex_row, a.items_center, a.justify_center]}>
           <DmView
             onPress={count > 1 ? () => setCount(count - 1) : undefined}
@@ -448,7 +451,7 @@ const FoodItemScreen: React.FC<Props> = ({ route, navigation }) => {
           />
         )}
       </DmView>
-    </SafeAreaView>
+    </DmView>
   )
 }
 
