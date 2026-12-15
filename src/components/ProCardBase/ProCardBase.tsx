@@ -188,11 +188,11 @@ const ProCardBase: React.FC<ProCardBaseProps> = ({
                     { borderColor: colors.red },
                   ]}
                 >
-                  <Text size={12} weight="medium" leading="legacy">
+                  <Text size={12} weight="medium" leading="tight">
                     {t("offer_amount")}
                   </Text>
                 </DmView>
-                <Text size={14} weight="bold" leading="legacy">
+                <Text size={14} weight="bold" leading="loose">
                   {offerAmount
                     ? `${formatMoney(offerAmount)} ${t("EGP")}`
                     : t("no_offer_yet")}
@@ -213,7 +213,7 @@ const ProCardBase: React.FC<ProCardBaseProps> = ({
                     <Text
                       size={9}
                       weight="bold"
-                      leading="legacy"
+                      leading="tight"
                       color="inverse"
                     >
                       {unreadCount}
@@ -273,7 +273,7 @@ const ProCardBase: React.FC<ProCardBaseProps> = ({
                   <Text
                     size={10}
                     weight="semibold"
-                    leading="legacy"
+                    leading="normal"
                     color="tertiary"
                   >
                     {isAr
@@ -316,7 +316,7 @@ const ProCardBase: React.FC<ProCardBaseProps> = ({
               variant="bordered"
               label={12}
               labelWeight="semibold"
-              labelLeading="legacy"
+              labelLeading="tight"
               labelColor="primary"
             />
           </DmView>
@@ -329,7 +329,7 @@ const ProCardBase: React.FC<ProCardBaseProps> = ({
               variant="bordered"
               label={12}
               labelWeight="semibold"
-              labelLeading="legacy"
+              labelLeading="tight"
             />
           </DmView>
         </DmView>
@@ -341,7 +341,7 @@ const ProCardBase: React.FC<ProCardBaseProps> = ({
           <Text
             size={11}
             weight="medium"
-            leading="legacy"
+            leading="tight"
             color="tertiary"
             style={styles.italic}
           >

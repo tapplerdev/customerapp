@@ -84,7 +84,12 @@ const CalendarTimeSheet: React.FC<Props> = ({
         {/* Header. The ✕ matters: a near-full sheet leaves only the status
             bar's strip of dim to tap. */}
         <DmView style={[a.flex_row, a.items_center, a.px_20, a.pt_20, a.pb_10]}>
-          <Text size={18} weight="semibold" leading="legacy" style={a.flex_1}>
+          <Text
+            size={18}
+            weight="semibold"
+            leading={{ fixed: px(31) }}
+            style={a.flex_1}
+          >
             {t("select_date_time")}
           </Text>
           <DmView
@@ -122,7 +127,7 @@ const CalendarTimeSheet: React.FC<Props> = ({
             shape="r10"
             label={14}
             labelWeight="semibold"
-            labelLeading="legacy"
+            labelLeading="loose"
           />
         </DmView>
       </DmView>

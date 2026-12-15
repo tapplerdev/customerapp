@@ -4,7 +4,7 @@ import { DmView } from "@tappler/shared/src/components/UI"
 import { useTranslation } from "react-i18next"
 
 import { formatMoney } from "@tappler/shared/src/helpers/money"
-import { Text, a, color, px } from "@tappler/shared/src/ds"
+import { Text, a, color } from "@tappler/shared/src/ds"
 import styles from "./styles"
 
 /**
@@ -86,24 +86,24 @@ const OfferUpdateCard: React.FC<Props> = ({ previous, next, time }) => {
       <DmView style={[a.flex_row, styles.row]}>
         <Text
           size={13}
-          leading={{ fixed: px(17) }}
+          leading="normal"
           color="muted"
           style={styles.previous}
         >
           {formatMoney(previous)}
         </Text>
-        <Text size={13} leading={{ fixed: px(17) }} color="secondary">
+        <Text size={13} leading="normal" color="secondary">
           {isAr ? "  ←  " : "  →  "}
         </Text>
         <Text
           size={15}
           weight="semibold"
-          leading={{ fixed: px(19) }}
+          leading="tight"
           color="brand"
         >
           {formatMoney(next)}
         </Text>
-        <Text size={13} leading={{ fixed: px(17) }} style={a.ml_4}>
+        <Text size={13} leading="normal" style={a.ml_4}>
           {t("EGP")}
         </Text>
       </DmView>

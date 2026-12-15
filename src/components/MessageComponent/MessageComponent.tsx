@@ -26,7 +26,7 @@ import MediaViewerModal from "@tappler/shared/src/components/MediaViewer/MediaVi
 import DocumentViewerModal from "@tappler/shared/src/components/DocumentViewerModal"
 
 import DocumentIcon from "assets/icons/job-details.svg"
-import { Text, a, px } from "@tappler/shared/src/ds"
+import { Text, a } from "@tappler/shared/src/ds"
 import { messageComponentStyles } from "./styles"
 
 const SCREEN_WIDTH = Dimensions.get("window").width
@@ -486,7 +486,7 @@ const MessageComponent: React.FC<Props> = React.memo(
               <Text
                 size={13}
                 weight="semibold"
-                leading="legacy"
+                leading="loose"
                 style={{ color: textColor }}
                 numberOfLines={1}
               >
@@ -494,7 +494,7 @@ const MessageComponent: React.FC<Props> = React.memo(
               </Text>
               <Text
                 size={11}
-                leading="legacy"
+                leading="tight"
                 style={[a.mt_2, { color: isMyMessage ? "#AAAAAA" : "#737385" }]}
               >
                 {ext.toUpperCase()}
@@ -545,7 +545,7 @@ const MessageComponent: React.FC<Props> = React.memo(
             <Text
               size={12}
               weight="medium"
-              leading="legacy"
+              leading="tight"
               style={{ color: linkColor }}
             >
               {t("view_on_maps")} {"\u203A"}
@@ -611,7 +611,7 @@ const MessageComponent: React.FC<Props> = React.memo(
                 />
                 <Text
                   size={12}
-                  leading={{ fixed: px(16) }}
+                  leading="normal"
                   style={{
                     marginStart: 8,
                     fontStyle: "italic",

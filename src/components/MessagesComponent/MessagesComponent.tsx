@@ -99,7 +99,7 @@ const MessagesComponent: React.FC<Props> = React.memo(
           styles.archiveAction,
         ]}
       >
-        <Text size={13} weight="semibold" leading="legacy" color="inverse">
+        <Text size={13} weight="semibold" leading="loose" color="inverse">
           {t("archive")}
         </Text>
       </DmView>
@@ -130,7 +130,7 @@ const MessagesComponent: React.FC<Props> = React.memo(
                 <Text
                   size={16}
                   weight="semibold"
-                  leading="legacy"
+                  leading="tight"
                   color="inverse"
                 >
                   {proName.charAt(0)}
@@ -143,7 +143,7 @@ const MessagesComponent: React.FC<Props> = React.memo(
                 <Text
                   size={15}
                   weight="semibold"
-                  leading="legacy"
+                  leading="loose"
                   style={a.flex_1}
                   numberOfLines={1}
                 >
@@ -151,7 +151,7 @@ const MessagesComponent: React.FC<Props> = React.memo(
                 </Text>
                 <Text
                   size={11}
-                  leading="legacy"
+                  leading="tight"
                   color="tertiary"
                   style={styles.text}
                 >
@@ -165,7 +165,7 @@ const MessagesComponent: React.FC<Props> = React.memo(
                 <Text
                   size={13}
                   weight="medium"
-                  leading="legacy"
+                  leading="loose"
                   style={a.flex_1}
                   numberOfLines={1}
                 >
@@ -178,7 +178,7 @@ const MessagesComponent: React.FC<Props> = React.memo(
                     <Text
                       size={13}
                       weight="bold"
-                      leading="legacy"
+                      leading="loose"
                       color="inverse"
                     >
                       {notReadMessages > 99 ? "99+" : notReadMessages}
@@ -216,7 +216,7 @@ const MessagesComponent: React.FC<Props> = React.memo(
                 )}
                 <Text
                   size={11}
-                  leading="legacy"
+                  leading="tight"
                   color="tertiary"
                   style={a.flex_1}
                   numberOfLines={1}
@@ -251,7 +251,7 @@ const MessagesComponent: React.FC<Props> = React.memo(
                   {!lastMsg && (
                     <Text
                       size={11}
-                      leading="legacy"
+                      leading="tight"
                       color="tertiary"
                       style={styles.italic}
                     >

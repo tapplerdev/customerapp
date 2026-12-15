@@ -460,7 +460,7 @@ const QuestionComponent: React.FC<Props> = ({
                   !hideBorders && styles.containerNotHideBorders,
                 ]}
               >
-                <Text size={13} leading="legacy" style={atoms.flex_1}>
+                <Text size={13} leading="loose" style={atoms.flex_1}>
                   {getOptionLabel(opt)}
                 </Text>
                 {isOptionSelected(opt) && (

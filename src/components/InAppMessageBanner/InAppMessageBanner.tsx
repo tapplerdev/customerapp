@@ -331,7 +331,7 @@ const InAppMessageBanner: React.FC = () => {
                   <Text
                     size={16}
                     weight="semibold"
-                    leading="legacy"
+                    leading="tight"
                     color="inverse"
                   >
                     {(banner.title || "Tappler").charAt(0)}
@@ -350,7 +350,7 @@ const InAppMessageBanner: React.FC = () => {
                   <Text
                     size={15}
                     weight="semibold"
-                    leading="legacy"
+                    leading="loose"
                     style={a.flex_1}
                     numberOfLines={1}
                   >
@@ -361,7 +361,7 @@ const InAppMessageBanner: React.FC = () => {
                   </Text>
                   <Text
                     size={11}
-                    leading="legacy"
+                    leading="tight"
                     color="tertiary"
                     style={a.ml_8}
                   >
@@ -370,7 +370,7 @@ const InAppMessageBanner: React.FC = () => {
                 </DmView>
                 <Text
                   size={13}
-                  leading="legacy"
+                  leading="loose"
                   color="secondary"
                   numberOfLines={2}
                 >

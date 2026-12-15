@@ -58,7 +58,7 @@ const SearchBar: React.FC<Props> = ({
         {onPress ? (
           <Text
             size={14}
-            leading="legacy"
+            leading="loose"
             style={[
               a.flex_1,
               {

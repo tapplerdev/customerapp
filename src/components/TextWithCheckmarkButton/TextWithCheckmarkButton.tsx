@@ -49,7 +49,7 @@ const TextWithCheckmarkButton: React.FC<TextWithCheckmarkButtonProps> = ({
       <Text
         size={11}
         weight="medium"
-        leading="legacy"
+        leading="tight"
         color={isSelected ? "primary" : "secondary"}
         numberOfLines={1}
       >
