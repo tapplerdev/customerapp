@@ -5,15 +5,7 @@ export default StyleSheet.create({
   safeArea: {
     backgroundColor: colors.white,
   },
-  iconWrap: {
-    width: 32,
-    height: 32,
-  },
-  notificationsWrap: {
-    left: 0,
-    right: 0,
-  },
   text: {
-    marginTop: 17,
+    marginTop: 18,
   },
 })
