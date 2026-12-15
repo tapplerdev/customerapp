@@ -54,7 +54,7 @@ import FoodOrderView, {
 } from "./components/FoodOrderView"
 import JobMenuSheet from "./components/JobMenuSheet"
 import { AppFlatList } from "components/scroll"
-import { Text, a, px } from "@tappler/shared/src/ds"
+import { Text, a, px, textStyle } from "@tappler/shared/src/ds"
 import { ScreenHeader } from "@tappler/shared/src/ds/ScreenHeader"
 
 if (
@@ -695,9 +695,28 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
               style={isAr ? { transform: [{ rotate: "180deg" }] } : undefined}
             />
           </DmView>
+          {/* As tall as ScreenHeader's title (20 tight) and subtitle (13
+              tight, 2 below it) in this language, so nothing jumps when the
+              data arrives. */}
           <DmView style={[a.flex_1, a.ml_6]}>
-            <SkeletonLoader width={130} height={20} borderRadius={4} />
-            <SkeletonLoader width={90} height={13} borderRadius={4} />
+            <SkeletonLoader
+              width={130}
+              height={
+                textStyle(isAr ? "ar" : "en", 20, "semibold", "tight")
+                  .lineHeight
+              }
+              borderRadius={4}
+            />
+            <DmView style={a.mt_2}>
+              <SkeletonLoader
+                width={90}
+                height={
+                  textStyle(isAr ? "ar" : "en", 13, "regular", "tight")
+                    .lineHeight
+                }
+                borderRadius={4}
+              />
+            </DmView>
           </DmView>
         </DmView>
         <DmView style={[a.items_center, a.mt_14]}>
@@ -864,7 +883,13 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
                 { left: 205 },
               ]}
             >
-              <Text size={9} weight="bold" leading="tight" color="inverse">
+              {/* Hung 12 above the tabs: the same 11 line in both languages. */}
+              <Text
+                size={9}
+                weight="bold"
+                leading={{ fixed: px(11) }}
+                color="inverse"
+              >
                 {t("offers").toUpperCase()}
               </Text>
             </DmView>
