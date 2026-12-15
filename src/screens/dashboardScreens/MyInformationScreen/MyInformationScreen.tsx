@@ -4,7 +4,6 @@ import { DmChecbox, DmView } from "@tappler/shared/src/components/UI"
 import { useTranslation } from "react-i18next"
 import { SafeAreaView } from "react-native-safe-area-context"
 
-import ChevronLeftIcon from "assets/icons/chevron-left.svg"
 import { RootStackScreenProps } from "navigation/types"
 import colors from "@tappler/shared/src/styles/colors"
 import { takeFontStyles } from "@tappler/shared/src/helpers/helpers"
@@ -12,7 +11,8 @@ import { useTypedSelector } from "store"
 import { useUpdateCustomerMutation } from "services/api"
 import ErrorModal from "components/ErrorModal"
 import { AppScrollView } from "components/scroll"
-import { Divider, Text, Button, a, px } from "@tappler/shared/src/ds"
+import { Divider, Text, Button, a, px, GUTTER } from "@tappler/shared/src/ds"
+import { ScreenHeader } from "@tappler/shared/src/ds/ScreenHeader"
 import ProfilePhotoPicker from "./components/ProfilePhotoPicker"
 import styles from "./styles"
 
@@ -62,28 +62,11 @@ const MyInformationScreen: React.FC<Props> = ({ navigation }) => {
 
   return (
     <SafeAreaView edges={["top"]} style={[a.flex_1, styles.safeArea]}>
-      {/* Header */}
-      <DmView style={[a.flex_row, a.items_center, a.px_16, a.py_12]}>
-        <DmView
-          onPress={onGoBack}
-          style={[styles.iconWrap, a.items_center, a.justify_center]}
-        >
-          <ChevronLeftIcon
-            color={colors.red}
-            style={isAr ? { transform: [{ rotate: "180deg" }] } : undefined}
-          />
-        </DmView>
-        <DmView style={[a.flex_1, a.items_center]}>
-          <Text size={16} weight="semibold" leading="legacy">
-            {t("my_information")}
-          </Text>
-        </DmView>
-        <DmView style={styles.box} />
-      </DmView>
+      <ScreenHeader title={t("my_information")} onBack={onGoBack} />
       <Divider color={colors.grey19} />
 
       <AppScrollView
-        contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 24 }}
+        contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: 24 }}
         showsVerticalScrollIndicator={false}
       >
         <ProfilePhotoPicker />
@@ -91,7 +74,7 @@ const MyInformationScreen: React.FC<Props> = ({ navigation }) => {
         {/* First Name */}
         <DmView style={a.mb_20}>
           <DmView style={a.flex_row}>
-            <Text size={11} weight="bold" leading="legacy" style={a.mb_6}>
+            <Text size={11} weight="bold" leading="tight" style={a.mb_6}>
               {t("first_name")}
             </Text>
           </DmView>
@@ -113,7 +96,7 @@ const MyInformationScreen: React.FC<Props> = ({ navigation }) => {
         {/* Last Name */}
         <DmView style={a.mb_20}>
           <DmView style={a.flex_row}>
-            <Text size={11} weight="bold" leading="legacy" style={a.mb_6}>
+            <Text size={11} weight="bold" leading="tight" style={a.mb_6}>
               {t("last_name")}
             </Text>
           </DmView>
@@ -136,18 +119,18 @@ const MyInformationScreen: React.FC<Props> = ({ navigation }) => {
         <DmView style={a.mb_20}>
           <DmView style={[a.flex_row, a.items_center, a.justify_between]}>
             <DmView style={a.flex_row}>
-              <Text size={11} weight="bold" leading="legacy" style={a.mb_6}>
+              <Text size={11} weight="bold" leading="tight" style={a.mb_6}>
                 {t("email_address")}
               </Text>
             </DmView>
             <DmView onPress={() => navigation.navigate("UpdateEmailScreen")}>
-              <Text size={13} weight="medium" leading="legacy" color="brand">
+              <Text size={13} weight="medium" leading="loose" color="brand">
                 {t("change")}
               </Text>
             </DmView>
           </DmView>
           <DmView style={a.flex_row}>
-            <Text size={14} leading="legacy" style={[styles.text, a.pb_8]}>
+            <Text size={14} leading="loose" style={[styles.text, a.pb_8]}>
               {user?.email || ""}
             </Text>
           </DmView>
@@ -157,7 +140,7 @@ const MyInformationScreen: React.FC<Props> = ({ navigation }) => {
         <DmView style={a.mb_28}>
           <DmView style={[a.flex_row, a.items_center]}>
             <DmView style={a.flex_row}>
-              <Text size={11} weight="bold" leading="legacy">
+              <Text size={11} weight="bold" leading="tight">
                 {t("gender")}
               </Text>
             </DmView>
@@ -166,14 +149,14 @@ const MyInformationScreen: React.FC<Props> = ({ navigation }) => {
                 title={t("female")}
                 onPress={() => setGender("female")}
                 isChecked={gender === "female"}
-                textType={{ size: 13, leading: "legacy", weight: "regular" }}
+                textType={{ size: 13, leading: "loose", weight: "regular" }}
               />
               <DmChecbox
                 title={t("male")}
                 onPress={() => setGender("male")}
                 isChecked={gender === "male"}
                 style={a.ml_20}
-                textType={{ size: 13, leading: "legacy", weight: "regular" }}
+                textType={{ size: 13, leading: "loose", weight: "regular" }}
               />
             </DmView>
           </DmView>
