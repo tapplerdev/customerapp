@@ -151,7 +151,7 @@ const SignInEmailScreen: React.FC<Props> = ({ route, navigation }) => {
           </Text>
 
           {/* Form */}
-          <DmView style={a.pr_2}>
+          <DmView>
             <Controller
               control={control}
               rules={{ required: true }}

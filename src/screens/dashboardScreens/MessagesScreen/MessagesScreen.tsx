@@ -127,9 +127,9 @@ const MessagesScreen: React.FC = () => {
 
   return (
     <SafeAreaView edges={["top"]} style={[a.flex_1, styles.safeArea]}>
-      {/* Header */}
+      {/* Header: 56 tall in both languages, as a stack header's bar */}
       <DmView style={[a.items_center, a.py_12]}>
-        <Text size={18} weight="semibold" leading={{ fixed: px(31) }}>
+        <Text size={18} weight="semibold" leading={{ fixed: px(32) }}>
           {t("messages")}
         </Text>
       </DmView>

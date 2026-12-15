@@ -92,6 +92,7 @@ const AuthWelcomeScreen: React.FC<Props> = () => {
                 : navigation.reset({ index: 0, routes: [{ name: "HomeTabs" }] })
             }
             activeOpacity={0.7}
+            style={[styles.iconWrap, styles.chevronPull, a.justify_center]}
           >
             <ChevronLeftIcon
               color={colors.red}
@@ -108,7 +109,7 @@ const AuthWelcomeScreen: React.FC<Props> = () => {
         <TouchableOpacity
           onPress={handleToggleLanguage}
           activeOpacity={0.7}
-          style={{ paddingHorizontal: 8, paddingVertical: 4 }}
+          style={styles.languageToggle}
         >
           <Text
             size={15}

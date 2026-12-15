@@ -390,9 +390,14 @@ const TalabatiScreen: React.FC = () => {
 
   return (
     <SafeAreaView style={[a.flex_1, styles.safeArea]}>
-      {/* Header */}
-      <DmView style={[a.px_16, a.py_14]}>
-        <Text size={18} weight="semibold" leading={px(31)} align="center">
+      {/* Header: 56 tall in both languages, as a stack header's bar */}
+      <DmView style={[a.px_16, a.py_12]}>
+        <Text
+          size={18}
+          weight="semibold"
+          leading={{ fixed: px(32) }}
+          align="center"
+        >
           {t("talabati")}
         </Text>
       </DmView>

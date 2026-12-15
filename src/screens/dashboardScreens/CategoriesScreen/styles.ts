@@ -14,12 +14,10 @@ export default StyleSheet.create({
     borderBottomColor: colors.grey8,
     borderLeftColor: colors.grey8,
   },
-  container: {
-    paddingTop: 18,
-    paddingBottom: 18,
-    paddingLeft: 16,
-    paddingRight: 16,
-    borderBottomColor: colors.grey8,
+  // Where a row's 16pt chevron sits, kept by the skeleton rows
+  chevronPlace: {
+    width: 16,
+    height: 16,
   },
   safeArea: {
     backgroundColor: colors.white,

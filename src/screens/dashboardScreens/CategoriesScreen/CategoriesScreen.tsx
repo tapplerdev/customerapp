@@ -146,22 +146,34 @@ const CategoriesScreen: React.FC<Props> = ({ navigation }) => {
     )
   }
 
-  // Skeleton rows shown on initial load and while a search round-trips
-  // (ported from the pro app's services search)
-  const renderSkeleton = () => (
-    <DmView>
-      {[60, 45, 70, 50, 65, 55, 72, 48].map((width, i) => (
-        <DmView key={i} style={[styles.container, a.border_b_1]}>
-          <SkeletonLoader width={`${width}%`} height={15} borderRadius={4} />
-        </DmView>
-      ))}
-    </DmView>
-  )
-
   // A row: the taller of its 12 tight line (taller in Arabic) and the 16pt
   // chevron, 18 above and below, 1 divider
   const rowLine = isAr ? arabicLineHeight(15, 12) : 15
   const rowLength = Math.max(rowLine, 16) + 36 + 1
+
+  // Skeleton rows shown on initial load and while a search round-trips
+  // (ported from the pro app's services search). Each is a row's own shape:
+  // its line's height, the chevron's 16pt place, the same inset divider, so
+  // the results land where the bars were.
+  const renderSkeleton = () => (
+    <DmView>
+      {[60, 45, 70, 50, 65, 55, 72, 48].map((width, i) => (
+        <DmView key={i}>
+          <DmView style={[a.flex_row, a.items_center, styles.row]}>
+            <DmView style={[a.flex_1, a.justify_center, { height: rowLine }]}>
+              <SkeletonLoader
+                width={`${width}%`}
+                height={12}
+                borderRadius={4}
+              />
+            </DmView>
+            <DmView style={styles.chevronPlace} />
+          </DmView>
+          <DmView style={[a.mr_16, a.border_b_1, styles.box]} />
+        </DmView>
+      ))}
+    </DmView>
+  )
 
   const showSkeleton = (!data && isLoading) || (isSearching && isFetching)
 
