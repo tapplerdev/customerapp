@@ -36,10 +36,18 @@ import { buildFoodOrderItems } from "utils/foodCartRepair"
 // Styles & Assets
 import styles from "./styles"
 import colors from "@tappler/shared/src/styles/colors"
-import ChevronLeftIcon from "assets/icons/chevron-left.svg"
 import { HIT_SLOP_DEFAULT } from "@tappler/shared/src/styles/helpersStyles"
 import { AppScrollView } from "components/scroll"
-import { Divider, Text, Button, a, px } from "@tappler/shared/src/ds"
+import {
+  Divider,
+  Text,
+  Button,
+  a,
+  px,
+  shadow,
+  FOOTER_BAR_GAP,
+} from "@tappler/shared/src/ds"
+import { ScreenHeader } from "@tappler/shared/src/ds/ScreenHeader"
 
 type Props = RootStackScreenProps<"FoodCheckoutScreen">
 
@@ -578,31 +586,7 @@ const FoodCheckoutScreen: React.FC<Props> = ({ route, navigation }) => {
       style={[a.flex_1, styles.safeArea, { paddingBottom: keyboardInset }]}
     >
       {/* Header */}
-      <DmView
-        style={[a.flex_row, a.items_center, a.px_12, a.py_10, styles.row]}
-      >
-        <DmView
-          style={[styles.iconWrap, a.items_center, a.justify_center]}
-          hitSlop={HIT_SLOP_DEFAULT}
-          onPress={() => navigation.goBack()}
-        >
-          <ChevronLeftIcon
-            color={colors.red}
-            style={isAr ? { transform: [{ rotate: "180deg" }] } : undefined}
-          />
-        </DmView>
-        <DmView style={[a.flex_1, a.items_center]}>
-          <Text size={16} weight="bold">
-            {t("checkout")}
-          </Text>
-          {!!cart.proName && (
-            <Text size={12} leading="tight" color="secondary" style={a.mt_2}>
-              {cart.proName}
-            </Text>
-          )}
-        </DmView>
-        <DmView style={styles.box} />
-      </DmView>
+      <ScreenHeader title={t("checkout")} subtitle={cart.proName || undefined} />
 
       <AppScrollView
         showsVerticalScrollIndicator={false}
@@ -862,8 +846,8 @@ const FoodCheckoutScreen: React.FC<Props> = ({ route, navigation }) => {
           a.px_16,
           a.pt_14,
           styles.safeArea,
-          styles.footerShadow,
-          { paddingBottom: insets.bottom + 12 },
+          shadow.bar,
+          { paddingBottom: insets.bottom + FOOTER_BAR_GAP },
         ]}
       >
         <Button
