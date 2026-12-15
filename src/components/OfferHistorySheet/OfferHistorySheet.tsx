@@ -152,9 +152,10 @@ const OfferHistorySheet: React.FC<Props> = ({
                       { backgroundColor: "#E1F5EE" },
                     ]}
                   >
+                    {/* A pill: the same 15 line in both languages. */}
                     <Text
                       size={11}
-                      leading="normal"
+                      leading={{ fixed: px(15) }}
                       style={{ color: "#0F6E56" }}
                     >
                       {`${delta > 0 ? "+" : "−"}${formatMoney(Math.abs(delta))} ${t("EGP")}`}

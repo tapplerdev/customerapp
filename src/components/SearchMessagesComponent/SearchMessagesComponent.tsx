@@ -24,7 +24,7 @@ const SearchMessagesComponent: React.FC<Props> = ({
   })
 
   return (
-    <DmView style={[styles.container, shadow.raised]}>
+    <DmView style={styles.container}>
       <Controller
         control={control}
         rules={{ required: true }}
@@ -33,7 +33,9 @@ const SearchMessagesComponent: React.FC<Props> = ({
             isAnimText={false}
             Icon={<SearchIcon />}
             height={39}
-            containerStyle={styles.containerContainer}
+            // The grey box carries the shadow (its fill is the background a
+            // shadow needs), as the old strip drew it on iOS.
+            containerStyle={[styles.containerContainer, shadow.raised]}
             inputType={{ size: 15, arabicLeading: px(19) }}
             value={searchText}
             placeholder={t("search_messages")}

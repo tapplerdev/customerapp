@@ -188,7 +188,8 @@ const ProCardBase: React.FC<ProCardBaseProps> = ({
                     { borderColor: colors.red },
                   ]}
                 >
-                  <Text size={12} weight="medium" leading="tight">
+                  {/* The pill's radius rounds a 15 line in both languages. */}
+                  <Text size={12} weight="medium" leading={{ fixed: px(15) }}>
                     {t("offer_amount")}
                   </Text>
                 </DmView>

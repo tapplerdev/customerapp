@@ -167,7 +167,7 @@ const CancelJobFeedbackModal: React.FC<Props> = ({
                 size="sm"
                 label="sm"
                 labelWeight="semibold"
-                labelLeading="tight"
+                labelLeading="loose"
               />
             </DmView>
           </DmView>

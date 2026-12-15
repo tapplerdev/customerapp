@@ -15,7 +15,7 @@ import { formatMoney } from "@tappler/shared/src/helpers/money"
 import { formatDay, localizeDateString } from "helpers/digits"
 
 import styles from "./styles"
-import { Text, a, color, useLayout } from "@tappler/shared/src/ds"
+import { Text, a, color, px, useLayout } from "@tappler/shared/src/ds"
 
 interface Props {
   item: ChatPreviewType
@@ -169,10 +169,11 @@ const MessagesComponent: React.FC<Props> = React.memo(
                   <DmView
                     style={[styles.textWrap2, a.items_center, a.justify_center]}
                   >
+                    {/* Inside a 24 circle: the same 22 line in both languages. */}
                     <Text
                       size={13}
                       weight="bold"
-                      leading="loose"
+                      leading={{ fixed: px(22) }}
                       color="inverse"
                     >
                       {notReadMessages > 99 ? "99+" : notReadMessages}

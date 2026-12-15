@@ -284,7 +284,7 @@ const MessageComponent: React.FC<Props> = React.memo(
             // PRO changed the price, so on this screen it belongs on the pro's
             // side. Pinned to the right it sat with the customer's own messages
             // and read as if the customer had revised their own offer.
-            // Same 49pt near gutter and 80pt far gutter as a message bubble,
+            // Same 50pt near gutter and 80pt far gutter as a message bubble,
             // mirrored. Pinned, not mirrored by RTL — the isAr classes are
             // pre-flipped so it lands on the physical left in both languages.
             <DmView
