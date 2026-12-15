@@ -13,7 +13,7 @@ export default StyleSheet.create({
     marginTop: 88,
   },
   forgotYourPasswordWrap: {
-    marginTop: 21,
+    marginTop: 22,
   },
   buttonWrap: {
     paddingLeft: 34,

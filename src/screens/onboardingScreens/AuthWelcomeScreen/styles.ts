@@ -12,6 +12,6 @@ export default StyleSheet.create({
     marginTop: 66,
   },
   text: {
-    marginTop: 5,
+    marginTop: 6,
   },
 })

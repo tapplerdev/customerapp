@@ -2,7 +2,6 @@ import { DmInput, DmView } from "@tappler/shared/src/components/UI"
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import ErrorModal from "components/ErrorModal"
 import { useTranslation } from "react-i18next"
-import DropShadow from "react-native-drop-shadow"
 import MapView, { Details, PROVIDER_GOOGLE, Region } from "react-native-maps"
 import CloseIcon from "@tappler/shared/src/assets/icons/close.svg"
 import MyLocationIcon from "assets/icons/my-location-red.svg"
@@ -14,7 +13,6 @@ import LocationIcon from "assets/icons/location.svg"
 
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { MapLocationResult, MapPosition } from "services/map-types"
-import styles from "../styles"
 import {
   ActivityIndicator,
   Animated,
@@ -33,7 +31,7 @@ import { isEgyptCountry } from "@tappler/shared/src/helpers/helpers"
 import { SHOULD_IGNORE_START_TEXT_ADDRESS } from "utils/constants"
 import colors from "@tappler/shared/src/styles/colors"
 import { AppFlatList } from "components/scroll"
-import { Text, Button, a, px } from "@tappler/shared/src/ds"
+import { Text, Button, a, px, shadow } from "@tappler/shared/src/ds"
 import { mapPickerWithSearchViewStyles } from "./styles"
 
 interface Props {
@@ -493,27 +491,19 @@ const MapPickerWithSearchView: React.FC<Props> = ({
 
             {/* My location FAB (hidden while searching) */}
             {!isSearchMode && (
-              <DropShadow
+              <DmView
+                onPress={onGoToMyLocation}
                 style={[
                   a.absolute,
                   mapPickerWithSearchViewStyles.shadow,
-                  styles.myLocationShadow,
-                  isAndroid && styles.myLocationShadowAndroid,
+                  mapPickerWithSearchViewStyles.iconWrap,
+                  shadow.float,
+                  a.items_center,
+                  a.justify_center,
                 ]}
               >
-                <DmView
-                  onPress={onGoToMyLocation}
-                  style={[
-                    a.w_full,
-                    a.h_full,
-                    mapPickerWithSearchViewStyles.iconWrap,
-                    a.items_center,
-                    a.justify_center,
-                  ]}
-                >
-                  <MyLocationIcon />
-                </DmView>
-              </DropShadow>
+                <MyLocationIcon />
+              </DmView>
             )}
           </>
         )}
@@ -560,22 +550,13 @@ const MapPickerWithSearchView: React.FC<Props> = ({
               : { top: insets.top + 12 },
           ]}
         >
-          <DropShadow
-            style={
-              isSearchMode
-                ? [
-                    styles.searchHeaderShadow,
-                    isAndroid && styles.searchHeaderShadowAndroid,
-                  ]
-                : [styles.searchShadow, isAndroid && styles.searchShadowAndroid]
-            }
-          >
             <DmView
               style={
                 isSearchMode
-                  ? mapPickerWithSearchViewStyles.rowSearchMode
+                  ? [mapPickerWithSearchViewStyles.rowSearchMode, shadow.raised]
                   : [
                       mapPickerWithSearchViewStyles.rowNotSearchMode,
+                      shadow.card,
                       isResolvingAddress
                         ? mapPickerWithSearchViewStyles.rowNotSearchModeResolvingAddress
                         : mapPickerWithSearchViewStyles.container,
@@ -617,7 +598,6 @@ const MapPickerWithSearchView: React.FC<Props> = ({
                 <CloseIcon width={12} height={12} />
               </DmView>
             </DmView>
-          </DropShadow>
 
           {/* Results / empty state / "use current location" — only when expanded */}
           {isSearchMode && (

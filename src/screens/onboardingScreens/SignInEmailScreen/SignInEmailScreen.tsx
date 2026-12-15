@@ -121,8 +121,8 @@ const SignInEmailScreen: React.FC<Props> = ({ route, navigation }) => {
       <AppKeyboardAwareScrollView
         contentContainerStyle={{
           flexGrow: 1,
-          paddingBottom: 27,
-          paddingHorizontal: 19,
+          paddingBottom: 28,
+          paddingHorizontal: GUTTER,
         }}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
