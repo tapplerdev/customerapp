@@ -11,17 +11,16 @@ import { useTypedSelector } from "store"
 import MessagesComponent from "components/MessagesComponent/MessagesComponent"
 import MessagesSkeleton from "screens/dashboardScreens/MessagesScreen/MessagesSkeleton"
 
-import ChevronLeftIcon from "assets/icons/chevron-left.svg"
 import colors from "@tappler/shared/src/styles/colors"
 import { AppFlatList } from "components/scroll"
 import { Divider, Text, Button, a } from "@tappler/shared/src/ds"
+import { ScreenHeader } from "@tappler/shared/src/ds/ScreenHeader"
 import styles from "./styles"
 
 type Props = RootStackScreenProps<"ArchivedMessagesScreen">
 
 const ArchivedMessagesScreen: React.FC<Props> = ({ navigation }) => {
-  const { t, i18n } = useTranslation()
-  const isAr = i18n.language === "ar"
+  const { t } = useTranslation()
 
   const { isAuth } = useTypedSelector((store) => store.auth)
   // The chats the backend lists as archived for this customer, newest
@@ -60,7 +59,7 @@ const ArchivedMessagesScreen: React.FC<Props> = ({ navigation }) => {
       >
         <Text
           size={14}
-          leading="legacy"
+          leading="loose"
           color="tertiary"
           style={{ textAlign: "center" }}
         >
@@ -73,24 +72,7 @@ const ArchivedMessagesScreen: React.FC<Props> = ({ navigation }) => {
 
   return (
     <SafeAreaView edges={["top"]} style={[a.flex_1, styles.safeArea]}>
-      {/* Header */}
-      <DmView style={[a.flex_row, a.items_center, a.px_16, a.py_12]}>
-        <DmView
-          onPress={() => navigation.goBack()}
-          style={[styles.iconWrap, a.items_center, a.justify_center]}
-        >
-          <ChevronLeftIcon
-            color={colors.red}
-            style={isAr ? { transform: [{ rotate: "180deg" }] } : undefined}
-          />
-        </DmView>
-        <DmView style={[a.flex_1, a.items_center]}>
-          <Text size={16} weight="semibold" leading="legacy">
-            {t("archived")}
-          </Text>
-        </DmView>
-        <DmView style={styles.box} />
-      </DmView>
+      <ScreenHeader title={t("archived")} />
       <Divider color={colors.grey19} />
 
       {/* Archived list */}

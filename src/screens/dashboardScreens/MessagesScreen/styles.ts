@@ -9,8 +9,8 @@ export default StyleSheet.create({
     backgroundColor: colors.white,
   },
   row: {
-    paddingLeft: 15,
-    paddingRight: 15,
+    paddingLeft: 16,
+    paddingRight: 16,
     borderTopColor: colors.grey4,
     borderRightColor: colors.grey4,
     borderBottomColor: colors.grey4,
@@ -23,8 +23,8 @@ export default StyleSheet.create({
 
 export const messagesSkeletonStyles = StyleSheet.create({
   boxWrap: {
-    paddingLeft: 15,
-    paddingRight: 15,
-    paddingBottom: 13,
+    paddingLeft: 16,
+    paddingRight: 16,
+    paddingBottom: 14,
   },
 })

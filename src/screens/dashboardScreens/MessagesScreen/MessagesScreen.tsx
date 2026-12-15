@@ -129,7 +129,7 @@ const MessagesScreen: React.FC = () => {
     <SafeAreaView edges={["top"]} style={[a.flex_1, styles.safeArea]}>
       {/* Header */}
       <DmView style={[a.items_center, a.py_12]}>
-        <Text size={18} weight="semibold" leading="legacy">
+        <Text size={18} weight="semibold" leading={{ fixed: px(31) }}>
           {t("messages")}
         </Text>
       </DmView>
@@ -140,7 +140,7 @@ const MessagesScreen: React.FC = () => {
             <Text
               size={16}
               weight="semibold"
-              leading="legacy"
+              leading="tight"
               color="tertiary"
               align="center"
             >
@@ -148,7 +148,7 @@ const MessagesScreen: React.FC = () => {
             </Text>
             <Text
               size={12}
-              leading="legacy"
+              leading="tight"
               color="tertiary"
               align="center"
               style={a.mt_8}
@@ -161,7 +161,7 @@ const MessagesScreen: React.FC = () => {
                 onPress={() => navigation.navigate("SignInEmailScreen")}
                 label={14}
                 labelWeight="semibold"
-                labelLeading="legacy"
+                labelLeading="loose"
               />
             </DmView>
           </DmView>

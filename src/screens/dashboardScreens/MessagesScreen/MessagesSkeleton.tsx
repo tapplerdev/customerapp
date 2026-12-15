@@ -31,7 +31,7 @@ const MessagesSkeletonCard: React.FC<{ delay: number }> = ({ delay }) => (
         </DmView>
       </DmView>
     </DmView>
-    <Divider color={colors.grey4} style={{ marginEnd: 15 }} />
+    <Divider color={colors.grey4} style={{ marginEnd: 16 }} />
   </Animated.View>
 )
 
