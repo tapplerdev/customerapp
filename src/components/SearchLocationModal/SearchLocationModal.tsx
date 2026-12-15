@@ -22,7 +22,7 @@ import LocationRedIcon from "@tappler/shared/src/assets/icons/location-red.svg"
 import CloseIcon from "@tappler/shared/src/assets/icons/close.svg"
 import SkeletonLoader from "components/SkeletonLoader/SkeletonLoader"
 import { AppFlatList } from "components/scroll"
-import { RULE_WEIGHT, Text, a } from "@tappler/shared/src/ds"
+import { RULE_WEIGHT, Text, a, shadow } from "@tappler/shared/src/ds"
 import styles from "./styles"
 
 type FlatCategory = ServiceCategoryType & {
@@ -413,12 +413,7 @@ const modalStyles = StyleSheet.create({
    * header rule), so Android gets the same separation with nothing above it.
    */
   inputsContainer: Platform.select({
-    ios: {
-      shadowColor: "#000",
-      shadowOffset: { width: 0, height: 3 },
-      shadowOpacity: 0.08,
-      shadowRadius: 4,
-    },
+    ios: { ...shadow.raised },
     default: {
       borderBottomWidth: RULE_WEIGHT,
       borderBottomColor: colors.grey19,
@@ -427,11 +422,7 @@ const modalStyles = StyleSheet.create({
   inputBorder: {
     borderWidth: 1,
     borderColor: "#E0E0E0",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.12,
-    shadowRadius: 4,
-    elevation: 3,
+    ...shadow.raised,
   },
 })
 

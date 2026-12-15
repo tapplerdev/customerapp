@@ -1,6 +1,6 @@
 import { Dimensions, StyleSheet } from "react-native"
 import colors from "@tappler/shared/src/styles/colors"
-import { RULE_WEIGHT } from "@tappler/shared/src/ds"
+import { RULE_WEIGHT, shadow } from "@tappler/shared/src/ds"
 
 const imageSize = Dimensions.get("window").width / 3.23
 
@@ -15,11 +15,7 @@ const styles = StyleSheet.create({
     opacity: 0.45,
   },
   badgeShadow: {
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.18,
-    shadowRadius: 3,
-    elevation: 3,
+    ...shadow.raised,
   },
   container: {
     paddingBottom: 24,

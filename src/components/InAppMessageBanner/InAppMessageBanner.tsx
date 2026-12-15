@@ -10,7 +10,7 @@ import { navigateFromRef, navigationRef } from "navigation/navigationRef"
 import { setActiveChat } from "services/chatCache"
 import { useTypedSelector } from "store"
 import { ChatPreviewType } from "types/chat"
-import { Text, a } from "@tappler/shared/src/ds"
+import { Text, a, shadow } from "@tappler/shared/src/ds"
 import styles from "./styles"
 
 const DURATION = 5000
@@ -297,19 +297,7 @@ const InAppMessageBanner: React.FC = () => {
         }}
       >
         <TouchableOpacity activeOpacity={0.9} onPress={handlePress}>
-          <DmView
-            style={[
-              styles.boxWrap,
-              a.overflow_hidden,
-              {
-                shadowColor: "#000",
-                shadowOffset: { width: 0, height: 3 },
-                shadowOpacity: 0.18,
-                shadowRadius: 8,
-                elevation: 6,
-              },
-            ]}
-          >
+          <DmView style={[styles.boxWrap, a.overflow_hidden, shadow.card]}>
             <DmView style={[a.flex_row, a.items_center, a.p_14]}>
               {photo ? (
                 <DmView style={[styles.imageWrap, a.overflow_hidden, a.mr_12]}>

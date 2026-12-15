@@ -1,15 +1,11 @@
 import { StyleSheet } from "react-native"
 import colors from "@tappler/shared/src/styles/colors"
 import { TRUST_STICKER_GAP } from "@tappler/shared/src/constants/trustSticker"
-import { RULE_WEIGHT, color } from "@tappler/shared/src/ds"
+import { RULE_WEIGHT, color, shadow } from "@tappler/shared/src/ds"
 
 export default StyleSheet.create({
   cardShadow: {
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.15,
-    shadowRadius: 10,
-    elevation: 6,
+    ...shadow.card,
     borderWidth: RULE_WEIGHT,
     borderColor: color.text.disabled,
   },
@@ -51,12 +47,12 @@ export default StyleSheet.create({
     borderWidth: RULE_WEIGHT,
     borderColor: color.text.secondary,
   },
+  // The wrapper carries the shadow, so it takes the button's corners (r10)
+  // and a background: a boxShadow follows its own box, not the child's.
   buttonShadow: {
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
+    ...shadow.raised,
+    backgroundColor: color.surface.screen,
+    borderRadius: 10,
   },
   italic: { fontStyle: "italic" },
   container: {

@@ -4,7 +4,7 @@ import { Controller, useForm } from "react-hook-form"
 import { useTranslation } from "react-i18next"
 
 import SearchIcon from "assets/icons/search-red.svg"
-import { px } from "@tappler/shared/src/ds"
+import { px, shadow } from "@tappler/shared/src/ds"
 import styles from "./styles"
 
 interface Props {
@@ -24,18 +24,7 @@ const SearchMessagesComponent: React.FC<Props> = ({
   })
 
   return (
-    <DmView
-      style={[
-        styles.container,
-        {
-          shadowColor: "#000",
-          shadowOffset: { width: 0, height: 1 },
-          shadowOpacity: 0.08,
-          shadowRadius: 4,
-          elevation: 2,
-        },
-      ]}
-    >
+    <DmView style={[styles.container, shadow.raised]}>
       <Controller
         control={control}
         rules={{ required: true }}

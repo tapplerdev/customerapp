@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native"
-import { color } from "@tappler/shared/src/ds"
+import { color, shadow } from "@tappler/shared/src/ds"
 
 export default StyleSheet.create({
   overlay: {
@@ -15,10 +15,6 @@ export default StyleSheet.create({
     backgroundColor: color.surface.screen,
     alignItems: "center",
     justifyContent: "center",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 8,
-    elevation: 5,
+    ...shadow.card,
   },
 })
