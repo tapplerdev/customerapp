@@ -21,7 +21,7 @@ import { takeFontStyles } from "@tappler/shared/src/helpers/helpers"
 import ChevronLeftIcon from "assets/icons/chevron-left.svg"
 import TapplerLogo from "assets/icons/tappler-logo-red.svg"
 import SearchIcon from "assets/icons/search-red.svg"
-import { RULE_WEIGHT, Text, a, px } from "@tappler/shared/src/ds"
+import { RULE_WEIGHT, Text, a, px, shadow } from "@tappler/shared/src/ds"
 import dsStyles from "./styles"
 
 type Props = RootStackScreenProps<"TapplyAIScreen">
@@ -118,11 +118,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     borderWidth: RULE_WEIGHT,
     borderColor: "#D0D0D0",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 6,
-    elevation: 3,
+    ...shadow.bar,
   },
 })
 
