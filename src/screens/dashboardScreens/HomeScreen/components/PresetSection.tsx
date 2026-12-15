@@ -32,7 +32,7 @@ const PresetSection: React.FC<Props> = ({ section, isAr, onItemPress }) => {
           </Text>
         )}
         {!!description && (
-          <Text size={13} leading="legacy" style={atoms.mt_2}>
+          <Text size={13} leading="loose" style={atoms.mt_2}>
             {description}
           </Text>
         )}
