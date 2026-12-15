@@ -82,7 +82,7 @@ const AddressSelectionModal: React.FC<Props> = ({
           <LocationIcon width={22} height={22} />
           <Text
             size={18}
-            weight="bold"
+            weight="semibold"
             leading="tight"
             color="inverse"
             style={[a.ml_4, a.flex_1]}

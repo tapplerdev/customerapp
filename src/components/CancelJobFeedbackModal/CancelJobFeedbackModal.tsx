@@ -55,6 +55,8 @@ const CancelJobFeedbackModal: React.FC<Props> = ({
       onClose={onClose}
       preventBackdropPressable={cancel.isSubmitting}
       onBackButtonPress={close}
+      // Full-width frame on purpose: the content's own a.mx_24 sets the card
+      // width (window - 48), not MainModal's default min(window - 32, 400).
       modalStyle={[a.px_0, a.items_center]}
       /*
        * The reason field is MULTILINE, so its return key inserts a newline
@@ -99,7 +101,7 @@ const CancelJobFeedbackModal: React.FC<Props> = ({
 
             <Text
               size={16}
-              weight="bold"
+              weight="semibold"
               leading="tight"
               align="center"
               style={a.mt_12}

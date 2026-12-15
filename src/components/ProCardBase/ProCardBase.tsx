@@ -133,7 +133,7 @@ const ProCardBase: React.FC<ProCardBaseProps> = ({
 
         {/* Info */}
         <DmView style={[a.flex_1, a.ml_10]}>
-          <Text size={14} weight="bold" leading="tight">
+          <Text size={14} weight="semibold" leading="tight">
             {displayName}
           </Text>
 

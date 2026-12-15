@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useRef } from "react"
-import { Animated, Dimensions, I18nManager } from "react-native"
+import { Animated, I18nManager } from "react-native"
 import { DmView } from "@tappler/shared/src/components/UI"
 import { useTranslation } from "react-i18next"
 import { Swipeable } from "react-native-gesture-handler"
@@ -15,9 +15,7 @@ import { formatMoney } from "@tappler/shared/src/helpers/money"
 import { formatDay, localizeDateString } from "helpers/digits"
 
 import styles from "./styles"
-import { Text, a, color } from "@tappler/shared/src/ds"
-
-const SCREEN_WIDTH = Dimensions.get("window").width
+import { Text, a, color, useLayout } from "@tappler/shared/src/ds"
 
 interface Props {
   item: ChatPreviewType
@@ -28,6 +26,7 @@ interface Props {
 const MessagesComponent: React.FC<Props> = React.memo(
   ({ item, onPress, onArchive }) => {
     const { t, i18n } = useTranslation()
+    const { width } = useLayout()
     const isAr = i18n.language === "ar"
     const swipeableRef = useRef<Swipeable>(null)
     const heightAnim = useRef(new Animated.Value(1)).current
@@ -73,7 +72,7 @@ const MessagesComponent: React.FC<Props> = React.memo(
 
     const handleArchive = useCallback(() => {
       swipeableRef.current?.close()
-      const direction = I18nManager.isRTL ? SCREEN_WIDTH : -SCREEN_WIDTH
+      const direction = I18nManager.isRTL ? width : -width
       Animated.timing(translateAnim, {
         toValue: direction,
         duration: 250,
@@ -87,17 +86,12 @@ const MessagesComponent: React.FC<Props> = React.memo(
           onArchive?.(chat.id)
         })
       })
-    }, [chat.id, onArchive, translateAnim, heightAnim])
+    }, [chat.id, onArchive, translateAnim, heightAnim, width])
 
     const renderArchiveAction = () => (
       <DmView
         onPress={handleArchive}
-        style={[
-          styles.container,
-          a.justify_center,
-          a.items_center,
-          styles.archiveAction,
-        ]}
+        style={[styles.container, a.justify_center, a.items_center, { width }]}
       >
         <Text size={13} weight="semibold" leading="loose" color="inverse">
           {t("archive")}

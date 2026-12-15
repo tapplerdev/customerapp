@@ -3,7 +3,6 @@ import SystemEventBubble from "components/SystemEventBubble/SystemEventBubble"
 import {
   ActivityIndicator,
   Animated,
-  Dimensions,
   Image as RNImage,
   Linking,
   Platform,
@@ -26,11 +25,12 @@ import MediaViewerModal from "@tappler/shared/src/components/MediaViewer/MediaVi
 import DocumentViewerModal from "@tappler/shared/src/components/DocumentViewerModal"
 
 import DocumentIcon from "assets/icons/job-details.svg"
-import { Text, a, color } from "@tappler/shared/src/ds"
+import { Text, a, color, useLayout } from "@tappler/shared/src/ds"
 import { messageComponentStyles } from "./styles"
 
-const SCREEN_WIDTH = Dimensions.get("window").width
-const BUBBLE_MAX_WIDTH = SCREEN_WIDTH - 130
+// The room a bubble leaves beside it: 50 of padding on the avatar side plus
+// 80 on the other (messageComponentStyles), so 130 off the window.
+const BUBBLE_SIDE_SPACE = 50 + 80
 
 interface Props {
   item: ChatMessageType
@@ -111,6 +111,7 @@ const MessageComponent: React.FC<Props> = React.memo(
     isPickup = false,
   }) => {
     const { t, i18n } = useTranslation()
+    const { width: windowWidth } = useLayout()
     const isAr = i18n.language === "ar"
 
     const isMyMessage = item.ownerType === "customer"
@@ -345,7 +346,7 @@ const MessageComponent: React.FC<Props> = React.memo(
       borderBottomRightRadius: isLastInGroup && !tailLeft ? small : r,
     }
 
-    const bubbleWidth = BUBBLE_MAX_WIDTH
+    const bubbleWidth = windowWidth - BUBBLE_SIDE_SPACE
 
     // ── Image grid ──
     const renderImageGrid = () => {

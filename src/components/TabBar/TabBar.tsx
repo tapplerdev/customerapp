@@ -5,7 +5,7 @@ import { BottomTabBarProps } from "@react-navigation/bottom-tabs"
 
 import styles from "./styles"
 import { TFunction } from "i18next"
-import { Text, a, px, shadow } from "@tappler/shared/src/ds"
+import { Text, a, px, shadow, useLayout } from "@tappler/shared/src/ds"
 
 const TabBar = ({
   state,
@@ -14,6 +14,9 @@ const TabBar = ({
   insets,
   t,
 }: BottomTabBarProps & { t: TFunction }): React.JSX.Element => {
+  const { width } = useLayout()
+  // Four tabs share the window less 48 of side room.
+  const itemWidth = (width - 48) / 4
   return (
     // The bar's own background is what the shadow casts from.
     <DmView
@@ -47,7 +50,7 @@ const TabBar = ({
                 }
               }}
               key={route.key}
-              style={[a.items_center, a.justify_center, styles.item]}
+              style={[a.items_center, a.justify_center, { width: itemWidth }]}
             >
               {!!options.tabBarIcon &&
                 options.tabBarIcon({ focused, color: "", size: 24 })}

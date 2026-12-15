@@ -57,7 +57,7 @@ const OfferHistorySheet: React.FC<Props> = ({
           { paddingBottom: insets.bottom + 16 },
         ]}
       >
-        <Text size={16} weight="bold" style={[a.mb_12, rtlText]}>
+        <Text size={16} weight="semibold" style={[a.mb_12, rtlText]}>
           {t("offer_history_title")}
         </Text>
         {isLoading ? (

@@ -91,6 +91,8 @@ const ReportModal: React.FC<Props> = ({
       onModalHide={handleModalHide}
       preventBackdropPressable={isSending}
       onBackButtonPress={isSending ? undefined : onClose}
+      // Full-width frame on purpose: the content's own a.mx_24 sets the card
+      // width (window - 48), not MainModal's default min(window - 32, 400).
       modalStyle={[a.px_0, a.items_center]}
       // The note is multiline, so its return key can't dismiss the keyboard
       // that would cover Send.
@@ -102,7 +104,7 @@ const ReportModal: React.FC<Props> = ({
         <DmView style={a.mx_24}>
           <DmView style={[styles.card, a.px_20, a.pt_24, a.pb_20]}>
             <DmView style={[a.flex_row, a.items_center]}>
-              <Text size={16} weight="bold" style={a.flex_1}>
+              <Text size={16} weight="semibold" style={a.flex_1}>
                 {t("report_name", { name })}
               </Text>
               <DmView
