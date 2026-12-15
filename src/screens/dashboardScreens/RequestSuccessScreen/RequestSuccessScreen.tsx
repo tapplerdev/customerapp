@@ -135,7 +135,7 @@ const RequestSuccessScreen: React.FC<Props> = ({ route, navigation }) => {
         <Text
           size={20}
           weight="semibold"
-          leading="legacy"
+          leading="tight"
           align="center"
           style={a.mt_24}
         >
@@ -143,27 +143,27 @@ const RequestSuccessScreen: React.FC<Props> = ({ route, navigation }) => {
         </Text>
         <Text
           size={14}
-          leading="legacy"
+          leading="loose"
           color="tertiary"
           align="center"
           style={a.mt_12}
         >
           {t("check_request_status_prefix")}
           {"\n"}"
-          <Text size={14} weight="semibold" leading="legacy" color="brand">
+          <Text size={14} weight="semibold" leading="loose" color="brand">
             {t("talabati")}
           </Text>
           " {t("section")}
         </Text>
       </DmView>
 
-      <DmView style={[a.px_20, a.mb_30]}>
+      <DmView style={[a.px_16, a.mb_30]}>
         <Button
           title={t("done")}
           onPress={handleDone}
           label={14}
           labelWeight="semibold"
-          labelLeading="legacy"
+          labelLeading="normal"
         />
       </DmView>
     </SafeAreaView>

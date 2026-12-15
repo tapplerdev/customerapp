@@ -165,10 +165,10 @@ const RequestDetailsScreen: React.FC<Props> = ({ route, navigation }) => {
           <CloseIcon width={14} height={14} fill={colors.red} />
         </DmView>
         <DmView style={[a.flex_1, a.items_center]}>
-          <Text size={16} weight="semibold" leading="legacy">
+          <Text size={16} weight="semibold" leading="tight">
             {categoryName}
           </Text>
-          <Text size={11} leading="legacy" color="tertiary">
+          <Text size={11} leading="tight" color="tertiary">
             {t("request_id")}: {jobId}
           </Text>
         </DmView>

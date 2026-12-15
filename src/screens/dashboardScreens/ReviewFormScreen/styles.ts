@@ -1,6 +1,6 @@
 import { StyleSheet } from "react-native"
 import colors from "@tappler/shared/src/styles/colors"
-import { RULE_WEIGHT } from "@tappler/shared/src/ds"
+import { RULE_WEIGHT, color } from "@tappler/shared/src/ds"
 
 export default StyleSheet.create({
   profilePhoto: { width: 100, height: 100 },
@@ -13,7 +13,7 @@ export default StyleSheet.create({
     textAlignVertical: "top",
   },
   photoPreview: { width: 80, height: 80 },
-  uploadBorder: { borderWidth: RULE_WEIGHT, borderColor: "#000" },
+  uploadBorder: { borderWidth: RULE_WEIGHT, borderColor: color.text.primary },
   safeArea: {
     backgroundColor: colors.white,
   },

@@ -200,7 +200,7 @@ const ReviewFormScreen: React.FC<Props> = ({ route, navigation }) => {
               </Text>
             </DmView>
           )}
-          <Text size={16} weight="semibold" leading="legacy" style={a.mt_12}>
+          <Text size={16} weight="semibold" leading="tight" style={a.mt_12}>
             {displayName}
           </Text>
         </DmView>
@@ -211,7 +211,7 @@ const ReviewFormScreen: React.FC<Props> = ({ route, navigation }) => {
           <Text
             size={14}
             weight="semibold"
-            leading="legacy"
+            leading="loose"
             color="brand"
             style={a.mx_12}
           >
@@ -220,9 +220,9 @@ const ReviewFormScreen: React.FC<Props> = ({ route, navigation }) => {
           <DmView style={[a.flex_1, styles.box2]} />
         </DmView>
 
-        <DmView style={a.px_20}>
+        <DmView style={a.px_16}>
           {/* Did pro complete the job? */}
-          <Text size={14} weight="semibold" leading="legacy">
+          <Text size={14} weight="semibold" leading="loose">
             {t("did_pro_complete_job")}
           </Text>
           <DmView style={a.mt_10}>
@@ -244,7 +244,7 @@ const ReviewFormScreen: React.FC<Props> = ({ route, navigation }) => {
           {/* 5 Rating categories */}
           {RATING_CATEGORIES.map((cat) => (
             <DmView key={cat.key} style={a.mt_20}>
-              <Text size={14} weight="semibold" leading="legacy">
+              <Text size={14} weight="semibold" leading="loose">
                 {t(cat.label)}
               </Text>
               {renderStarRating(cat.key)}
@@ -254,9 +254,9 @@ const ReviewFormScreen: React.FC<Props> = ({ route, navigation }) => {
 
           {/* Written review */}
           <DmView style={a.mt_20}>
-            <Text size={14} weight="semibold" leading="legacy">
+            <Text size={14} weight="semibold" leading="loose">
               {t("write_your_review")}{" "}
-              <Text size={12} leading="legacy" color="tertiary">
+              <Text size={12} leading="tight" color="tertiary">
                 ({t("optional")})
               </Text>
             </Text>
@@ -283,12 +283,12 @@ const ReviewFormScreen: React.FC<Props> = ({ route, navigation }) => {
 
           {/* Submit photos */}
           <DmView style={a.mt_20}>
-            <Text size={14} weight="semibold" leading="legacy">
+            <Text size={14} weight="semibold" leading="loose">
               {t("submit_photos_of_work")}
             </Text>
-            <Text size={12} leading="legacy" color="tertiary">
+            <Text size={12} leading="tight" color="tertiary">
               {t("max_4_photos")}{" "}
-              <Text size={12} leading="legacy" color="tertiary">
+              <Text size={12} leading="tight" color="tertiary">
                 ({t("optional")})
               </Text>
             </Text>
@@ -346,7 +346,7 @@ const ReviewFormScreen: React.FC<Props> = ({ route, navigation }) => {
                 <Text
                   size={13}
                   weight="semibold"
-                  leading="legacy"
+                  leading="loose"
                   color="brand"
                   style={a.ml_4}
                 >
@@ -356,8 +356,9 @@ const ReviewFormScreen: React.FC<Props> = ({ route, navigation }) => {
             )}
           </DmView>
 
-          {/* Submit button */}
-          <DmView style={[a.mt_30, a.px_20]}>
+          {/* Submit button: a centred column 20 inside the fields on each
+              side, as before. */}
+          <DmView style={[a.px_20, a.mt_30]}>
             <Button
               title={t("submit_review")}
               onPress={handleSubmit}
@@ -365,7 +366,7 @@ const ReviewFormScreen: React.FC<Props> = ({ route, navigation }) => {
               isLoading={isLoading}
               label={14}
               labelWeight="semibold"
-              labelLeading="legacy"
+              labelLeading="normal"
             />
           </DmView>
         </DmView>
