@@ -22,15 +22,7 @@ export default StyleSheet.create({
     borderBottomColor: colors.grey1,
     borderLeftColor: colors.grey1,
   },
-  // NativeWind's `gap-[8]` on the windows' row: the row pulled back 8 left and
-  // top, each window pushed 8 left and top (physical sides, as NativeWind
-  // wrote them).
   gapRow: {
-    marginLeft: -8,
-    marginTop: -8,
-  },
-  gapChild: {
-    marginLeft: 8,
-    marginTop: 8,
+    gap: 8,
   },
 })

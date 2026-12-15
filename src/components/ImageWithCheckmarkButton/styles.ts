@@ -24,15 +24,7 @@ export default StyleSheet.create({
     height: 60,
     backgroundColor: colors.grey29,
   },
-  // NativeWind's `gap-[8]` on the answer's row: the row pulled back 8 left and
-  // top, each child pushed 8 left and top (physical sides, as NativeWind wrote
-  // them).
   gapRow: {
-    marginLeft: -8,
-    marginTop: -8,
-  },
-  gapChild: {
-    marginLeft: 8,
-    marginTop: 8,
+    gap: 8,
   },
 })
