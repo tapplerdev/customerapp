@@ -205,7 +205,7 @@ const CategoriesScreen: React.FC<Props> = ({ navigation }) => {
             a.flex_1,
             a.flex_row,
             a.items_center,
-            a.mx_8,
+            a.ml_8,
             styles.row2,
             a.px_14,
             shadow.raised,

@@ -192,7 +192,7 @@ const SearchLocationModal: React.FC<SearchLocationModalProps> = ({
       <>
         <DmView
           onPress={() => handleSelectCategory(item)}
-          style={[a.px_24, a.py_14]}
+          style={[a.px_20, a.py_14]}
         >
           <Text size={14} weight="medium">
             {name}
@@ -201,7 +201,7 @@ const SearchLocationModal: React.FC<SearchLocationModalProps> = ({
             {parentName}
           </Text>
         </DmView>
-        <DmView style={[a.ml_24, styles.box]} />
+        <DmView style={[a.ml_20, styles.box]} />
       </>
     )
   }
@@ -321,7 +321,7 @@ const SearchLocationModal: React.FC<SearchLocationModalProps> = ({
       {isFetching && !hasData ? (
         <DmView>
           {[64, 46, 72, 55, 38, 60].map((w, i) => (
-            <DmView key={i} style={[a.px_24, a.py_14, styles.container]}>
+            <DmView key={i} style={[a.px_20, a.py_14, styles.container]}>
               <SkeletonLoader width={`${w}%`} height={15} borderRadius={4} />
               <DmView style={a.mt_6}>
                 <SkeletonLoader
