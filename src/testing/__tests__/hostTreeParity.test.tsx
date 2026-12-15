@@ -29,6 +29,7 @@ import {
   Button as DsButton,
   Text as DsText,
   a,
+  arabicLineHeight,
   px,
 } from "@tappler/shared/src/ds"
 // eslint-disable-next-line import/first
@@ -151,7 +152,8 @@ describe("the environment is the one asked for", () => {
     })
     expect(text(ar)).toMatchObject({
       fontFamily: "TheSans-Bold",
-      lineHeight: 19 * 1.32,
+      // 15 with a px(19) leading.
+      lineHeight: arabicLineHeight(19, 15),
     })
   })
 
