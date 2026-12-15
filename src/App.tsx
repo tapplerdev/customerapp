@@ -9,6 +9,7 @@ import { store, persistor } from "store"
 import BootstrapScreen from "screens/BootstrapScreen/BootstrapScreen"
 import SplashOverlay from "components/SplashOverlay/SplashOverlay"
 import { storage } from "@tappler/shared/src/store/mmkv"
+import { color } from "@tappler/shared/src/ds"
 import { useChatSocket } from "hooks/useChatSocket"
 import { usePushNotifications } from "hooks/usePushNotifications"
 import { navigationRef } from "navigation/navigationRef"
@@ -22,7 +23,7 @@ const navigationTheme = {
   ...DefaultTheme,
   colors: {
     ...DefaultTheme.colors,
-    background: "#FFFFFF",
+    background: color.surface.screen,
   },
 }
 
