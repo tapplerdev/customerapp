@@ -31,6 +31,7 @@ import colors from "@tappler/shared/src/styles/colors"
 import ProCard from "./components/ProCard"
 import TooltipComponent from "./components/TooltipComponent"
 import LoadingOverlay from "components/LoadingOverlay/LoadingOverlay"
+import { overscroll } from "components/scroll"
 import { useAfterTransition } from "@tappler/shared/src/hooks/useAfterTransition"
 import { useSearchImpressions } from "hooks/useSearchImpressions"
 import { questionFlowEventBus } from "events/questionFlowEventBus"
@@ -1354,7 +1355,7 @@ const ProsListingContent: React.FC<Props> = ({ route, navigation }) => {
             // only because recyclerlistview spreads unknown props two levels down.
             // RE-VERIFY THIS AT THE flash-list v2 BUMP — v2 dropped recyclerlistview
             // entirely, so the path changes even if the declared contract does not.
-            alwaysBounceVertical={false}
+            {...overscroll({}, false)}
             onViewableItemsChanged={onViewableItemsChanged}
             viewabilityConfig={viewabilityConfig}
           />
