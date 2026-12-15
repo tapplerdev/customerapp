@@ -55,9 +55,8 @@ const CancelJobFeedbackModal: React.FC<Props> = ({
       onClose={onClose}
       preventBackdropPressable={cancel.isSubmitting}
       onBackButtonPress={close}
-      // Full-width frame on purpose: the content's own a.mx_24 sets the card
-      // width (window - 48), not MainModal's default min(window - 32, 400).
-      modalStyle={[a.px_0, a.items_center]}
+      // Centred, so the card is sized to its content, up to the pop-up width.
+      modalStyle={a.items_center}
       /*
        * The reason field is MULTILINE, so its return key inserts a newline
        * rather than dismissing, and Submit sits directly beneath it — so
@@ -80,7 +79,7 @@ const CancelJobFeedbackModal: React.FC<Props> = ({
           width the card had under react-native-modal, which applied the
           centring to both of its own wrappers. */}
       <DmView>
-        <DmView style={[a.mx_24, styles.box]}>
+        <DmView style={styles.box}>
           {/* Close X — outside modal card */}
           {/* `disabled`, not a missing onPress: DmView swaps between a
               touchable and a plain View on onPress, which would remount it. */}
