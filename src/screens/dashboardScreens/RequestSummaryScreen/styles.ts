@@ -31,7 +31,7 @@ export default StyleSheet.create({
     borderBottomLeftRadius: 9999,
   },
   text2: {
-    marginLeft: 3,
+    marginLeft: 4,
   },
   iconWrap: {
     width: 30,
@@ -52,20 +52,13 @@ export default StyleSheet.create({
     backgroundColor: colors.white,
     borderBottomWidth: RULE_WEIGHT,
   },
-  iconWrap2: {
-    width: 44,
-    height: 44,
-  },
-  box2: {
-    width: 44,
-  },
   box3: {
     height: 180,
   },
   yourRequestRow: {
     backgroundColor: colors.red,
-    paddingTop: 5,
-    paddingBottom: 5,
+    paddingTop: 6,
+    paddingBottom: 6,
     borderTopLeftRadius: 9999,
     borderTopRightRadius: 9999,
     borderBottomRightRadius: 9999,
@@ -79,11 +72,11 @@ export default StyleSheet.create({
     borderBottomRightRadius: 9999,
     borderBottomLeftRadius: 9999,
     backgroundColor: colors.red,
-    marginTop: 1,
+    marginTop: 2,
   },
   buttonWrap: {
     backgroundColor: colors.white,
-    paddingLeft: 15,
-    paddingRight: 15,
+    paddingLeft: 16,
+    paddingRight: 16,
   },
 })
