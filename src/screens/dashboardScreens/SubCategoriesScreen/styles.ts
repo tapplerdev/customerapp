@@ -3,10 +3,10 @@ import colors from "@tappler/shared/src/styles/colors"
 
 export default StyleSheet.create({
   row: {
-    paddingLeft: 19,
-    paddingRight: 19,
-    paddingTop: 17,
-    paddingBottom: 17,
+    paddingLeft: 16,
+    paddingRight: 16,
+    paddingTop: 18,
+    paddingBottom: 18,
   },
   box: {
     borderTopColor: colors.grey8,
@@ -16,16 +16,6 @@ export default StyleSheet.create({
   },
   safeArea: {
     backgroundColor: colors.white,
-  },
-  row2: {
-    paddingTop: 17,
-  },
-  iconWrap: {
-    width: 32,
-    height: 32,
-  },
-  box2: {
-    width: 32,
   },
   box3: {
     height: 1,
