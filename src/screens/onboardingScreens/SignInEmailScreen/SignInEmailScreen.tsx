@@ -16,7 +16,7 @@ import colors from "@tappler/shared/src/styles/colors"
 import ChevronLeftIcon from "assets/icons/chevron-left.svg"
 import HideIcon from "assets/icons/hide-password.svg"
 import { AppKeyboardAwareScrollView } from "components/scroll"
-import { Text, Button, a } from "@tappler/shared/src/ds"
+import { Text, Button, a, GUTTER } from "@tappler/shared/src/ds"
 import styles from "./styles"
 
 type Props = RootStackScreenProps<"SignInEmailScreen">
@@ -121,8 +121,8 @@ const SignInEmailScreen: React.FC<Props> = ({ route, navigation }) => {
       <AppKeyboardAwareScrollView
         contentContainerStyle={{
           flexGrow: 1,
-          paddingBottom: 27,
-          paddingHorizontal: 19,
+          paddingBottom: 28,
+          paddingHorizontal: GUTTER,
         }}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"

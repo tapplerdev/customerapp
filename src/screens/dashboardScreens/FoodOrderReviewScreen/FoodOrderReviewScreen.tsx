@@ -3,9 +3,7 @@ import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import { useTranslation } from "react-i18next"
 import { useDispatch, useStore } from "react-redux"
 
-import { HIT_SLOP_DEFAULT } from "@tappler/shared/src/styles/helpersStyles"
 import colors from "@tappler/shared/src/styles/colors"
-import ChevronLeftIcon from "assets/icons/chevron-left.svg"
 
 import { DmView } from "@tappler/shared/src/components/UI"
 import { RootStackParamList, RootStackScreenProps } from "navigation/types"
@@ -42,7 +40,16 @@ import OrderLocationMap from "components/OrderLocationMap/OrderLocationMap"
 
 import styles from "./styles"
 import { AppScrollView } from "components/scroll"
-import { Divider, Text, Button, a, px } from "@tappler/shared/src/ds"
+import {
+  Divider,
+  Text,
+  Button,
+  a,
+  px,
+  shadow,
+  FOOTER_BAR_GAP,
+} from "@tappler/shared/src/ds"
+import { ScreenHeader } from "@tappler/shared/src/ds/ScreenHeader"
 
 type Props = RootStackScreenProps<"FoodOrderReviewScreen">
 
@@ -91,8 +98,7 @@ const FoodOrderReviewScreen: React.FC<Props> = ({ route, navigation }) => {
     mapCoords,
   } = route.params
 
-  const { t, i18n } = useTranslation()
-  const isAr = i18n.language === "ar"
+  const { t } = useTranslation()
   const insets = useSafeAreaInsets()
   const dispatch = useDispatch()
   const store = useStore()
@@ -277,31 +283,10 @@ const FoodOrderReviewScreen: React.FC<Props> = ({ route, navigation }) => {
   return (
     <SafeAreaView style={[a.flex_1, styles.safeArea]} edges={["top"]}>
       {/* Same header as checkout, so the flow does not change shape mid-way */}
-      <DmView
-        style={[a.flex_row, a.items_center, a.px_12, a.py_10, styles.row]}
-      >
-        <DmView
-          style={[styles.iconWrap, a.items_center, a.justify_center]}
-          hitSlop={HIT_SLOP_DEFAULT}
-          onPress={() => navigation.goBack()}
-        >
-          <ChevronLeftIcon
-            color={colors.red}
-            style={isAr ? { transform: [{ rotate: "180deg" }] } : undefined}
-          />
-        </DmView>
-        <DmView style={[a.flex_1, a.items_center]}>
-          <Text size={16} weight="bold">
-            {cart.categoryName}
-          </Text>
-          {!!cart.proName && (
-            <Text size={12} leading="tight" color="secondary" style={a.mt_2}>
-              {cart.proName}
-            </Text>
-          )}
-        </DmView>
-        <DmView style={styles.box} />
-      </DmView>
+      <ScreenHeader
+        title={cart.categoryName}
+        subtitle={cart.proName || undefined}
+      />
 
       <AppScrollView
         style={a.flex_1}
@@ -403,8 +388,8 @@ const FoodOrderReviewScreen: React.FC<Props> = ({ route, navigation }) => {
           a.px_16,
           a.pt_14,
           styles.safeArea,
-          styles.footerShadow,
-          { paddingBottom: insets.bottom + 12 },
+          shadow.bar,
+          { paddingBottom: insets.bottom + FOOTER_BAR_GAP },
         ]}
       >
         <Button

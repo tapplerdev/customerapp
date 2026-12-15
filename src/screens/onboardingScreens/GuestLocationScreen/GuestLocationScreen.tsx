@@ -4,8 +4,7 @@ import ErrorModal from "components/ErrorModal"
 // Components
 import { DmView } from "@tappler/shared/src/components/UI"
 import { SafeAreaView } from "react-native-safe-area-context"
-import { Platform, StyleSheet, TouchableOpacity } from "react-native"
-import DropShadow from "react-native-drop-shadow"
+import { TouchableOpacity } from "react-native"
 
 // Hooks
 import { useTranslation } from "react-i18next"
@@ -21,7 +20,7 @@ import { setGuestLocation } from "store/auth/slice"
 import LocationIcon from "assets/icons/precision-location.svg"
 import SearchIcon from "assets/icons/search-red.svg"
 import HiThereIcon from "assets/icons/hi-there.svg"
-import { LoadingDots, Text, a } from "@tappler/shared/src/ds"
+import { LoadingDots, Text, a, shadow } from "@tappler/shared/src/ds"
 import dsStyles from "./styles"
 
 type Props = RootStackScreenProps<"GuestLocationScreen">
@@ -108,13 +107,13 @@ const GuestLocationScreen: React.FC<Props> = ({ navigation, route }) => {
 
   return (
     <SafeAreaView style={[a.flex_1, dsStyles.safeArea]}>
-      <DmView style={[a.flex_1, a.px_24, a.items_center, a.justify_center]}>
+      <DmView style={[a.flex_1, a.px_16, a.items_center, a.justify_center]}>
         <HiThereIcon width={303} height={202} />
 
         <Text
           size={24}
           weight="semibold"
-          leading="legacy"
+          leading="tight"
           align="center"
           style={[a.mt_24, dsStyles.hiThere]}
         >
@@ -123,7 +122,7 @@ const GuestLocationScreen: React.FC<Props> = ({ navigation, route }) => {
 
         <Text
           size={14}
-          leading="legacy"
+          leading="loose"
           color="tertiary"
           align="center"
           style={[a.mt_12, a.px_8]}
@@ -132,68 +131,54 @@ const GuestLocationScreen: React.FC<Props> = ({ navigation, route }) => {
         </Text>
 
         <DmView style={[a.w_full, a.mt_40]}>
-          <DropShadow
+          <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={loading ? undefined : handleEnable}
+            // The dots are hidden from screen readers and the label leaves
+            // the tree while it locates.
+            accessibilityLabel={loading ? t("enable_your_location") : undefined}
             style={[
-              styles.btnShadow,
-              Platform.OS === "android" && styles.btnShadowAndroid,
+              dsStyles.row,
+              shadow.raised,
+              a.flex_row,
+              a.items_center,
+              a.justify_center,
             ]}
           >
-            <TouchableOpacity
-              activeOpacity={0.85}
-              onPress={loading ? undefined : handleEnable}
-              // The dots are hidden from screen readers and the label leaves
-              // the tree while it locates.
-              accessibilityLabel={
-                loading ? t("enable_your_location") : undefined
-              }
-              style={[
-                dsStyles.row,
-                a.flex_row,
-                a.items_center,
-                a.justify_center,
-              ]}
-            >
-              {loading ? (
-                <LoadingDots color="inverse" />
-              ) : (
-                <>
-                  <LocationIcon width={20} height={20} />
-                  <Text
-                    size={13}
-                    weight="medium"
-                    leading="legacy"
-                    color="inverse"
-                    style={a.ml_8}
-                  >
-                    {t("enable_your_location")}
-                  </Text>
-                </>
-              )}
-            </TouchableOpacity>
-          </DropShadow>
-          <DropShadow
+            {loading ? (
+              <LoadingDots color="inverse" />
+            ) : (
+              <>
+                <LocationIcon width={20} height={20} />
+                <Text
+                  size={13}
+                  weight="medium"
+                  leading="loose"
+                  color="inverse"
+                  style={a.ml_8}
+                >
+                  {t("enable_your_location")}
+                </Text>
+              </>
+            )}
+          </TouchableOpacity>
+          <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={handleChoose}
             style={[
-              styles.btnShadow,
-              Platform.OS === "android" && styles.btnShadowAndroid,
-              { marginTop: 14 },
+              dsStyles.row2,
+              shadow.raised,
+              a.mt_14,
+              a.flex_row,
+              a.items_center,
+              a.justify_center,
             ]}
           >
-            <TouchableOpacity
-              activeOpacity={0.85}
-              onPress={handleChoose}
-              style={[
-                dsStyles.row2,
-                a.flex_row,
-                a.items_center,
-                a.justify_center,
-              ]}
-            >
-              <SearchIcon width={20} height={20} />
-              <Text size={13} leading="legacy" color="brand" style={a.ml_8}>
-                {t("choose_your_location")}
-              </Text>
-            </TouchableOpacity>
-          </DropShadow>
+            <SearchIcon width={20} height={20} />
+            <Text size={13} leading="loose" color="brand" style={a.ml_8}>
+              {t("choose_your_location")}
+            </Text>
+          </TouchableOpacity>
         </DmView>
       </DmView>
       <ErrorModal
@@ -204,18 +189,5 @@ const GuestLocationScreen: React.FC<Props> = ({ navigation, route }) => {
     </SafeAreaView>
   )
 }
-
-const styles = StyleSheet.create({
-  btnShadow: {
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.18,
-    shadowRadius: 8,
-  },
-  btnShadowAndroid: {
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-  },
-})
 
 export default GuestLocationScreen

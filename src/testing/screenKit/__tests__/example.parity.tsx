@@ -25,7 +25,9 @@ import {
  * every row of PARITY_MATRIX, as it opens and after each language button is
  * pressed. Its source was e30b19a's when the fixture was captured, and so
  * was everything it draws; the screen drawn here is the converted one
- * (ds Text and Button), which draws the same rows.
+ * (ds Text and Button), which draws the same rows. Design pass 2 moved the
+ * screen (margins and side padding a point to even, the Arabic note on the
+ * shipped face), and the fixture was recaptured on it then.
  *
  * Then five copies of the converted file, each with one change, compared
  * with that fixture (__fixtures__/WelcomeScreen/): a margin, a colour, a
@@ -34,7 +36,7 @@ import {
  * the Arabic-only change passes the English rows, the do-nothing handler
  * passes every row until the button is pressed. (They were copies of the
  * unconverted file until W3.1; they drew through NativeWind then, and
- * archive/ca-pass1-tools still has them.)
+ * archive/ca-pass1-tools still has them. Since pass 2 they copy its Welcome.)
  *
  * The real screen's rows allow Button's two listed deltas (on a Button's
  * root only), which the converted screen's Buttons need.
@@ -89,7 +91,7 @@ const envs = rowsByPlatform([{}], PARITY_MATRIX)
 
 compareOnly("each mutant fails where its change draws", () => {
   it.each(envs)(
-    "a margin: the second title's 12 for 11 [$env.language $env.platform]",
+    "a margin: the second title's 14 for 12 [$env.language $env.platform]",
     async ({ env }) => {
       const tree = await render(mutant("margin"), env)
       expect(() => expectParity(picker(env), tree, { allow: ALLOW })).toThrow(

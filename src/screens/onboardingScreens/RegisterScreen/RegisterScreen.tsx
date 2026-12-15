@@ -14,15 +14,14 @@ import {
   useLazyGetCustomerMeQuery,
 } from "services/api"
 import { setTokens } from "store/auth/slice"
-import { HIT_SLOP_DEFAULT } from "@tappler/shared/src/styles/helpersStyles"
 import colors from "@tappler/shared/src/styles/colors"
 
-import ChevronLeftIcon from "assets/icons/chevron-left.svg"
 import styles from "./styles"
 import HideIcon from "assets/icons/hide-password.svg"
 import FlagEgyptIcon from "assets/icons/flag-egypt.svg"
 import { AppKeyboardAwareScrollView } from "components/scroll"
 import { Divider, Text, Button, a } from "@tappler/shared/src/ds"
+import { ScreenHeader } from "@tappler/shared/src/ds/ScreenHeader"
 
 type Props = RootStackScreenProps<"RegisterScreen">
 
@@ -39,8 +38,7 @@ interface FormValues {
 
 const RegisterScreen: React.FC<Props> = ({ route, navigation }) => {
   const returnTo = (route.params as any)?.returnTo
-  const { t, i18n } = useTranslation()
-  const isAr = i18n.language === "ar"
+  const { t } = useTranslation()
   const dispatch = useDispatch()
 
   const [isPasswordVisible, setPasswordVisible] = useState(true)
@@ -74,10 +72,6 @@ const RegisterScreen: React.FC<Props> = ({ route, navigation }) => {
   const selectedGender = watch("gender")
   // The gender is a tap, never a default.
   const isFormReady = isValid && !!selectedGender && !isLoading
-
-  const handleGoBack = () => {
-    navigation.goBack()
-  }
 
   const handleTogglePasswordVisible = () => {
     setPasswordVisible((prev) => !prev)
@@ -157,31 +151,14 @@ const RegisterScreen: React.FC<Props> = ({ route, navigation }) => {
       <AppKeyboardAwareScrollView
         contentContainerStyle={{
           flexGrow: 1,
-          paddingBottom: 27,
+          paddingBottom: 28,
         }}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
         <DmView>
           {/* Header */}
-          <DmView style={[a.flex_row, a.items_center, a.px_16, a.py_12]}>
-            <DmView
-              style={[styles.iconWrap, a.items_center, a.justify_center]}
-              hitSlop={HIT_SLOP_DEFAULT}
-              onPress={handleGoBack}
-            >
-              <ChevronLeftIcon
-                color={colors.red}
-                style={isAr ? { transform: [{ rotate: "180deg" }] } : undefined}
-              />
-            </DmView>
-            <DmView style={[a.flex_1, a.items_center]}>
-              <Text size={16} weight="semibold" leading="legacy">
-                {t("register_a_new_account")}
-              </Text>
-            </DmView>
-            <DmView style={styles.box} />
-          </DmView>
+          <ScreenHeader title={t("register_a_new_account")} />
           <Divider color={colors.grey19} />
 
           {/* Form */}
@@ -281,7 +258,7 @@ const RegisterScreen: React.FC<Props> = ({ route, navigation }) => {
                   <DmView style={[a.flex_row, a.items_center]}>
                     <DmView style={[a.flex_row, a.items_center, a.mr_10]}>
                       <FlagEgyptIcon width={24} height={16} />
-                      <Text size={13} leading="legacy" style={a.ml_6}>
+                      <Text size={13} leading="loose" style={a.ml_6}>
                         +20
                       </Text>
                     </DmView>
@@ -306,7 +283,7 @@ const RegisterScreen: React.FC<Props> = ({ route, navigation }) => {
 
           {/* Gender */}
           <DmView style={[a.mt_16, styles.box3]}>
-            <Text size={13} leading="legacy" color="placeholder">
+            <Text size={13} leading="loose" color="placeholder">
               {t("gender")}
             </Text>
             <DmView style={[a.flex_row, a.mt_10]}>
@@ -326,7 +303,7 @@ const RegisterScreen: React.FC<Props> = ({ route, navigation }) => {
                     <DmView style={styles.box7} />
                   )}
                 </DmView>
-                <Text size={14} leading="legacy" style={a.ml_8}>
+                <Text size={14} leading="loose" style={a.ml_8}>
                   {t("female")}
                 </Text>
               </DmView>
@@ -344,7 +321,7 @@ const RegisterScreen: React.FC<Props> = ({ route, navigation }) => {
                 >
                   {selectedGender === "male" && <DmView style={styles.box7} />}
                 </DmView>
-                <Text size={14} leading="legacy" style={a.ml_8}>
+                <Text size={14} leading="loose" style={a.ml_8}>
                   {t("male")}
                 </Text>
               </DmView>

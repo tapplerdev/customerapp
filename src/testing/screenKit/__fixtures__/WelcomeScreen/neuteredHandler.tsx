@@ -1,6 +1,6 @@
 /*
- * Jest only, for example.parity.tsx: WelcomeScreen.tsx as it is after W2
- * (off NativeWind, on ds Text and Button), with one change: the English button's onPress a function that does nothing
+ * Jest only, for example.parity.tsx: WelcomeScreen.tsx as it is after pass 2
+ * (ds Text and Button, on the pass 2 look rules), with one change: the English button's onPress a function that does nothing
  * (the tree stays the same until it is pressed).
  * Every comparison it changes must fail.
  */
@@ -8,7 +8,6 @@ import React, { useEffect, useState } from "react"
 
 // Components
 import { DmView } from "@tappler/shared/src/components/UI"
-import LegacyText from "@tappler/shared/src/components/LegacyText"
 import { SafeAreaView } from "react-native-safe-area-context"
 import RNRestart from "react-native-restart"
 
@@ -104,16 +103,18 @@ const WelcomeScreen: React.FC<Props> = () => {
               title="عربي"
             />
           </DmView>
-          <LegacyText
-            family="system"
-            arabicLeading={px(22)}
+          <Text
+            size={13}
+            leading={px(22)}
+            align="center"
+            family="arabic"
             style={styles.arabicNote}
           >
             يمكنك تغيير اللغة في أي وقت بالذهاب الى "الإعدادات"
-          </LegacyText>
+          </Text>
           <Text
             size={12}
-            leading="legacy"
+            leading="tight"
             align="center"
             family="latin"
             style={[a.mt_10, styles.text2]}

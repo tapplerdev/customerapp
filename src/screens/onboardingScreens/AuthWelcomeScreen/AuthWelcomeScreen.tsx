@@ -30,7 +30,7 @@ import TapplerLogoIcon from "assets/icons/tappler-logo-red.svg"
 import authImg from "assets/images/auth.png"
 import LoadingOverlay from "components/LoadingOverlay/LoadingOverlay"
 import { AppScrollView } from "components/scroll"
-import { Text, Button, a } from "@tappler/shared/src/ds"
+import { Text, Button, a, GUTTER } from "@tappler/shared/src/ds"
 import styles from "./styles"
 
 const APP_VERSION = "1.0.0"
@@ -80,7 +80,7 @@ const AuthWelcomeScreen: React.FC<Props> = () => {
           a.flex_row,
           a.justify_between,
           a.items_center,
-          a.px_24,
+          a.px_16,
           a.pt_12,
         ]}
       >
@@ -113,7 +113,7 @@ const AuthWelcomeScreen: React.FC<Props> = () => {
           <Text
             size={15}
             weight="bold"
-            leading="legacy"
+            leading="loose"
             color="brand"
             family={language === "en" ? "arabic" : "latin"}
           >
@@ -123,14 +123,14 @@ const AuthWelcomeScreen: React.FC<Props> = () => {
       </DmView>
 
       <AppScrollView
-        contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 22 }}
+        contentContainerStyle={{ flexGrow: 1, paddingHorizontal: GUTTER }}
         showsVerticalScrollIndicator={false}
       >
         <DmView style={[a.items_center, a.mt_20]}>
           <Text
             size={20}
             weight="semibold"
-            leading="legacy"
+            leading="tight"
             align="center"
             style={styles.welcomeToTappler}
           >
@@ -138,7 +138,7 @@ const AuthWelcomeScreen: React.FC<Props> = () => {
           </Text>
           <Text
             size={12}
-            leading="legacy"
+            leading="tight"
             align="center"
             style={[a.mt_8, styles.welcomeToTappler]}
           >
@@ -161,7 +161,7 @@ const AuthWelcomeScreen: React.FC<Props> = () => {
             shape="r10"
             variant="white"
             label="sm"
-            labelLeading="legacy"
+            labelLeading="normal"
             onPress={handleEmail}
           />
           <Button
@@ -170,7 +170,7 @@ const AuthWelcomeScreen: React.FC<Props> = () => {
             shape="r10"
             variant="white"
             label="sm"
-            labelLeading="legacy"
+            labelLeading="normal"
             style={a.mt_10}
             onPress={handleFacebook}
           />
@@ -180,7 +180,7 @@ const AuthWelcomeScreen: React.FC<Props> = () => {
             shape="r10"
             variant="white"
             label="sm"
-            labelLeading="legacy"
+            labelLeading="normal"
             style={a.mt_10}
             onPress={handleGoogle}
           />
@@ -192,7 +192,7 @@ const AuthWelcomeScreen: React.FC<Props> = () => {
               shape="r10"
               variant="white"
               label="sm"
-              labelLeading="legacy"
+              labelLeading="normal"
               style={styles.button}
               onPress={handleGuest}
             />
@@ -203,7 +203,7 @@ const AuthWelcomeScreen: React.FC<Props> = () => {
               shape="r10"
               variant="white"
               label="sm"
-              labelLeading="legacy"
+              labelLeading="normal"
               style={styles.button}
               onPress={() => navigation.navigate("RegisterScreen")}
             />
@@ -225,21 +225,21 @@ const AuthWelcomeScreen: React.FC<Props> = () => {
       <DmView style={[a.items_center, a.pb_16]}>
         <DmView style={[a.flex_row, a.items_center, a.justify_center]}>
           <TouchableOpacity onPress={() => {}} activeOpacity={0.7}>
-            <Text size={11} weight="semibold" leading="legacy" color="tertiary">
+            <Text size={11} weight="semibold" leading="tight" color="tertiary">
               {t("terms_of_service")}
             </Text>
           </TouchableOpacity>
           <Text
             size={11}
             weight="semibold"
-            leading="legacy"
+            leading="tight"
             color="tertiary"
             style={a.mx_10}
           >
             |
           </Text>
           <TouchableOpacity onPress={() => {}} activeOpacity={0.7}>
-            <Text size={11} weight="semibold" leading="legacy" color="tertiary">
+            <Text size={11} weight="semibold" leading="tight" color="tertiary">
               {t("privacy_policy")}
             </Text>
           </TouchableOpacity>
@@ -247,7 +247,7 @@ const AuthWelcomeScreen: React.FC<Props> = () => {
         <Text
           size={9}
           weight="medium"
-          leading="legacy"
+          leading="tight"
           color="tertiary"
           align="center"
           style={styles.text}
