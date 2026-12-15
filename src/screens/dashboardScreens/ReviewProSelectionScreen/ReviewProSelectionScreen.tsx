@@ -11,7 +11,7 @@ import { HIT_SLOP_DEFAULT } from "@tappler/shared/src/styles/helpersStyles"
 import colors from "@tappler/shared/src/styles/colors"
 
 import CloseIcon from "@tappler/shared/src/assets/icons/close.svg"
-import { Text, a } from "@tappler/shared/src/ds"
+import { Text, a, px } from "@tappler/shared/src/ds"
 import styles from "./styles"
 
 type Props = RootStackScreenProps<"ReviewProSelectionScreen">
@@ -66,10 +66,10 @@ const ReviewProSelectionScreen: React.FC<Props> = ({ route, navigation }) => {
           <CloseIcon width={14} height={14} fill={colors.red} />
         </DmView>
         <DmView style={[a.flex_1, a.items_center]}>
-          <Text size={16} weight="semibold" leading="legacy">
+          <Text size={16} weight="semibold" leading="tight">
             {categoryName}
           </Text>
-          <Text size={11} leading="legacy" color="tertiary">
+          <Text size={11} leading="tight" color="tertiary">
             {t("request_id")}: {jobId}
           </Text>
         </DmView>
@@ -78,7 +78,12 @@ const ReviewProSelectionScreen: React.FC<Props> = ({ route, navigation }) => {
 
       {/* Title */}
       <DmView style={[a.px_16, a.mt_20]}>
-        <Text size={18} weight="bold" leading="legacy" align="center">
+        <Text
+          size={18}
+          weight="bold"
+          leading={{ fixed: px(31) }}
+          align="center"
+        >
           {t("select_pro_to_review")}
         </Text>
       </DmView>
@@ -112,14 +117,14 @@ const ReviewProSelectionScreen: React.FC<Props> = ({ route, navigation }) => {
                   <Text
                     size={30}
                     weight="bold"
-                    leading="legacy"
+                    leading={{ fixed: px(22) }}
                     color="tertiary"
                   >
                     {displayName?.charAt(0)}
                   </Text>
                 </DmView>
               )}
-              <Text size={14} weight="semibold" leading="legacy" style={a.mt_8}>
+              <Text size={14} weight="semibold" leading="loose" style={a.mt_8}>
                 {displayName}
               </Text>
             </DmView>
