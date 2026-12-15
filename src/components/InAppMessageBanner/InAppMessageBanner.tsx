@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react"
-import { Animated, Dimensions, TouchableOpacity } from "react-native"
+import { Animated, TouchableOpacity } from "react-native"
 import { DmView } from "@tappler/shared/src/components/UI"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { PanGestureHandler, State } from "react-native-gesture-handler"
@@ -10,7 +10,7 @@ import { navigateFromRef, navigationRef } from "navigation/navigationRef"
 import { setActiveChat } from "services/chatCache"
 import { useTypedSelector } from "store"
 import { ChatPreviewType } from "types/chat"
-import { Text, a, shadow } from "@tappler/shared/src/ds"
+import { Text, a, shadow, useLayout } from "@tappler/shared/src/ds"
 import styles from "./styles"
 
 const DURATION = 5000
@@ -96,6 +96,7 @@ export const destinationFor = (
  */
 const InAppMessageBanner: React.FC = () => {
   const insets = useSafeAreaInsets()
+  const { width: windowWidth, gutter } = useLayout()
   const translateY = useRef(new Animated.Value(-200)).current
   // React 19 made useRef's argument required — an argument-less call is now
   // TS2554. Passing undefined explicitly is the documented equivalent.
@@ -289,9 +290,9 @@ const InAppMessageBanner: React.FC = () => {
         style={{
           position: "absolute",
           top: 0,
-          left: 16,
-          right: 16,
-          width: Dimensions.get("window").width - 32,
+          left: gutter,
+          right: gutter,
+          width: windowWidth - 2 * gutter,
           zIndex: 9999,
           transform: [{ translateY }],
         }}
