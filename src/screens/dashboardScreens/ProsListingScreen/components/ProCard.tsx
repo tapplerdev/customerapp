@@ -10,7 +10,7 @@ import { ProType } from "types/pro"
 import RateComponent from "components/RateComponent/RateComponent"
 import SvgUriContainer from "components/SvgUriContainer/SvgUriContainer"
 
-import LocationIcon from "assets/icons/location-red.svg"
+import LocationIcon from "@tappler/shared/src/assets/icons/location-red.svg"
 import DeliveryTruckIcon from "assets/icons/delivery-truck.svg"
 import PickupBagIcon from "assets/icons/pickup-bag.svg"
 import IndividualIcon from "assets/icons/individual.svg"

@@ -4,7 +4,7 @@ import ErrorModal from "components/ErrorModal"
 import { useTranslation } from "react-i18next"
 import DropShadow from "react-native-drop-shadow"
 import MapView, { Details, PROVIDER_GOOGLE, Region } from "react-native-maps"
-import CloseIcon from "assets/icons/close.svg"
+import CloseIcon from "@tappler/shared/src/assets/icons/close.svg"
 import MyLocationIcon from "assets/icons/my-location-red.svg"
 import MapPinPicker from "components/MapPinPicker/MapPinPicker"
 

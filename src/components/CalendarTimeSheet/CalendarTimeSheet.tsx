@@ -13,7 +13,7 @@ import CalendarTimePicker, {
 } from "components/CalendarTimePicker/CalendarTimePicker"
 import { AppScrollView } from "components/scroll"
 
-import CloseIcon from "assets/icons/close.svg"
+import CloseIcon from "@tappler/shared/src/assets/icons/close.svg"
 import { Text, Button, a, px } from "@tappler/shared/src/ds"
 import dsStyles from "./styles"
 

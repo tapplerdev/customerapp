@@ -5,7 +5,7 @@ import { DmView } from "@tappler/shared/src/components/UI"
 import { RULE_WEIGHT, Text, a, type NoShorthands } from "@tappler/shared/src/ds"
 
 import styles from "./styles"
-import CheckmarkIcon from "assets/icons/check-mark.svg"
+import CheckmarkIcon from "@tappler/shared/src/assets/icons/check-mark.svg"
 
 interface TextWithCheckmarkButtonProps {
   label: string
@@ -42,7 +42,7 @@ const TextWithCheckmarkButton: React.FC<TextWithCheckmarkButtonProps> = ({
     >
       {isSelected && (
         <DmView style={a.mr_8}>
-          <CheckmarkIcon width={14} height={14} fill="#000000" />
+          <CheckmarkIcon width={14} height={14} />
         </DmView>
       )}
 

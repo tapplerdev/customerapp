@@ -8,7 +8,7 @@ import { format, isToday, isYesterday } from "date-fns"
 
 import { ChatPreviewType } from "types/chat"
 
-import LocationIcon from "assets/icons/location-red.svg"
+import LocationIcon from "@tappler/shared/src/assets/icons/location-red.svg"
 import DocumentIcon from "assets/icons/my-documents.svg"
 import { parseOfferUpdate } from "components/OfferUpdateCard/OfferUpdateCard"
 import { formatMoney } from "@tappler/shared/src/helpers/money"
@@ -206,7 +206,7 @@ const MessagesComponent: React.FC<Props> = React.memo(
                 )}
                 {!lastMsg?.text && hasLocation && (
                   <DmView style={styles.iconWrap}>
-                    <LocationIcon width={10} height={13} fill="#000" />
+                    <LocationIcon width={10} height={13} />
                   </DmView>
                 )}
                 {!lastMsg?.text && hasDocs && !hasImages && (

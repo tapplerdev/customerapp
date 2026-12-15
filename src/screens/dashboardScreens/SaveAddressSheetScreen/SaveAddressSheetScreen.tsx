@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next"
 import { DmView } from "@tappler/shared/src/components/UI"
 import { RootStackScreenProps } from "navigation/types"
 
-import LocationRedIcon from "assets/icons/location-red.svg"
+import LocationRedIcon from "@tappler/shared/src/assets/icons/location-red.svg"
 import styles from "./styles"
 import { Text, Button, a } from "@tappler/shared/src/ds"
 

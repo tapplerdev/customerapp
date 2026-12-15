@@ -40,7 +40,7 @@ import useProSubscriptions from "hooks/useProSubscriptions"
 import FastImage from "react-native-fast-image"
 import Video from "react-native-video"
 
-import CloseIcon from "assets/icons/close.svg"
+import CloseIcon from "@tappler/shared/src/assets/icons/close.svg"
 import PlayIcon from "assets/icons/play.svg"
 import styles, { PILL_HEIGHT } from "./styles"
 import IndividualIcon from "assets/icons/individual.svg"

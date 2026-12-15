@@ -26,7 +26,7 @@ import {
 import { cairoClock, slotEndedOn } from "utils/cairoClock"
 
 import ChevronLeftIcon from "assets/icons/chevron-left.svg"
-import CloseIcon from "assets/icons/close.svg"
+import CloseIcon from "@tappler/shared/src/assets/icons/close.svg"
 import { AppScrollView } from "components/scroll"
 import { Text, Button, a as atoms, px } from "@tappler/shared/src/ds"
 import dsStyles from "./styles"

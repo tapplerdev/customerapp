@@ -10,7 +10,7 @@ import { isReviewableJobPro } from "utils/foodOrderState"
 import { HIT_SLOP_DEFAULT } from "@tappler/shared/src/styles/helpersStyles"
 import colors from "@tappler/shared/src/styles/colors"
 
-import CloseIcon from "assets/icons/close.svg"
+import CloseIcon from "@tappler/shared/src/assets/icons/close.svg"
 import { Text, a } from "@tappler/shared/src/ds"
 import styles from "./styles"
 

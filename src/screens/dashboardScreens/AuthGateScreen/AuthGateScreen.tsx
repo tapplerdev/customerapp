@@ -8,7 +8,7 @@ import { HIT_SLOP_DEFAULT } from "@tappler/shared/src/styles/helpersStyles"
 import colors from "@tappler/shared/src/styles/colors"
 import { RootStackScreenProps } from "navigation/types"
 
-import CloseIcon from "assets/icons/close.svg"
+import CloseIcon from "@tappler/shared/src/assets/icons/close.svg"
 import LucideSend from "assets/icons/lucide-send.svg"
 import LucideBell from "assets/icons/lucide-bell.svg"
 import LucideMessage from "assets/icons/lucide-message-circle.svg"

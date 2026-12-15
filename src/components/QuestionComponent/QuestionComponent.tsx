@@ -15,7 +15,7 @@ import CalendarTimePicker, {
   isAnyTimeSlot,
 } from "components/CalendarTimePicker/CalendarTimePicker"
 
-import CheckmarkIcon from "assets/icons/check-mark.svg"
+import CheckmarkIcon from "@tappler/shared/src/assets/icons/check-mark.svg"
 import styles from "./styles"
 import { AppScrollView } from "components/scroll"
 import { Text, a as atoms } from "@tappler/shared/src/ds"
