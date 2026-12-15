@@ -26,11 +26,11 @@ import MediaViewerModal from "@tappler/shared/src/components/MediaViewer/MediaVi
 import DocumentViewerModal from "@tappler/shared/src/components/DocumentViewerModal"
 
 import DocumentIcon from "assets/icons/job-details.svg"
-import { Text, a } from "@tappler/shared/src/ds"
+import { Text, a, color } from "@tappler/shared/src/ds"
 import { messageComponentStyles } from "./styles"
 
 const SCREEN_WIDTH = Dimensions.get("window").width
-const BUBBLE_MAX_WIDTH = SCREEN_WIDTH - 129
+const BUBBLE_MAX_WIDTH = SCREEN_WIDTH - 130
 
 interface Props {
   item: ChatMessageType
@@ -328,8 +328,8 @@ const MessageComponent: React.FC<Props> = React.memo(
     }
 
     // ── Bubble styling ──
-    const bubbleBg = isMyMessage ? "#3A3A3A" : "#F5F5F5"
-    const textColor = isMyMessage ? "#FFFFFF" : "#000000"
+    const bubbleBg = isMyMessage ? "#3A3A3A" : color.surface.sunken
+    const textColor = isMyMessage ? color.text.inverse : color.text.primary
     const linkColor = isMyMessage ? "#8AB4F8" : colors.red
 
     const r = 12
@@ -479,7 +479,7 @@ const MessageComponent: React.FC<Props> = React.memo(
               <DocumentIcon
                 width={18}
                 height={18}
-                color={isMyMessage ? "#FFFFFF" : "#000000"}
+                color={isMyMessage ? color.text.inverse : color.text.primary}
               />
             </DmView>
             <DmView style={[a.flex_1, a.ml_10]}>
@@ -495,7 +495,10 @@ const MessageComponent: React.FC<Props> = React.memo(
               <Text
                 size={11}
                 leading="tight"
-                style={[a.mt_2, { color: isMyMessage ? "#AAAAAA" : "#737385" }]}
+                style={[
+                  a.mt_2,
+                  { color: isMyMessage ? "#AAAAAA" : color.text.tertiary },
+                ]}
               >
                 {ext.toUpperCase()}
               </Text>
@@ -607,7 +610,7 @@ const MessageComponent: React.FC<Props> = React.memo(
                 <DocumentIcon
                   width={14}
                   height={14}
-                  color={isMyMessage ? "#AAAAAA" : "#737385"}
+                  color={isMyMessage ? "#AAAAAA" : color.text.tertiary}
                 />
                 <Text
                   size={12}
@@ -615,7 +618,7 @@ const MessageComponent: React.FC<Props> = React.memo(
                   style={{
                     marginStart: 8,
                     fontStyle: "italic",
-                    color: isMyMessage ? "#AAAAAA" : "#737385",
+                    color: isMyMessage ? "#AAAAAA" : color.text.tertiary,
                     textAlign: isAr ? "right" : "left",
                   }}
                 >
@@ -638,7 +641,9 @@ const MessageComponent: React.FC<Props> = React.memo(
                 >
                   <ActivityIndicator
                     size="small"
-                    color={isMyMessage ? "#FFFFFF" : "#000000"}
+                    color={
+                      isMyMessage ? color.text.inverse : color.text.primary
+                    }
                   />
                 </DmView>
               </DmView>
@@ -655,7 +660,7 @@ const MessageComponent: React.FC<Props> = React.memo(
               <DmView
                 style={
                   hasMedia
-                    ? { paddingHorizontal: 14, paddingTop: 5, paddingBottom: 8 }
+                    ? { paddingHorizontal: 14, paddingTop: 6, paddingBottom: 8 }
                     : undefined
                 }
               >

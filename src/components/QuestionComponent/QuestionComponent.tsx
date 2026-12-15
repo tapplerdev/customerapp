@@ -18,7 +18,7 @@ import CalendarTimePicker, {
 import CheckmarkIcon from "@tappler/shared/src/assets/icons/check-mark.svg"
 import styles from "./styles"
 import { AppScrollView } from "components/scroll"
-import { Text, a as atoms } from "@tappler/shared/src/ds"
+import { Text, a as atoms, color } from "@tappler/shared/src/ds"
 
 interface Props {
   item: ServiceQuestionType
@@ -464,7 +464,11 @@ const QuestionComponent: React.FC<Props> = ({
                   {getOptionLabel(opt)}
                 </Text>
                 {isOptionSelected(opt) && (
-                  <CheckmarkIcon width={20} height={20} fill="#CC0000" />
+                  <CheckmarkIcon
+                    width={20}
+                    height={20}
+                    fill={color.brand.primary}
+                  />
                 )}
               </DmView>
             ))}

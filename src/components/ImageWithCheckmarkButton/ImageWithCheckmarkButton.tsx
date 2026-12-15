@@ -4,7 +4,7 @@ import { DmView } from "@tappler/shared/src/components/UI"
 import LegacyText from "@tappler/shared/src/components/LegacyText"
 import SvgUriContainer from "components/SvgUriContainer/SvgUriContainer"
 import styles from "./styles"
-import { a, type NoShorthands } from "@tappler/shared/src/ds"
+import { a, type NoShorthands, color } from "@tappler/shared/src/ds"
 
 interface ImageWithCheckmarkButtonProps {
   label: string
@@ -32,7 +32,7 @@ const ImageWithCheckmarkButton: React.FC<ImageWithCheckmarkButtonProps> = ({
           a.py_8,
           isSelected ? styles.boxWrapSelected : styles.boxWrapNotSelected,
           styles.borderBase,
-          { borderColor: isSelected ? "#CC0000" : "#D9D9D9" },
+          { borderColor: isSelected ? color.brand.primary : "#D9D9D9" },
         ]}
       >
         {/* NativeWind's gap-[8] drew -8 left and top on the row and 8 left

@@ -19,7 +19,7 @@ export default StyleSheet.create({
     borderLeftColor: colors.grey29,
   },
   container: {
-    marginBottom: 25,
+    marginBottom: 26,
   },
   inputWrap: {
     backgroundColor: colors.white,

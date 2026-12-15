@@ -8,6 +8,6 @@ export default StyleSheet.create({
   },
   iconWrap: {
     height: 33,
-    marginLeft: 15,
+    marginLeft: 16,
   },
 })

@@ -1,7 +1,7 @@
 import { Dimensions, StyleSheet } from "react-native"
 
 const SCREEN_WIDTH = Dimensions.get("window").width
-const BUBBLE_MAX_WIDTH = SCREEN_WIDTH - 129
+const BUBBLE_MAX_WIDTH = SCREEN_WIDTH - 130
 
 export default StyleSheet.create({
   textCenter: { textAlign: "center" },
@@ -13,44 +13,44 @@ export default StyleSheet.create({
 export const messageComponentStyles = StyleSheet.create({
   textWrapOwnActionAr: {
     alignItems: "flex-start",
-    paddingLeft: 49,
+    paddingLeft: 50,
   },
   textWrapOwnActionNotAr: {
     alignItems: "flex-end",
-    paddingRight: 49,
+    paddingRight: 50,
   },
   systemEventBubbleWrap: {
     display: "flex",
   },
   systemEventBubbleWrapProActionAr: {
     alignItems: "flex-end",
-    paddingRight: 49,
+    paddingRight: 50,
     marginLeft: 80,
   },
   systemEventBubbleWrapProActionNotAr: {
     alignItems: "flex-start",
-    paddingLeft: 49,
+    paddingLeft: 50,
     marginRight: 80,
   },
   textWrapNotMyMessageAr: {
     alignItems: "flex-end",
-    paddingRight: 53,
+    paddingRight: 54,
   },
   textWrapNotMyMessageNotAr: {
     alignItems: "flex-start",
-    paddingLeft: 53,
+    paddingLeft: 54,
   },
   boxWrapNotMyMessageAr: {
     alignItems: "flex-end",
-    paddingRight: 53,
+    paddingRight: 54,
     paddingLeft: 80,
   },
   boxWrapNotMyMessageNotAr: {
     alignItems: "flex-start",
-    paddingLeft: 53,
+    paddingLeft: 54,
     paddingRight: 80,
   },
   readByWrap: {
-    paddingTop: 3,
+    paddingTop: 4,
   },
 })

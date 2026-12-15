@@ -22,15 +22,15 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   container: {
-    paddingBottom: 23,
+    paddingBottom: 24,
     borderBottomWidth: RULE_WEIGHT,
     borderBottomColor: colors.grey14,
   },
   text: {
-    marginTop: 5,
+    marginTop: 6,
   },
   row: {
-    marginTop: 13,
+    marginTop: 14,
   },
   eGP: {
     textDecorationLine: "line-through",
@@ -39,7 +39,7 @@ const styles = StyleSheet.create({
     alignSelf: "auto",
   },
   box: {
-    marginLeft: 21,
+    marginLeft: 22,
   },
   box2: {
     bottom: 8,

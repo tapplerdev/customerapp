@@ -15,9 +15,9 @@ export default StyleSheet.create({
     backgroundColor: colors.white,
   },
   boxWrap: {
-    paddingLeft: 15,
-    paddingRight: 15,
-    paddingBottom: 13,
+    paddingLeft: 16,
+    paddingRight: 16,
+    paddingBottom: 14,
   },
   imageWrap: {
     width: 40,
@@ -37,7 +37,7 @@ export default StyleSheet.create({
     backgroundColor: colors.red,
   },
   text: {
-    marginRight: 5,
+    marginRight: 6,
   },
   textWrap2: {
     backgroundColor: colors.red,
@@ -53,10 +53,10 @@ export default StyleSheet.create({
     height: 20,
   },
   iconWrap: {
-    marginRight: 3,
+    marginRight: 4,
   },
   box2: {
-    marginRight: 15,
+    marginRight: 16,
     borderTopColor: colors.grey4,
     borderRightColor: colors.grey4,
     borderBottomColor: colors.grey4,

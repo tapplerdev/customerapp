@@ -1,4 +1,5 @@
 import { StyleSheet } from "react-native"
+import { color } from "@tappler/shared/src/ds"
 
 export default StyleSheet.create({
   container: {
@@ -20,7 +21,7 @@ export default StyleSheet.create({
   shimmer: {
     width: "100%",
     height: "100%",
-    shadowColor: "#FFFFFF",
+    shadowColor: color.surface.screen,
     shadowOffset: {
       width: 0,
       height: 0,

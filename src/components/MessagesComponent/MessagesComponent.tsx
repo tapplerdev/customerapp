@@ -15,7 +15,7 @@ import { formatMoney } from "@tappler/shared/src/helpers/money"
 import { formatDay, localizeDateString } from "helpers/digits"
 
 import styles from "./styles"
-import { Text, a } from "@tappler/shared/src/ds"
+import { Text, a, color } from "@tappler/shared/src/ds"
 
 const SCREEN_WIDTH = Dimensions.get("window").width
 
@@ -211,7 +211,11 @@ const MessagesComponent: React.FC<Props> = React.memo(
                 )}
                 {!lastMsg?.text && hasDocs && !hasImages && (
                   <DmView style={styles.iconWrap}>
-                    <DocumentIcon width={10} height={13} fill="#000" />
+                    <DocumentIcon
+                      width={10}
+                      height={13}
+                      fill={color.text.primary}
+                    />
                   </DmView>
                 )}
                 <Text

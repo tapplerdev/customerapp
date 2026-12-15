@@ -16,6 +16,6 @@ export default StyleSheet.create({
     backgroundColor: colors.grey5,
   },
   chooseAnotherAddress: {
-    marginTop: 3,
+    marginTop: 4,
   },
 })
