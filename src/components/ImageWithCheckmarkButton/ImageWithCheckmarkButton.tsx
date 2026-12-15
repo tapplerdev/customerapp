@@ -39,9 +39,7 @@ const ImageWithCheckmarkButton: React.FC<ImageWithCheckmarkButtonProps> = ({
           {/* LegacyText stays: the glyph needs a real fontWeight, which ds
               Text takes no style for. */}
           {isSelected && (
-            <LegacyText style={styles.checkmarkText}>
-              ✓
-            </LegacyText>
+            <LegacyText style={styles.checkmarkText}>✓</LegacyText>
           )}
 
           {imageUrl ? (

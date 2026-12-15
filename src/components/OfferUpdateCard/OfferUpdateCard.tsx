@@ -84,23 +84,13 @@ const OfferUpdateCard: React.FC<Props> = ({ previous, next, time }) => {
       </Text>
 
       <DmView style={[a.flex_row, styles.row]}>
-        <Text
-          size={13}
-          leading="normal"
-          color="muted"
-          style={styles.previous}
-        >
+        <Text size={13} leading="normal" color="muted" style={styles.previous}>
           {formatMoney(previous)}
         </Text>
         <Text size={13} leading="normal" color="secondary">
           {isAr ? "  ←  " : "  →  "}
         </Text>
-        <Text
-          size={15}
-          weight="semibold"
-          leading="tight"
-          color="brand"
-        >
+        <Text size={15} weight="semibold" leading="tight" color="brand">
           {formatMoney(next)}
         </Text>
         <Text size={13} leading="normal" style={a.ml_4}>
