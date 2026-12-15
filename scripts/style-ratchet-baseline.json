@@ -21,7 +21,7 @@
   "totals": {
     "className": 0,
     "px": 127,
-    "legacy": 27,
+    "legacy": 28,
     "familySystem": 0,
     "colorLiteral": 50,
     "thinLine": 0,
@@ -35,7 +35,7 @@
   "directories": {
     "src": {
       "px": 127,
-      "legacy": 27,
+      "legacy": 28,
       "colorLiteral": 50,
       "bridge": 1
     },
@@ -124,7 +124,7 @@
     },
     "src/screens": {
       "px": 93,
-      "legacy": 15,
+      "legacy": 16,
       "colorLiteral": 27
     },
     "src/screens/PickAddressScreen": {
@@ -137,7 +137,7 @@
     },
     "src/screens/dashboardScreens": {
       "px": 87,
-      "legacy": 15,
+      "legacy": 16,
       "colorLiteral": 26
     },
     "src/screens/dashboardScreens/AddNewAddressScreen": {
@@ -241,7 +241,7 @@
     },
     "src/screens/dashboardScreens/TalabatiScreen": {
       "px": 4,
-      "legacy": 3,
+      "legacy": 4,
       "colorLiteral": 2
     },
     "src/screens/dashboardScreens/TapplyAIScreen": {
@@ -460,7 +460,7 @@
     },
     "src/screens/dashboardScreens/TalabatiScreen/TalabatiScreen.tsx": {
       "px": 4,
-      "legacy": 3,
+      "legacy": 4,
       "colorLiteral": 1
     },
     "src/screens/dashboardScreens/TalabatiScreen/styles.ts": {
