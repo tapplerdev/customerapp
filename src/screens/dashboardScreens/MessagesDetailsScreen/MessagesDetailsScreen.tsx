@@ -1227,6 +1227,7 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
                 a.items_center,
                 a.justify_center,
                 a.px_6,
+                styles.dotsPull,
               ]}
               hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
             >
@@ -1357,7 +1358,7 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
               style={[
                 a.flex_row,
                 a.items_center,
-                a.px_14,
+                a.px_16,
                 a.py_10,
                 styles.row6,
               ]}

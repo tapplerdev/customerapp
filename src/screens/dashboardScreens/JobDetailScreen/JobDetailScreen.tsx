@@ -849,14 +849,14 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
           onBack={handleGoBack}
           right={
             <DmView
-              style={[styles.iconWrap, a.items_center, a.justify_center]}
+              style={[styles.iconWrap, a.items_end, a.justify_center]}
               hitSlop={HIT_SLOP_DEFAULT}
               onPress={() => {
                 setMenuVisible(true)
                 prefetchJobDetails(jobId, { ifOlderThan: 60 })
               }}
             >
-              <DmView style={a.flex_row}>
+              <DmView style={[a.flex_row, styles.dotsPull]}>
                 <DmView style={styles.box3} />
                 <DmView style={styles.box3} />
                 <DmView style={styles.box3} />

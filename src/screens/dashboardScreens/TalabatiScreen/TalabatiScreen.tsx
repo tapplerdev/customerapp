@@ -389,7 +389,8 @@ const TalabatiScreen: React.FC = () => {
   )
 
   return (
-    <SafeAreaView style={[a.flex_1, styles.safeArea]}>
+    // Top only: the tab bar under the list pays the bottom inset.
+    <SafeAreaView edges={["top"]} style={[a.flex_1, styles.safeArea]}>
       {/* Header: 56 tall in both languages, as a stack header's bar */}
       <DmView style={[a.px_16, a.py_12]}>
         <Text

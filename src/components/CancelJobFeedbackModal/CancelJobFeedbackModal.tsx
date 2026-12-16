@@ -55,8 +55,6 @@ const CancelJobFeedbackModal: React.FC<Props> = ({
       onClose={onClose}
       preventBackdropPressable={cancel.isSubmitting}
       onBackButtonPress={close}
-      // Centred, so the card is sized to its content, up to the pop-up width.
-      modalStyle={a.items_center}
       /*
        * The reason field is MULTILINE, so its return key inserts a newline
        * rather than dismissing, and Submit sits directly beneath it — so
@@ -74,10 +72,8 @@ const CancelJobFeedbackModal: React.FC<Props> = ({
        */
       avoidKeyboard
     >
-      {/* Unstyled on purpose: centred by the frame and sized to its content,
-          with the card's self-stretch filling only this box. That is the
-          width the card had under react-native-modal, which applied the
-          centring to both of its own wrappers. */}
+      {/* Stretched across the pop-up's column, so the card is the standard
+          pop-up width in both languages. */}
       <DmView>
         <DmView style={styles.box}>
           {/* Close X — outside modal card */}

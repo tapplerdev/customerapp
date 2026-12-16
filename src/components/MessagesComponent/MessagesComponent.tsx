@@ -143,12 +143,7 @@ const MessagesComponent: React.FC<Props> = React.memo(
                 >
                   {proName}
                 </Text>
-                <Text
-                  size={11}
-                  leading="tight"
-                  color="tertiary"
-                  style={styles.text}
-                >
+                <Text size={11} leading="tight" color="tertiary">
                   {formatTime(lastMessage?.createdAt || chat.createdAt)}
                 </Text>
               </DmView>

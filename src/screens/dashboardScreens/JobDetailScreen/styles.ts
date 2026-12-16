@@ -98,6 +98,9 @@ export default StyleSheet.create({
   // The chevron's ink sits 8 inside its box: pulled back 8 it is on the 16
   // gutter, as ScreenHeader draws it (the loading skeleton's bar).
   chevronWrap: { marginStart: -8 },
+  // The dots sit at the end of their 32 box; the last dot's 1 margin is
+  // given back, so the ink ends on the 16 gutter.
+  dotsPull: { marginEnd: -1 },
   box3: {
     backgroundColor: colors.black,
     borderTopLeftRadius: 9999,

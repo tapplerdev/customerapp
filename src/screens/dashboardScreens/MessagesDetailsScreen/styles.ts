@@ -293,6 +293,11 @@ export default StyleSheet.create({
   row2: {
     height: 30,
   },
+  // The dots' 6 of tap padding and the last dot's 2 margin, given back at
+  // the end: the ink ends on the 16 gutter.
+  dotsPull: {
+    marginEnd: -8,
+  },
   box5: {
     backgroundColor: colors.black,
     borderTopLeftRadius: 9999,

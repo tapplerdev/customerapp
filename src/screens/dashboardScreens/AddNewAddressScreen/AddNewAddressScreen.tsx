@@ -11,6 +11,7 @@ import { takeFontStyles } from "@tappler/shared/src/helpers/helpers"
 import { AppKeyboardAwareScrollView } from "components/scroll"
 import { Divider, Text, Button, a, px, GUTTER } from "@tappler/shared/src/ds"
 import { ScreenHeader } from "@tappler/shared/src/ds/ScreenHeader"
+import { useBottomSpace } from "@tappler/shared/src/hooks/useBottomSpace"
 import styles from "./styles"
 
 const disabledLookSubtleInverse = {
@@ -30,6 +31,7 @@ const PLACE_TYPES = [
 const AddNewAddressScreen: React.FC<Props> = ({ route, navigation }) => {
   const { t, i18n } = useTranslation()
   const isAr = i18n.language === "ar"
+  const bottom = useBottomSpace()
   const params = route.params
 
   const [createAddress] = useCreateCustomerAddressMutation()
@@ -252,8 +254,9 @@ const AddNewAddressScreen: React.FC<Props> = ({ route, navigation }) => {
 
         {/* Spacer + Add Address Button */}
         <DmView style={a.flex_1} />
-        {/* A centred column, 16 inside the fields on each side. */}
-        <DmView style={[a.px_16, a.pb_40]}>
+        {/* A centred column, 16 inside the fields on each side, pinned: it
+            ends at the bottom inset (the bottom-inset standard). */}
+        <DmView style={[a.px_16, { paddingBottom: bottom.footer }]}>
           <Button
             onPress={handleAddAddress}
             size="sm"

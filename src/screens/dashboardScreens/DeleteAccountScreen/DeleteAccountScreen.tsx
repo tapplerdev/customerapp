@@ -12,12 +12,14 @@ import { takeFontStyles } from "@tappler/shared/src/helpers/helpers"
 import { AppKeyboardAwareScrollView } from "components/scroll"
 import { Divider, Text, Button, a, px } from "@tappler/shared/src/ds"
 import { ScreenHeader } from "@tappler/shared/src/ds/ScreenHeader"
+import { useBottomSpace } from "@tappler/shared/src/hooks/useBottomSpace"
 import styles from "./styles"
 
 type Props = RootStackScreenProps<"DeleteAccountScreen">
 
 const DeleteAccountScreen: React.FC<Props> = () => {
   const { t, i18n } = useTranslation()
+  const bottom = useBottomSpace()
   const isAr = i18n.language === "ar"
 
   const [reason, setReason] = useState("")
@@ -81,8 +83,9 @@ const DeleteAccountScreen: React.FC<Props> = () => {
           {/* Spacer */}
           <DmView style={a.flex_1} />
 
-          {/* Delete button */}
-          <DmView style={a.pb_40}>
+          {/* Delete button, pinned: it ends at the bottom inset (the
+              bottom-inset standard) */}
+          <DmView style={{ paddingBottom: bottom.footer }}>
             <Button
               onPress={() => setModalVisible(true)}
               size="sm"

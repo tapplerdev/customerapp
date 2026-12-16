@@ -33,9 +33,6 @@ export default StyleSheet.create({
     borderBottomLeftRadius: 9999,
     backgroundColor: colors.red,
   },
-  text: {
-    marginRight: 6,
-  },
   textWrap2: {
     backgroundColor: colors.red,
     borderTopLeftRadius: 9999,

@@ -54,11 +54,10 @@ const AccountMenuItem: React.FC<Props> = ({
 
         {accessory === "chevron" && (
           <DmView
-            style={
-              I18nManager.isRTL
-                ? { transform: [{ rotate: "180deg" }] }
-                : undefined
-            }
+            style={[
+              styles.chevronPull,
+              I18nManager.isRTL && styles.chevronFlip,
+            ]}
           >
             <ChevronRightIcon width={18} height={18} color={colors.grey20} />
           </DmView>
