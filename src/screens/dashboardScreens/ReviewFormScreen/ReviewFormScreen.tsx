@@ -357,7 +357,7 @@ const ReviewFormScreen: React.FC<Props> = ({ route, navigation }) => {
           </DmView>
 
           {/* Submit button: a centred column 20 inside the fields on each
-              side, as before. */}
+              side. */}
           <DmView style={[a.px_20, a.mt_30]}>
             <Button
               title={t("submit_review")}

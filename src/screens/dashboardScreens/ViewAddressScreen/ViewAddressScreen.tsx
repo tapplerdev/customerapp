@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState } from "react"
+import React, { useRef, useState } from "react"
 import { DmView } from "@tappler/shared/src/components/UI"
 import { MainModal } from "@tappler/shared/src/components"
 import { useTranslation } from "react-i18next"
@@ -29,10 +29,6 @@ const ViewAddressScreen: React.FC<Props> = ({ route, navigation }) => {
   // Set once the address is gone: the card's hide then takes the screen back.
   const deletedRef = useRef(false)
 
-  const onGoBack = useCallback(() => {
-    navigation.goBack()
-  }, [navigation])
-
   // The confirm rule: Yes keeps the card up with its dots until the delete
   // settles. Then the card closes; a success goes back once it has gone (its
   // onModalHide), and a failure opens the error card, which the pop-up slot
@@ -58,7 +54,6 @@ const ViewAddressScreen: React.FC<Props> = ({ route, navigation }) => {
     <SafeAreaView edges={["top"]} style={[a.flex_1, styles.safeArea]}>
       <ScreenHeader
         title={name}
-        onBack={onGoBack}
         right={
           <DmView
             onPress={() => setDeleteModalVisible(true)}

@@ -16,9 +16,8 @@ import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view
  *
  * RN defaults alwaysBounceVertical to TRUE on vertical scroll views, so a screen
  * whose content fits still bounces under the finger with nothing to reveal —
- * which reads as the page being loose rather than as a fixed layout. Pass 2
- * also turns off the end-of-list bounce (`bounces`), which these wrappers kept
- * until then.
+ * which reads as the page being loose rather than as a fixed layout. The
+ * end-of-list bounce (`bounces`) is off too.
  *
  * WHY THIS IS A WRAPPER AND NOT ONE ASSIGNMENT IN index.js
  * -------------------------------------------------------
@@ -85,8 +84,7 @@ import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view
  *
  * PULL-TO-REFRESH IS THE EXCEPTION. RefreshControl needs the bounce to reveal its
  * spinner, so overscroll() keeps it on any list that can refresh, even one short
- * enough to fit. (TalabatiScreen and NotificationsScreen also pass
- * alwaysBounceVertical themselves, from before this rule; it asks for the same.)
+ * enough to fit.
  */
 type OverscrollProps = Pick<
   ScrollViewProps,

@@ -496,12 +496,6 @@ const TalabatiScreen: React.FC = () => {
             keyExtractor={(item) => String(item.id)}
             contentContainerStyle={{ paddingBottom: 20 }}
             showsVerticalScrollIndicator={false}
-            // Opts back OUT of the app-wide alwaysBounceVertical:false default
-            // (components/scroll). Pull-to-refresh works by pulling PAST the
-            // top, so with the bounce suppressed a customer with only one or two orders —
-            // a list short enough to fit the screen — would have nothing to pull
-            // and no way to refresh at all.
-            alwaysBounceVertical
             viewabilityConfig={viewabilityConfig}
             onViewableItemsChanged={onViewableItemsChanged}
             refreshControl={

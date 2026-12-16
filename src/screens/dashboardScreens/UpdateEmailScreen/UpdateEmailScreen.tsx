@@ -174,7 +174,7 @@ const UpdateEmailScreen: React.FC<Props> = ({ navigation }) => {
         </DmView>
 
         {/* Change Email Button */}
-        {/* A centred column, 16 inside the fields on each side, as before. */}
+        {/* A centred column, 16 inside the fields on each side. */}
         <DmView style={[a.px_16, a.mt_32]}>
           <Button
             onPress={handleSave}

@@ -57,13 +57,9 @@ const MySavedAddressesScreen: React.FC<Props> = ({ route, navigation }) => {
     navigation.navigate("PickAddressScreen", { openerKey: route.key })
   }, [navigation, route.key])
 
-  const onGoBack = useCallback(() => {
-    navigation.goBack()
-  }, [navigation])
-
   return (
     <SafeAreaView edges={["top"]} style={[a.flex_1, styles.safeArea]}>
-      <ScreenHeader title={t("my_saved_addresses")} onBack={onGoBack} />
+      <ScreenHeader title={t("my_saved_addresses")} />
       <Divider color={colors.grey19} />
 
       <AppScrollView

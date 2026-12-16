@@ -218,11 +218,6 @@ const NotificationsScreen: React.FC<Props> = ({ navigation }) => {
                 : { paddingBottom: 20 }
             }
             showsVerticalScrollIndicator={false}
-            // Opts back OUT of the app-wide alwaysBounceVertical:false default
-            // (components/scroll). Pull-to-refresh works by pulling PAST the
-            // top, so with the bounce suppressed an empty or near-empty notification list
-            // would have nothing to pull and no way to refresh at all.
-            alwaysBounceVertical
             refreshControl={
               <RefreshControl
                 refreshing={isPullRefreshing}

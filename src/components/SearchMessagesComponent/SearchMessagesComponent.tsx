@@ -33,8 +33,8 @@ const SearchMessagesComponent: React.FC<Props> = ({
             isAnimText={false}
             Icon={<SearchIcon />}
             height={39}
-            // The grey box carries the shadow (its fill is the background a
-            // shadow needs), as the old strip drew it on iOS.
+            // The grey box carries the shadow: its fill is the background a
+            // shadow needs.
             containerStyle={[styles.containerContainer, shadow.raised]}
             inputType={{ size: 15, arabicLeading: px(19) }}
             value={searchText}

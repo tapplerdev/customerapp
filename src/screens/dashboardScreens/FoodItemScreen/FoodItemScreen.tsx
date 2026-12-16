@@ -404,7 +404,7 @@ const FoodItemScreen: React.FC<Props> = ({ route, navigation }) => {
           a.px_16,
           shadow.bar,
           // A footer bar: it ends 12 above the home indicator (the
-          // bottom-inset standard), not at the old max(inset, 45).
+          // bottom-inset standard).
           { paddingBottom: bottom.footerBar },
         ]}
       >

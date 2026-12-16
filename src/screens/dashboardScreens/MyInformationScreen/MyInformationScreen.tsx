@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from "react"
+import React, { useMemo, useState } from "react"
 import { TextInput } from "react-native"
 import { DmChecbox, DmView } from "@tappler/shared/src/components/UI"
 import { useTranslation } from "react-i18next"
@@ -46,10 +46,6 @@ const MyInformationScreen: React.FC<Props> = ({ navigation }) => {
     )
   }, [firstName, lastName, gender, user])
 
-  const onGoBack = useCallback(() => {
-    navigation.goBack()
-  }, [navigation])
-
   const handleSave = async () => {
     try {
       await updateCustomer({ firstName, lastName, gender }).unwrap()
@@ -62,7 +58,7 @@ const MyInformationScreen: React.FC<Props> = ({ navigation }) => {
 
   return (
     <SafeAreaView edges={["top"]} style={[a.flex_1, styles.safeArea]}>
-      <ScreenHeader title={t("my_information")} onBack={onGoBack} />
+      <ScreenHeader title={t("my_information")} />
       <Divider color={colors.grey19} />
 
       <AppScrollView

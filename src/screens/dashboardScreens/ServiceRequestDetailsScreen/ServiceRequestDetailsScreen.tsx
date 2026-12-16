@@ -263,10 +263,6 @@ const ServiceRequestDetailsScreen: React.FC<Props> = ({
     })
   }
 
-  const handleBack = () => {
-    navigation.goBack()
-  }
-
   const handleClose = () => {
     // Pop all the way back to ProsListingScreen
     navigation.popToTop()
@@ -370,7 +366,6 @@ const ServiceRequestDetailsScreen: React.FC<Props> = ({
       {/* Header */}
       <ScreenHeader
         title={t("details")}
-        onBack={handleBack}
         right={
           <DmView
             style={[

@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from "react"
+import React, { useState } from "react"
 import { TextInput } from "react-native"
 import { DmView } from "@tappler/shared/src/components/UI"
 import { MainModal } from "@tappler/shared/src/components"
@@ -16,20 +16,16 @@ import styles from "./styles"
 
 type Props = RootStackScreenProps<"DeleteAccountScreen">
 
-const DeleteAccountScreen: React.FC<Props> = ({ navigation }) => {
+const DeleteAccountScreen: React.FC<Props> = () => {
   const { t, i18n } = useTranslation()
   const isAr = i18n.language === "ar"
 
   const [reason, setReason] = useState("")
   const [isModalVisible, setModalVisible] = useState(false)
 
-  const onGoBack = useCallback(() => {
-    navigation.goBack()
-  }, [navigation])
-
   return (
     <SafeAreaView edges={["top"]} style={[a.flex_1, styles.safeArea]}>
-      <ScreenHeader title={t("delete_account")} onBack={onGoBack} />
+      <ScreenHeader title={t("delete_account")} />
       <Divider color={colors.grey19} />
 
       {/*

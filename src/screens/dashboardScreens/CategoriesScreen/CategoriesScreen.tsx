@@ -18,13 +18,7 @@ import SearchIcon from "assets/icons/search-red.svg"
 import CloseIcon from "@tappler/shared/src/assets/icons/close.svg"
 import { useServiceAddressFlow } from "hooks/useServiceAddressFlow"
 import { AppFlatList } from "components/scroll"
-import {
-  Divider,
-  Text,
-  a,
-  arabicLineHeight,
-  shadow,
-} from "@tappler/shared/src/ds"
+import { Divider, Text, a, shadow, textStyle } from "@tappler/shared/src/ds"
 import styles from "./styles"
 
 type Props = RootStackScreenProps<"CategoriesScreen">
@@ -146,9 +140,14 @@ const CategoriesScreen: React.FC<Props> = ({ navigation }) => {
     )
   }
 
-  // A row: the taller of its 12 tight line (taller in Arabic) and the 16pt
-  // chevron, 18 above and below, 1 divider
-  const rowLine = isAr ? arabicLineHeight(15, 12) : 15
+  // A row: the taller of its name's line (12 medium tight, as the row draws
+  // it) and the 16pt chevron, 18 above and below, 1 divider
+  const rowLine = textStyle(
+    isAr ? "ar" : "en",
+    12,
+    "medium",
+    "tight"
+  ).lineHeight
   const rowLength = Math.max(rowLine, 16) + 36 + 1
 
   // Skeleton rows shown on initial load and while a search round-trips
