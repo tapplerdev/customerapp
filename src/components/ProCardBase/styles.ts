@@ -1,22 +1,18 @@
 import { StyleSheet } from "react-native"
 import colors from "@tappler/shared/src/styles/colors"
 import { TRUST_STICKER_GAP } from "@tappler/shared/src/constants/trustSticker"
-import { RULE_WEIGHT } from "@tappler/shared/src/ds"
+import { RULE_WEIGHT, color, shadow } from "@tappler/shared/src/ds"
 
 export default StyleSheet.create({
   cardShadow: {
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.15,
-    shadowRadius: 10,
-    elevation: 6,
+    ...shadow.card,
     borderWidth: RULE_WEIGHT,
-    borderColor: "#B7B7B7",
+    borderColor: color.text.disabled,
   },
   profilePhoto: { width: 85, height: 85 },
   featuredBadgeBorder: {
     borderWidth: RULE_WEIGHT,
-    borderColor: "#707070",
+    borderColor: color.text.secondary,
   },
   offerBadgeBorder: {
     borderWidth: RULE_WEIGHT,
@@ -30,7 +26,7 @@ export default StyleSheet.create({
     borderBottomWidth: 8,
     borderLeftColor: "transparent",
     borderRightColor: "transparent",
-    borderBottomColor: "#707070",
+    borderBottomColor: color.text.secondary,
   },
   triangleInnerWrap: { marginTop: -1 },
   triangleInner: {
@@ -43,20 +39,20 @@ export default StyleSheet.create({
     borderBottomWidth: 7,
     borderLeftColor: "transparent",
     borderRightColor: "transparent",
-    borderBottomColor: "#E4E4E4",
+    borderBottomColor: color.text.disabledOutline,
     zIndex: 1,
   },
   notesBubble: {
-    backgroundColor: "#E4E4E4",
+    backgroundColor: color.surface.disabledLegacy,
     borderWidth: RULE_WEIGHT,
-    borderColor: "#707070",
+    borderColor: color.text.secondary,
   },
+  // The wrapper carries the shadow, so it takes the button's corners (r10)
+  // and a background: a boxShadow follows its own box, not the child's.
   buttonShadow: {
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
+    ...shadow.raised,
+    backgroundColor: color.surface.screen,
+    borderRadius: 10,
   },
   italic: { fontStyle: "italic" },
   container: {
@@ -65,9 +61,9 @@ export default StyleSheet.create({
     borderTopRightRadius: 20,
     borderBottomRightRadius: 20,
     borderBottomLeftRadius: 20,
-    paddingLeft: 15,
-    paddingRight: 15,
-    paddingTop: 15,
+    paddingLeft: 16,
+    paddingRight: 16,
+    paddingTop: 16,
   },
   box: {
     width: 85,
@@ -93,8 +89,8 @@ export default StyleSheet.create({
     textTransform: "uppercase",
   },
   offerAmountWrap: {
-    paddingTop: 3,
-    paddingBottom: 3,
+    paddingTop: 4,
+    paddingBottom: 4,
   },
   textWrap: {
     top: -8,

@@ -15,10 +15,10 @@ import CalendarTimePicker, {
   isAnyTimeSlot,
 } from "components/CalendarTimePicker/CalendarTimePicker"
 
-import CheckmarkIcon from "assets/icons/check-mark.svg"
+import CheckmarkIcon from "@tappler/shared/src/assets/icons/check-mark.svg"
 import styles from "./styles"
 import { AppScrollView } from "components/scroll"
-import { Text, a as atoms } from "@tappler/shared/src/ds"
+import { Text, a as atoms, color } from "@tappler/shared/src/ds"
 
 interface Props {
   item: ServiceQuestionType
@@ -460,11 +460,15 @@ const QuestionComponent: React.FC<Props> = ({
                   !hideBorders && styles.containerNotHideBorders,
                 ]}
               >
-                <Text size={13} leading="legacy" style={atoms.flex_1}>
+                <Text size={13} leading="loose" style={atoms.flex_1}>
                   {getOptionLabel(opt)}
                 </Text>
                 {isOptionSelected(opt) && (
-                  <CheckmarkIcon width={20} height={20} fill="#CC0000" />
+                  <CheckmarkIcon
+                    width={20}
+                    height={20}
+                    fill={color.brand.primary}
+                  />
                 )}
               </DmView>
             ))}
@@ -525,7 +529,7 @@ const QuestionComponent: React.FC<Props> = ({
   }
 
   return (
-    <DmView style={[styles.container, atoms.px_14]}>
+    <DmView style={[styles.container, atoms.px_16]}>
       {(item.type === "oneChoice" || item.type === "multipleChoice") && (
         <>
           <Text

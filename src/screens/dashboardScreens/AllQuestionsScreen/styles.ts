@@ -47,7 +47,7 @@ export default StyleSheet.create({
     backgroundColor: colors.red,
   },
   buttonWrap: {
-    paddingTop: 17,
+    paddingTop: 18,
     backgroundColor: colors.white,
   },
 })

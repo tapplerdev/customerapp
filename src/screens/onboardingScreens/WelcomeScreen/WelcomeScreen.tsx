@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react"
 
 // Components
 import { DmView } from "@tappler/shared/src/components/UI"
-import LegacyText from "@tappler/shared/src/components/LegacyText"
 import { SafeAreaView } from "react-native-safe-area-context"
 import RNRestart from "react-native-restart"
 
@@ -98,16 +97,18 @@ const WelcomeScreen: React.FC<Props> = () => {
               title="عربي"
             />
           </DmView>
-          <LegacyText
-            family="system"
-            arabicLeading={px(22)}
+          <Text
+            size={13}
+            leading={px(22)}
+            align="center"
+            family="arabic"
             style={styles.arabicNote}
           >
             يمكنك تغيير اللغة في أي وقت بالذهاب الى "الإعدادات"
-          </LegacyText>
+          </Text>
           <Text
             size={12}
-            leading="legacy"
+            leading="tight"
             align="center"
             family="latin"
             style={[a.mt_10, styles.text2]}

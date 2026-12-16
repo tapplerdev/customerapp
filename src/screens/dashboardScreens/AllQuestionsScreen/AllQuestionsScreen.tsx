@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useState, useRef } from "react"
-import { StyleSheet } from "react-native"
 import type { ScrollView } from "react-native"
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import { useTranslation } from "react-i18next"
@@ -20,9 +19,9 @@ import NativeSheet from "@tappler/shared/src/components/NativeSheet/NativeSheet"
 import { useFullSheetHeight } from "@tappler/shared/src/components/NativeSheet/useFullSheetHeight"
 import { useKeyboardInset } from "@tappler/shared/src/hooks/useKeyboardInset"
 
-import CloseIcon from "assets/icons/close.svg"
+import CloseIcon from "@tappler/shared/src/assets/icons/close.svg"
 import { AppScrollView } from "components/scroll"
-import { Text, Button, a as atoms, px } from "@tappler/shared/src/ds"
+import { Text, Button, a as atoms, px, shadow } from "@tappler/shared/src/ds"
 import dsStyles from "./styles"
 
 const PLACE_OF_SERVICE_LABELS: Record<string, string> = {
@@ -201,7 +200,7 @@ const AllQuestionsContent: React.FC<ContentProps> = ({
     >
       {/* Header */}
       <DmView
-        style={[atoms.items_center, atoms.pt_16, atoms.pb_12, atoms.px_20]}
+        style={[atoms.items_center, atoms.pt_16, atoms.pb_12, atoms.px_16]}
       >
         <DmView
           style={[
@@ -212,7 +211,7 @@ const AllQuestionsContent: React.FC<ContentProps> = ({
           ]}
         >
           <DmView style={atoms.flex_1} />
-          <Text size={16} weight="bold">
+          <Text size={16} weight="semibold">
             {t("job_details")}
           </Text>
           <DmView style={[atoms.flex_1, atoms.items_end]}>
@@ -241,7 +240,7 @@ const AllQuestionsContent: React.FC<ContentProps> = ({
         keyboardShouldPersistTaps="handled"
       >
         {/* Category name + subtitle */}
-        <DmView style={[atoms.px_24, atoms.pt_20, atoms.pb_16]}>
+        <DmView style={[atoms.px_16, atoms.pt_20, atoms.pb_16]}>
           <Text size={20} weight="bold" leading="tight">
             {categoryName}
           </Text>
@@ -253,8 +252,8 @@ const AllQuestionsContent: React.FC<ContentProps> = ({
         {/* Place of service question */}
         {placeOfServiceOptions.length > 1 && (
           <>
-            <DmView style={[atoms.mx_24, dsStyles.box]} />
-            <DmView style={[atoms.px_24, atoms.pt_20, atoms.pb_8]}>
+            <DmView style={[atoms.mx_16, dsStyles.box]} />
+            <DmView style={[atoms.px_16, atoms.pt_20, atoms.pb_8]}>
               <Text size={15} weight="bold" leading="tight" style={atoms.mb_14}>
                 {t("how_do_you_want_service")}
               </Text>
@@ -297,8 +296,8 @@ const AllQuestionsContent: React.FC<ContentProps> = ({
         {/* Which venue, while the request is at a fixed location */}
         {showsVenues && (
           <>
-            <DmView style={[atoms.mx_24, dsStyles.box]} />
-            <DmView style={[atoms.px_24, atoms.pt_20, atoms.pb_8]}>
+            <DmView style={[atoms.mx_16, dsStyles.box]} />
+            <DmView style={[atoms.px_16, atoms.pt_20, atoms.pb_8]}>
               <Text size={15} weight="bold" leading="tight" style={atoms.mb_14}>
                 {t("where_do_you_need_service")}
               </Text>
@@ -340,25 +339,24 @@ const AllQuestionsContent: React.FC<ContentProps> = ({
         {/* All customer questions */}
         {allQuestions.map((question) => (
           <React.Fragment key={`${question.id}-${resetKey}`}>
-            <DmView style={[atoms.mx_24, dsStyles.box]} />
+            <DmView style={[atoms.mx_16, dsStyles.box]} />
+            {/* QuestionComponent pads itself to the 16 gutter */}
             <DmView style={[atoms.pt_20, atoms.pb_4]}>
-              <DmView style={atoms.px_10}>
-                <QuestionComponent
-                  item={question}
-                  onChangeAnswer={handleChangeAnswer}
-                  answers={answers}
-                  hideBorders
-                  compact
-                  allQuestions={allQuestions}
-                />
-              </DmView>
+              <QuestionComponent
+                item={question}
+                onChangeAnswer={handleChangeAnswer}
+                answers={answers}
+                hideBorders
+                compact
+                allQuestions={allQuestions}
+              />
             </DmView>
           </React.Fragment>
         ))}
 
         {/* Reset at bottom */}
-        <DmView style={[atoms.mx_24, dsStyles.box, atoms.mt_8]} />
-        <DmView onPress={handleResetAll} style={[atoms.px_24, atoms.py_16]}>
+        <DmView style={[atoms.mx_16, dsStyles.box, atoms.mt_8]} />
+        <DmView onPress={handleResetAll} style={[atoms.px_16, atoms.py_16]}>
           <Text size={14} weight="semibold" color="brand">
             {t("reset_all")}
           </Text>
@@ -370,7 +368,7 @@ const AllQuestionsContent: React.FC<ContentProps> = ({
         style={[
           atoms.px_16,
           dsStyles.buttonWrap,
-          styles.buttonShadow,
+          shadow.bar,
           { paddingBottom: insets.bottom + 16 },
         ]}
       >
@@ -385,16 +383,6 @@ const AllQuestionsContent: React.FC<ContentProps> = ({
     </SafeAreaView>
   )
 }
-
-const styles = StyleSheet.create({
-  buttonShadow: {
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: -3 },
-    shadowOpacity: 0.08,
-    shadowRadius: 4,
-    elevation: 5,
-  },
-})
 
 /**
  * The job-details editor, inside the native push-back sheet — both platforms.

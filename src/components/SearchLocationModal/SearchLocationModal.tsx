@@ -18,11 +18,11 @@ import { useGetServicesQuery } from "services/api"
 import { ServiceCategoryType } from "types/cms"
 
 import SearchIcon from "assets/icons/search-black.svg"
-import LocationRedIcon from "assets/icons/location-red.svg"
-import CloseIcon from "assets/icons/close.svg"
+import LocationRedIcon from "@tappler/shared/src/assets/icons/location-red.svg"
+import CloseIcon from "@tappler/shared/src/assets/icons/close.svg"
 import SkeletonLoader from "components/SkeletonLoader/SkeletonLoader"
 import { AppFlatList } from "components/scroll"
-import { RULE_WEIGHT, Text, a } from "@tappler/shared/src/ds"
+import { RULE_WEIGHT, Text, a, shadow } from "@tappler/shared/src/ds"
 import styles from "./styles"
 
 type FlatCategory = ServiceCategoryType & {
@@ -192,7 +192,7 @@ const SearchLocationModal: React.FC<SearchLocationModalProps> = ({
       <>
         <DmView
           onPress={() => handleSelectCategory(item)}
-          style={[a.px_24, a.py_14]}
+          style={[a.px_20, a.py_14]}
         >
           <Text size={14} weight="medium">
             {name}
@@ -201,7 +201,7 @@ const SearchLocationModal: React.FC<SearchLocationModalProps> = ({
             {parentName}
           </Text>
         </DmView>
-        <DmView style={[a.ml_24, styles.box]} />
+        <DmView style={[a.ml_20, styles.box]} />
       </>
     )
   }
@@ -321,7 +321,7 @@ const SearchLocationModal: React.FC<SearchLocationModalProps> = ({
       {isFetching && !hasData ? (
         <DmView>
           {[64, 46, 72, 55, 38, 60].map((w, i) => (
-            <DmView key={i} style={[a.px_24, a.py_14, styles.container]}>
+            <DmView key={i} style={[a.px_20, a.py_14, styles.container]}>
               <SkeletonLoader width={`${w}%`} height={15} borderRadius={4} />
               <DmView style={a.mt_6}>
                 <SkeletonLoader
@@ -413,12 +413,7 @@ const modalStyles = StyleSheet.create({
    * header rule), so Android gets the same separation with nothing above it.
    */
   inputsContainer: Platform.select({
-    ios: {
-      shadowColor: "#000",
-      shadowOffset: { width: 0, height: 3 },
-      shadowOpacity: 0.08,
-      shadowRadius: 4,
-    },
+    ios: { ...shadow.raised },
     default: {
       borderBottomWidth: RULE_WEIGHT,
       borderBottomColor: colors.grey19,
@@ -427,11 +422,7 @@ const modalStyles = StyleSheet.create({
   inputBorder: {
     borderWidth: 1,
     borderColor: "#E0E0E0",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.12,
-    shadowRadius: 4,
-    elevation: 3,
+    ...shadow.raised,
   },
 })
 

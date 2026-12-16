@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next"
 import { MainModal } from "@tappler/shared/src/components"
 import { DmChecbox, DmView } from "@tappler/shared/src/components/UI"
 import { ChatReportReason } from "types/chat"
-import CloseIcon from "assets/icons/close.svg"
+import CloseIcon from "@tappler/shared/src/assets/icons/close.svg"
 import { Text, Button, a, color } from "@tappler/shared/src/ds"
 import { HIT_SLOP_DEFAULT } from "@tappler/shared/src/styles/helpersStyles"
 import styles from "./styles"
@@ -91,91 +91,84 @@ const ReportModal: React.FC<Props> = ({
       onModalHide={handleModalHide}
       preventBackdropPressable={isSending}
       onBackButtonPress={isSending ? undefined : onClose}
-      modalStyle={[a.px_0, a.items_center]}
       // The note is multiline, so its return key can't dismiss the keyboard
       // that would cover Send.
       avoidKeyboard
     >
-      {/* Stretched, unlike the cancel card's box: the report's content is
-          short, and sized to it the card came out half the screen wide. */}
-      <DmView style={a.w_full}>
-        <DmView style={a.mx_24}>
-          <DmView style={[styles.card, a.px_20, a.pt_24, a.pb_20]}>
-            <DmView style={[a.flex_row, a.items_center]}>
-              <Text size={16} weight="bold" style={a.flex_1}>
-                {t("report_name", { name })}
-              </Text>
-              <DmView
-                onPress={onClose}
-                disabled={isSending}
-                hitSlop={HIT_SLOP_DEFAULT}
-                accessibilityRole="button"
-                accessibilityLabel={t("close")}
-                style={a.ml_12}
-              >
-                <CloseIcon width={13} height={13} />
-              </DmView>
-            </DmView>
+      <DmView style={[styles.card, a.px_20, a.pt_24, a.pb_20]}>
+        <DmView style={[a.flex_row, a.items_center]}>
+          <Text size={16} weight="semibold" style={a.flex_1}>
+            {t("report_name", { name })}
+          </Text>
+          <DmView
+            onPress={onClose}
+            disabled={isSending}
+            hitSlop={HIT_SLOP_DEFAULT}
+            accessibilityRole="button"
+            accessibilityLabel={t("close")}
+            style={a.ml_12}
+          >
+            <CloseIcon width={13} height={13} />
+          </DmView>
+        </DmView>
 
-            {/* The app's single-choice row, as the question flow draws it.
+        {/* The app's single-choice row, as the question flow draws it.
                 DmChecbox carries no role or checked state, so the row is
                 the radio a screen reader hears and it only draws here. */}
-            {(Object.keys(REASONS) as ChatReportReason[]).map((key) => (
-              <DmView
-                key={key}
-                onPress={() => setReason(key)}
-                accessibilityRole="radio"
-                accessibilityState={{ checked: reason === key }}
-                style={a.mt_12}
-              >
-                <DmChecbox
-                  variant="circle"
-                  isChecked={reason === key}
-                  title={t(REASONS[key])}
-                  textType={{ size: 13, leading: "normal", weight: "regular" }}
-                  textStyle={a.flex_1}
-                />
-              </DmView>
-            ))}
-
-            <TextInput
-              value={note}
-              onChangeText={setNote}
-              placeholder={t("report_note_placeholder")}
-              placeholderTextColor={color.text.placeholder}
-              maxLength={NOTE_MAX_LENGTH}
-              multiline
-              style={[a.mt_12, a.border_1, a.px_12, a.py_10, styles.note]}
+        {(Object.keys(REASONS) as ChatReportReason[]).map((key) => (
+          <DmView
+            key={key}
+            onPress={() => setReason(key)}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: reason === key }}
+            style={a.mt_12}
+          >
+            <DmChecbox
+              variant="circle"
+              isChecked={reason === key}
+              title={t(REASONS[key])}
+              textType={{ size: 13, leading: "normal", weight: "regular" }}
+              textStyle={a.flex_1}
             />
-
-            {canAlsoBlock && (
-              <DmView
-                onPress={() => setAlsoBlocking(!isAlsoBlocking)}
-                accessibilityRole="checkbox"
-                accessibilityState={{ checked: isAlsoBlocking }}
-                style={a.mt_12}
-              >
-                <DmChecbox
-                  variant="square"
-                  isChecked={isAlsoBlocking}
-                  title={t("also_block_name", { name })}
-                  textType={{ size: 13, leading: "normal" }}
-                />
-              </DmView>
-            )}
-
-            <DmView style={a.mt_16}>
-              <Button
-                title={t("send_report")}
-                onPress={handleSend}
-                disabled={!canSend}
-                isLoading={isSending}
-                size="sm"
-                label="sm"
-                labelWeight="semibold"
-              />
-            </DmView>
           </DmView>
+        ))}
+
+        <TextInput
+          value={note}
+          onChangeText={setNote}
+          placeholder={t("report_note_placeholder")}
+          placeholderTextColor={color.text.placeholder}
+          maxLength={NOTE_MAX_LENGTH}
+          multiline
+          style={[a.mt_12, a.border_1, a.px_12, a.py_10, styles.note]}
+        />
+
+        {canAlsoBlock && (
+          <DmView
+            onPress={() => setAlsoBlocking(!isAlsoBlocking)}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: isAlsoBlocking }}
+            style={a.mt_12}
+          >
+            <DmChecbox
+              variant="square"
+              isChecked={isAlsoBlocking}
+              title={t("also_block_name", { name })}
+              textType={{ size: 13, leading: "normal" }}
+            />
+          </DmView>
+        )}
+
+        <DmView style={a.mt_16}>
+          <Button
+            title={t("send_report")}
+            onPress={handleSend}
+            disabled={!canSend}
+            isLoading={isSending}
+            size="sm"
+            label="sm"
+            labelWeight="semibold"
+          />
         </DmView>
       </DmView>
     </MainModal>

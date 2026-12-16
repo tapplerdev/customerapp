@@ -8,12 +8,12 @@ import { HIT_SLOP_DEFAULT } from "@tappler/shared/src/styles/helpersStyles"
 import colors from "@tappler/shared/src/styles/colors"
 import { RootStackScreenProps } from "navigation/types"
 
-import CloseIcon from "assets/icons/close.svg"
+import CloseIcon from "@tappler/shared/src/assets/icons/close.svg"
 import LucideSend from "assets/icons/lucide-send.svg"
 import LucideBell from "assets/icons/lucide-bell.svg"
 import LucideMessage from "assets/icons/lucide-message-circle.svg"
 import LucideTag from "assets/icons/lucide-tag.svg"
-import { Text, a, px } from "@tappler/shared/src/ds"
+import { Text, a, color, px, shadow } from "@tappler/shared/src/ds"
 import dsStyles from "./styles"
 
 type Props = RootStackScreenProps<"AuthGateScreen">
@@ -86,7 +86,7 @@ const AuthGateScreen: React.FC<Props> = ({ navigation }) => {
 
       {/* Title + subtitle */}
       <DmView style={[a.items_center, a.px_20, a.mt_18]}>
-        <Text size={24} align="center" family="system">
+        <Text size={24} weight="bold" align="center">
           {t("almost_there")}
         </Text>
         <Text
@@ -102,7 +102,7 @@ const AuthGateScreen: React.FC<Props> = ({ navigation }) => {
       </DmView>
 
       {/* Value props */}
-      <DmView style={[a.px_22, a.mt_18]}>
+      <DmView style={[a.px_16, a.mt_18]}>
         {valueProps.map((vp, idx) => (
           <DmView key={idx} style={[a.flex_row, a.items_center, a.mb_14]}>
             <DmView
@@ -132,17 +132,17 @@ const AuthGateScreen: React.FC<Props> = ({ navigation }) => {
       <DmView style={a.flex_1} />
 
       {/* CTAs */}
-      <DmView style={[a.px_22, a.pb_16]}>
+      <DmView style={[a.px_16, a.pb_16]}>
         <DmView
           onPress={handleSignUp}
           style={[
             dsStyles.signUpWrap,
             a.items_center,
             a.justify_center,
-            styles.signUpShadow,
+            shadow.raised,
           ]}
         >
-          <Text size={16} weight="bold" leading="legacy" color="inverse">
+          <Text size={16} weight="bold" leading="tight" color="inverse">
             {t("sign_up")}
           </Text>
         </DmView>
@@ -156,7 +156,7 @@ const AuthGateScreen: React.FC<Props> = ({ navigation }) => {
             a.border_1,
           ]}
         >
-          <Text size={16} weight="bold" leading="legacy" color="brand">
+          <Text size={16} weight="bold" leading="tight" color="brand">
             {t("log_in")}
           </Text>
         </DmView>
@@ -166,7 +166,7 @@ const AuthGateScreen: React.FC<Props> = ({ navigation }) => {
           leading={px(18)}
           color="tertiary"
           align="center"
-          style={a.mt_14}
+          style={[a.mt_14, a.px_6]}
         >
           {t("terms_privacy_agreement")}
         </Text>
@@ -177,19 +177,12 @@ const AuthGateScreen: React.FC<Props> = ({ navigation }) => {
 
 const styles = StyleSheet.create({
   heroIcon: {
-    backgroundColor: "#FFF8F8",
+    backgroundColor: color.brand.tintFaint,
     borderWidth: 1,
-    borderColor: "#FFE6E6",
+    borderColor: color.brand.tint,
   },
   vpIcon: {
-    backgroundColor: "#FFF8F8",
-  },
-  signUpShadow: {
-    shadowColor: "#CC0000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 12,
-    elevation: 4,
+    backgroundColor: color.brand.tintFaint,
   },
 })
 

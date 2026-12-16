@@ -35,7 +35,7 @@ const AccountMenuItem: React.FC<Props> = ({
           a.flex_row,
           a.items_center,
           a.justify_between,
-          a.px_24,
+          a.px_16,
         ]}
       >
         <DmView style={[a.flex_row, a.items_center]}>
@@ -54,11 +54,10 @@ const AccountMenuItem: React.FC<Props> = ({
 
         {accessory === "chevron" && (
           <DmView
-            style={
-              I18nManager.isRTL
-                ? { transform: [{ rotate: "180deg" }] }
-                : undefined
-            }
+            style={[
+              styles.chevronPull,
+              I18nManager.isRTL && styles.chevronFlip,
+            ]}
           >
             <ChevronRightIcon width={18} height={18} color={colors.grey20} />
           </DmView>
@@ -71,7 +70,7 @@ const AccountMenuItem: React.FC<Props> = ({
       </DmView>
 
       {showSeparator && (
-        <DmView style={[a.border_b_1, styles.box, { marginEnd: 15 }]} />
+        <DmView style={[a.border_b_1, styles.box, { marginEnd: 16 }]} />
       )}
     </DmView>
   )

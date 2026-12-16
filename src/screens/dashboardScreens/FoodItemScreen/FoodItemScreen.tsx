@@ -29,11 +29,12 @@ import {
 // Styles & Assets
 import styles from "./styles"
 import colors from "@tappler/shared/src/styles/colors"
-import CloseIcon from "assets/icons/close.svg"
+import CloseIcon from "@tappler/shared/src/assets/icons/close.svg"
 import PlusIcon from "assets/icons/plus.svg"
 import MinusIcon from "assets/icons/minus.svg"
 import { AppScrollView } from "components/scroll"
-import { Text, Button, a, px } from "@tappler/shared/src/ds"
+import { useBottomSpace } from "@tappler/shared/src/hooks/useBottomSpace"
+import { Text, Button, a, px, shadow } from "@tappler/shared/src/ds"
 
 type Props = RootStackScreenProps<"FoodItemScreen">
 
@@ -57,6 +58,7 @@ const FoodItemScreen: React.FC<Props> = ({ route, navigation }) => {
 
   const { t } = useTranslation()
   const insets = useSafeAreaInsets()
+  const bottom = useBottomSpace()
   const dispatch = useDispatch()
 
   const { data: menu, isLoading } = useGetProMenuQuery({
@@ -290,7 +292,7 @@ const FoodItemScreen: React.FC<Props> = ({ route, navigation }) => {
         <Text
           size={16}
           weight="semibold"
-          leading="legacy"
+          leading="tight"
           color="tertiary"
           align="center"
         >
@@ -311,21 +313,14 @@ const FoodItemScreen: React.FC<Props> = ({ route, navigation }) => {
   const menuItemDiscounted = hasDiscount(menuItem)
 
   return (
-    <SafeAreaView
-      edges={["bottom"]}
-      style={[
-        a.flex_1,
-        styles.safeArea,
-        a.justify_between,
-        { paddingBottom: insets.bottom > 45 ? 0 : 45 - insets.bottom },
-      ]}
-    >
+    <DmView style={[a.flex_1, styles.safeArea, a.justify_between]}>
       <DmView
         style={[
           a.absolute,
           styles.iconWrap,
           a.items_center,
           a.justify_center,
+          shadow.raised,
           styles.closeButton,
           { top: (insets.top || 35) + 10 },
         ]}
@@ -345,7 +340,7 @@ const FoodItemScreen: React.FC<Props> = ({ route, navigation }) => {
             withSkeleton
           />
         </DmView>
-        <DmView style={a.px_14}>
+        <DmView style={a.px_16}>
           <Text size={18} weight="semibold" leading="tight" style={a.mt_16}>
             {menuItem.name}
           </Text>
@@ -380,7 +375,7 @@ const FoodItemScreen: React.FC<Props> = ({ route, navigation }) => {
           )}
         </DmView>
         {menuItem.isPreOrderOnly && (
-          <DmView style={[a.flex_row, a.items_center, styles.row, a.px_14]}>
+          <DmView style={[a.flex_row, a.items_center, styles.row, a.px_16]}>
             <Button
               title={t("pre_order")}
               size={px(20)}
@@ -399,11 +394,20 @@ const FoodItemScreen: React.FC<Props> = ({ route, navigation }) => {
             </Text>
           </DmView>
         )}
-        <DmView style={a.px_14}>
+        <DmView style={a.px_16}>
           {(menuItem.options || []).map(renderOption)}
         </DmView>
       </AppScrollView>
-      <DmView style={[styles.safeArea, a.px_28, styles.footerShadow]}>
+      <DmView
+        style={[
+          styles.safeArea,
+          a.px_16,
+          shadow.bar,
+          // A footer bar: it ends 12 above the home indicator (the
+          // bottom-inset standard).
+          { paddingBottom: bottom.footerBar },
+        ]}
+      >
         <DmView style={[a.mt_24, a.flex_row, a.items_center, a.justify_center]}>
           <DmView
             onPress={count > 1 ? () => setCount(count - 1) : undefined}
@@ -448,7 +452,7 @@ const FoodItemScreen: React.FC<Props> = ({ route, navigation }) => {
           />
         )}
       </DmView>
-    </SafeAreaView>
+    </DmView>
   )
 }
 

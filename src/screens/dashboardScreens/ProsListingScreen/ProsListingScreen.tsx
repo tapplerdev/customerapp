@@ -31,6 +31,7 @@ import colors from "@tappler/shared/src/styles/colors"
 import ProCard from "./components/ProCard"
 import TooltipComponent from "./components/TooltipComponent"
 import LoadingOverlay from "components/LoadingOverlay/LoadingOverlay"
+import { overscroll } from "components/scroll"
 import { useAfterTransition } from "@tappler/shared/src/hooks/useAfterTransition"
 import { useSearchImpressions } from "hooks/useSearchImpressions"
 import { questionFlowEventBus } from "events/questionFlowEventBus"
@@ -52,7 +53,14 @@ import FilterSlidersIcon from "assets/icons/filter-sliders.svg"
 import ErrorModal from "components/ErrorModal"
 import { asksVenue, listingPlace, pickedVenue } from "utils/fixedLocation"
 import styles from "./styles"
-import { Divider, Text, Button, a as atoms, px } from "@tappler/shared/src/ds"
+import {
+  Divider,
+  Text,
+  Button,
+  a as atoms,
+  color,
+  px,
+} from "@tappler/shared/src/ds"
 
 type Props = RootStackScreenProps<"ProsListingScreen">
 
@@ -1187,20 +1195,27 @@ const ProsListingContent: React.FC<Props> = ({ route, navigation }) => {
   return (
     <View style={[atoms.flex_1, styles.screenBg]}>
       {/* White status bar area */}
-      <View style={{ backgroundColor: "#FFFFFF", paddingTop: insets.top }} />
+      <View
+        style={{
+          backgroundColor: color.surface.screen,
+          paddingTop: insets.top,
+        }}
+      />
       <DmView style={atoms.flex_1}>
         {/* Header */}
         <DmView
           style={[
             atoms.flex_row,
             atoms.items_center,
-            atoms.px_12,
+            atoms.px_16,
             atoms.py_10,
             styles.row,
           ]}
         >
+          {/* The chevron at its box's start, its ink 8 in: pulled back 8 it is
+              on the 16 gutter, as ScreenHeader draws it. */}
           <DmView
-            style={[styles.iconWrap, atoms.items_center, atoms.justify_center]}
+            style={[styles.iconWrap, styles.chevronWrap, atoms.justify_center]}
             hitSlop={HIT_SLOP_DEFAULT}
             onPress={handleGoBack}
           >
@@ -1312,7 +1327,7 @@ const ProsListingContent: React.FC<Props> = ({ route, navigation }) => {
             <Text
               size={16}
               weight="semibold"
-              leading="legacy"
+              leading="tight"
               color="tertiary"
               align="center"
             >
@@ -1320,7 +1335,7 @@ const ProsListingContent: React.FC<Props> = ({ route, navigation }) => {
             </Text>
             <Text
               size={12}
-              leading="legacy"
+              leading="tight"
               color="tertiary"
               align="center"
               style={atoms.mt_8}
@@ -1354,7 +1369,7 @@ const ProsListingContent: React.FC<Props> = ({ route, navigation }) => {
             // only because recyclerlistview spreads unknown props two levels down.
             // RE-VERIFY THIS AT THE flash-list v2 BUMP — v2 dropped recyclerlistview
             // entirely, so the path changes even if the declared contract does not.
-            alwaysBounceVertical={false}
+            {...overscroll({}, false)}
             onViewableItemsChanged={onViewableItemsChanged}
             viewabilityConfig={viewabilityConfig}
           />
@@ -1420,7 +1435,7 @@ const ProsListingContent: React.FC<Props> = ({ route, navigation }) => {
             onPress={handleContinue}
             label={14}
             labelWeight="semibold"
-            labelLeading="legacy"
+            labelLeading="normal"
           />
         </Animated.View>
       )}
@@ -1490,7 +1505,7 @@ const ProsListingContent: React.FC<Props> = ({ route, navigation }) => {
               <Text
                 size={16}
                 weight="semibold"
-                leading="legacy"
+                leading="tight"
                 color="tertiary"
                 align="center"
               >
@@ -1504,7 +1519,7 @@ const ProsListingContent: React.FC<Props> = ({ route, navigation }) => {
                 paddingX={40}
                 label="sm"
                 labelWeight="semibold"
-                labelLeading="legacy"
+                labelLeading="normal"
                 style={atoms.mt_20}
               />
             </DmView>

@@ -35,7 +35,6 @@ const SuccessModal: React.FC<Props> = ({
       descr={descr}
       titleType={{ size: 20, leading: "tight" }}
       descrType={{ size: 13, weight: "medium", leading: px(27) }}
-      modalStyle={styles.frame}
       cardStyle={styles.card}
       titleStyle={styles.text}
       descrStyle={styles.text2}

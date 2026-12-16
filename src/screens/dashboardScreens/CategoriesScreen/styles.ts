@@ -3,10 +3,10 @@ import colors from "@tappler/shared/src/styles/colors"
 
 export default StyleSheet.create({
   row: {
-    paddingLeft: 19,
-    paddingRight: 19,
-    paddingTop: 17,
-    paddingBottom: 17,
+    paddingLeft: 16,
+    paddingRight: 16,
+    paddingTop: 18,
+    paddingBottom: 18,
   },
   box: {
     borderTopColor: colors.grey8,
@@ -14,12 +14,10 @@ export default StyleSheet.create({
     borderBottomColor: colors.grey8,
     borderLeftColor: colors.grey8,
   },
-  container: {
-    paddingTop: 17,
-    paddingBottom: 17,
-    paddingLeft: 19,
-    paddingRight: 19,
-    borderBottomColor: colors.grey8,
+  // Where a row's 16pt chevron sits, kept by the skeleton rows
+  chevronPlace: {
+    width: 16,
+    height: 16,
   },
   safeArea: {
     backgroundColor: colors.white,
@@ -27,6 +25,9 @@ export default StyleSheet.create({
   iconWrap: {
     width: 32,
     height: 32,
+  },
+  chevronPull: {
+    marginStart: -8,
   },
   row2: {
     height: 42,

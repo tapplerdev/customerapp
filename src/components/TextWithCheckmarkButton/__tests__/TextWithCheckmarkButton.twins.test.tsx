@@ -22,7 +22,7 @@ import React from "react"
 jest.mock("react-native-localize", () =>
   jest.requireActual("react-native-localize/mock")
 )
-jest.mock("assets/icons/check-mark.svg", () => {
+jest.mock("@tappler/shared/src/assets/icons/check-mark.svg", () => {
   const { createElement } = jest.requireActual("react") as typeof React
   return {
     __esModule: true,

@@ -15,10 +15,10 @@ import { takeFontStyles } from "@tappler/shared/src/helpers/helpers"
 import colors from "@tappler/shared/src/styles/colors"
 import ChevronLeftIcon from "assets/icons/chevron-left.svg"
 import SearchIcon from "assets/icons/search-red.svg"
-import CloseIcon from "assets/icons/close.svg"
+import CloseIcon from "@tappler/shared/src/assets/icons/close.svg"
 import { useServiceAddressFlow } from "hooks/useServiceAddressFlow"
 import { AppFlatList } from "components/scroll"
-import { Divider, Text, a } from "@tappler/shared/src/ds"
+import { Divider, Text, a, shadow, textStyle } from "@tappler/shared/src/ds"
 import styles from "./styles"
 
 type Props = RootStackScreenProps<"CategoriesScreen">
@@ -140,13 +140,35 @@ const CategoriesScreen: React.FC<Props> = ({ navigation }) => {
     )
   }
 
+  // A row: the taller of its name's line (12 medium tight, as the row draws
+  // it) and the 16pt chevron, 18 above and below, 1 divider
+  const rowLine = textStyle(
+    isAr ? "ar" : "en",
+    12,
+    "medium",
+    "tight"
+  ).lineHeight
+  const rowLength = Math.max(rowLine, 16) + 36 + 1
+
   // Skeleton rows shown on initial load and while a search round-trips
-  // (ported from the pro app's services search)
+  // (ported from the pro app's services search). Each is a row's own shape:
+  // its line's height, the chevron's 16pt place, the same inset divider, so
+  // the results land where the bars were.
   const renderSkeleton = () => (
     <DmView>
       {[60, 45, 70, 50, 65, 55, 72, 48].map((width, i) => (
-        <DmView key={i} style={[styles.container, a.border_b_1]}>
-          <SkeletonLoader width={`${width}%`} height={15} borderRadius={4} />
+        <DmView key={i}>
+          <DmView style={[a.flex_row, a.items_center, styles.row]}>
+            <DmView style={[a.flex_1, a.justify_center, { height: rowLine }]}>
+              <SkeletonLoader
+                width={`${width}%`}
+                height={12}
+                borderRadius={4}
+              />
+            </DmView>
+            <DmView style={styles.chevronPlace} />
+          </DmView>
+          <DmView style={[a.mr_16, a.border_b_1, styles.box]} />
         </DmView>
       ))}
     </DmView>
@@ -164,9 +186,11 @@ const CategoriesScreen: React.FC<Props> = ({ navigation }) => {
     // the results on every query.
     <SafeAreaView edges={["top"]} style={[a.flex_1, styles.safeArea]}>
       {/* Header */}
-      <DmView style={[a.flex_row, a.items_center, a.px_12, a.py_10]}>
+      <DmView style={[a.flex_row, a.items_center, a.px_16, a.py_10]}>
+        {/* The chevron at its box's start, pulled back 8: its ink lands on the
+            16 gutter, as ScreenHeader draws it. */}
         <DmView
-          style={[styles.iconWrap, a.items_center, a.justify_center]}
+          style={[styles.iconWrap, styles.chevronPull, a.justify_center]}
           hitSlop={HIT_SLOP_DEFAULT}
           onPress={() => navigation.goBack()}
         >
@@ -180,18 +204,11 @@ const CategoriesScreen: React.FC<Props> = ({ navigation }) => {
             a.flex_1,
             a.flex_row,
             a.items_center,
-            a.mx_8,
+            a.ml_8,
             styles.row2,
             a.px_14,
-            {
-              borderWidth: 1,
-              borderColor: "#E0E0E0",
-              shadowColor: "#000",
-              shadowOffset: { width: 0, height: 2 },
-              shadowOpacity: 0.12,
-              shadowRadius: 4,
-              elevation: 3,
-            },
+            shadow.raised,
+            { borderWidth: 1, borderColor: "#E0E0E0" },
           ]}
         >
           <SearchIcon width={14} height={14} />
@@ -252,8 +269,8 @@ const CategoriesScreen: React.FC<Props> = ({ navigation }) => {
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{ paddingBottom: 20 }}
             getItemLayout={(_, index) => ({
-              length: 50,
-              offset: 50 * index,
+              length: rowLength,
+              offset: rowLength * index,
               index,
             })}
             ListEmptyComponent={
@@ -268,7 +285,7 @@ const CategoriesScreen: React.FC<Props> = ({ navigation }) => {
                 <Text
                   size={14}
                   weight="medium"
-                  leading="legacy"
+                  leading="loose"
                   color="tertiary"
                 >
                   {t("no_results_found")}

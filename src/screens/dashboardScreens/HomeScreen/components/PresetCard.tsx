@@ -10,7 +10,7 @@ import Animated, {
 import { DmView } from "@tappler/shared/src/components/UI"
 
 import { PresetSectionItemType, PresetSectionShapeType } from "types/cms"
-import { Text, a, px } from "@tappler/shared/src/ds"
+import { Text, a, color, px, shadow } from "@tappler/shared/src/ds"
 import { presetCardStyles } from "./styles"
 
 interface Props {
@@ -21,13 +21,10 @@ interface Props {
   onPress?: () => void
 }
 
+// A card floating over the page; the view carrying a ds shadow needs a fill.
 const cardShadow = {
-  shadowColor: "#000",
-  shadowOffset: { width: 0, height: 3 },
-  shadowOpacity: 0.15,
-  shadowRadius: 8,
-  elevation: 5,
-  backgroundColor: "#fff",
+  ...shadow.card,
+  backgroundColor: color.surface.screen,
 }
 
 const getTitle = (item: PresetSectionItemType, isAr: boolean): string => {
@@ -146,7 +143,7 @@ const PresetCard: React.FC<Props> = ({
               )}
             </DmView>
           </DmView>
-          <Text size={13} weight="semibold" leading="legacy" style={a.mt_6}>
+          <Text size={13} weight="semibold" leading="loose" style={a.mt_6}>
             {title}
           </Text>
         </DmView>
@@ -169,7 +166,7 @@ const PresetCard: React.FC<Props> = ({
               )}
             </DmView>
           </DmView>
-          <Text size={13} weight="semibold" leading="legacy" style={a.mt_6}>
+          <Text size={13} weight="semibold" leading="loose" style={a.mt_6}>
             {title}
           </Text>
         </DmView>

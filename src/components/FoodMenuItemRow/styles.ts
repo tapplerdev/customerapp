@@ -1,13 +1,9 @@
-import { Dimensions, StyleSheet } from "react-native"
+import { StyleSheet } from "react-native"
 import colors from "@tappler/shared/src/styles/colors"
-import { RULE_WEIGHT } from "@tappler/shared/src/ds"
-
-const imageSize = Dimensions.get("window").width / 3.23
+import { RULE_WEIGHT, shadow } from "@tappler/shared/src/ds"
 
 const styles = StyleSheet.create({
   img: {
-    width: imageSize,
-    height: imageSize,
     backgroundColor: colors.grey4,
     borderRadius: 5,
   },
@@ -15,22 +11,18 @@ const styles = StyleSheet.create({
     opacity: 0.45,
   },
   badgeShadow: {
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.18,
-    shadowRadius: 3,
-    elevation: 3,
+    ...shadow.raised,
   },
   container: {
-    paddingBottom: 23,
+    paddingBottom: 24,
     borderBottomWidth: RULE_WEIGHT,
     borderBottomColor: colors.grey14,
   },
   text: {
-    marginTop: 5,
+    marginTop: 6,
   },
   row: {
-    marginTop: 13,
+    marginTop: 14,
   },
   eGP: {
     textDecorationLine: "line-through",
@@ -39,7 +31,7 @@ const styles = StyleSheet.create({
     alignSelf: "auto",
   },
   box: {
-    marginLeft: 21,
+    marginLeft: 22,
   },
   box2: {
     bottom: 8,

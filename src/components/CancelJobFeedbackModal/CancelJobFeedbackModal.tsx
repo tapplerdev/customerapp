@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next"
 import { MainModal } from "@tappler/shared/src/components"
 import { DmView } from "@tappler/shared/src/components/UI"
 import CancelFeedbackIcon from "assets/icons/cancel-feedback.svg"
-import { Text, Button, a } from "@tappler/shared/src/ds"
+import { Text, Button, a, px } from "@tappler/shared/src/ds"
 import styles from "./styles"
 
 type CancelState = {
@@ -55,7 +55,6 @@ const CancelJobFeedbackModal: React.FC<Props> = ({
       onClose={onClose}
       preventBackdropPressable={cancel.isSubmitting}
       onBackButtonPress={close}
-      modalStyle={[a.px_0, a.items_center]}
       /*
        * The reason field is MULTILINE, so its return key inserts a newline
        * rather than dismissing, and Submit sits directly beneath it — so
@@ -73,12 +72,10 @@ const CancelJobFeedbackModal: React.FC<Props> = ({
        */
       avoidKeyboard
     >
-      {/* Unstyled on purpose: centred by the frame and sized to its content,
-          with the card's self-stretch filling only this box. That is the
-          width the card had under react-native-modal, which applied the
-          centring to both of its own wrappers. */}
+      {/* Stretched across the pop-up's column, so the card is the standard
+          pop-up width in both languages. */}
       <DmView>
-        <DmView style={[a.mx_24, styles.box]}>
+        <DmView style={styles.box}>
           {/* Close X — outside modal card */}
           {/* `disabled`, not a missing onPress: DmView swaps between a
               touchable and a plain View on onPress, which would remount it. */}
@@ -87,7 +84,7 @@ const CancelJobFeedbackModal: React.FC<Props> = ({
             onPress={onClose}
             disabled={cancel.isSubmitting}
           >
-            <Text size={22} leading="legacy" color="inverse" family="system">
+            <Text size={22} leading={{ fixed: px(22) }} color="inverse">
               ✕
             </Text>
           </DmView>
@@ -99,15 +96,15 @@ const CancelJobFeedbackModal: React.FC<Props> = ({
 
             <Text
               size={16}
-              weight="bold"
-              leading="legacy"
+              weight="semibold"
+              leading="tight"
               align="center"
               style={a.mt_12}
             >
               {t("your_opinion_matters")}
             </Text>
 
-            <Text size={13} weight="semibold" leading="legacy" style={a.mt_12}>
+            <Text size={13} weight="semibold" leading="loose" style={a.mt_12}>
               {t("what_is_reason_cancellation")}
             </Text>
 
@@ -132,7 +129,7 @@ const CancelJobFeedbackModal: React.FC<Props> = ({
                     <DmView style={styles.box3} />
                   )}
                 </DmView>
-                <Text size={13} leading="legacy" style={[a.ml_10, a.flex_1]}>
+                <Text size={13} leading="loose" style={[a.ml_10, a.flex_1]}>
                   {t(reason)}
                 </Text>
               </DmView>
@@ -165,7 +162,7 @@ const CancelJobFeedbackModal: React.FC<Props> = ({
                 size="sm"
                 label="sm"
                 labelWeight="semibold"
-                labelLeading="legacy"
+                labelLeading="loose"
               />
             </DmView>
           </DmView>

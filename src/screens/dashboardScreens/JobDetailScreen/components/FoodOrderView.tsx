@@ -433,7 +433,7 @@ const FoodOrderView: React.FC<Props> = ({
           withSkeleton
         />
         <DmView style={[a.flex_1, a.ml_12, a.justify_center]}>
-          <Text size={14} weight="bold" numberOfLines={1}>
+          <Text size={14} weight="semibold" numberOfLines={1}>
             {proName}
           </Text>
           <DmView style={[a.mt_4, a.flex_row, a.items_center]}>
@@ -488,7 +488,7 @@ const FoodOrderView: React.FC<Props> = ({
                     <Text
                       size={9}
                       weight="bold"
-                      leading="legacy"
+                      leading="tight"
                       color="inverse"
                     >
                       {unreadCount}

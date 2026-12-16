@@ -10,16 +10,14 @@ import {
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view"
 
 /**
- * Scroll primitives that don't rubber-band a page with nothing to scroll.
+ * Scroll primitives without overscroll: no rubber band on iOS and no edge
+ * stretch or glow on Android, as in the pro app (overscroll() below says when a
+ * list keeps its bounce).
  *
  * RN defaults alwaysBounceVertical to TRUE on vertical scroll views, so a screen
  * whose content fits still bounces under the finger with nothing to reveal —
- * which reads as the page being loose rather than as a fixed layout.
- *
- * alwaysBounceVertical, NOT bounces: this only removes the bounce when there is
- * nothing to scroll. Long lists keep the end-of-list rubber band, which is
- * standard iOS feel and should stay. (`bounces={false}` kills that too — RN's
- * docs: "disables all bouncing even if the alwaysBounce* props are true".)
+ * which reads as the page being loose rather than as a fixed layout. The
+ * end-of-list bounce (`bounces`) is off too.
  *
  * WHY THIS IS A WRAPPER AND NOT ONE ASSIGNMENT IN index.js
  * -------------------------------------------------------
@@ -85,10 +83,31 @@ import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view
  * the finding is in this file's history (8f2cea7).
  *
  * PULL-TO-REFRESH IS THE EXCEPTION. RefreshControl needs the bounce to reveal its
- * spinner, so on a list short enough to fit there would be nothing to pull.
- * TalabatiScreen and NotificationsScreen pass alwaysBounceVertical explicitly for
- * that reason — do not remove it there.
+ * spinner, so overscroll() keeps it on any list that can refresh, even one short
+ * enough to fit.
  */
+type OverscrollProps = Pick<
+  ScrollViewProps,
+  "alwaysBounceVertical" | "bounces" | "overScrollMode"
+>
+
+// Overscroll is off app-wide, as in the pro app: no rubber band on iOS, no
+// edge stretch or glow on Android. A list keeps its iOS bounce when it can be
+// pulled to refresh (iOS starts a refresh only from a bounce, so it bounces
+// even when it fits: an error or empty state that fits can still be pulled)
+// or when the screen asks for one with alwaysBounceVertical. An explicit prop
+// wins.
+export function overscroll(
+  { alwaysBounceVertical, bounces, overScrollMode }: OverscrollProps,
+  refreshable: boolean
+) {
+  return {
+    alwaysBounceVertical: alwaysBounceVertical ?? refreshable,
+    bounces: bounces ?? (alwaysBounceVertical === true || refreshable),
+    overScrollMode: overScrollMode ?? "never",
+  } as const
+}
+
 export type AppScrollViewProps = ScrollViewProps & {
   /**
    * The scroll view's style: React Native's own, with its type (a call site
@@ -100,14 +119,17 @@ export type AppScrollViewProps = ScrollViewProps & {
 
 export const AppScrollView = React.forwardRef<ScrollView, AppScrollViewProps>(
   function AppScrollView(
-    { alwaysBounceVertical = false, style, ...rest },
+    { alwaysBounceVertical, bounces, overScrollMode, style, ...rest },
     ref
   ) {
     return (
       <ScrollView
         ref={ref}
         style={style}
-        alwaysBounceVertical={alwaysBounceVertical}
+        {...overscroll(
+          { alwaysBounceVertical, bounces, overScrollMode },
+          rest.refreshControl != null
+        )}
         {...rest}
       />
     )
@@ -159,14 +181,23 @@ export const AppFlatList = asGeneric<
   ) => React.ReactElement
 >(
   React.forwardRef(function AppFlatListInner<ItemT>(
-    { alwaysBounceVertical = false, style, ...rest }: AppFlatListProps<ItemT>,
+    {
+      alwaysBounceVertical,
+      bounces,
+      overScrollMode,
+      style,
+      ...rest
+    }: AppFlatListProps<ItemT>,
     ref: React.ForwardedRef<FlatList<ItemT>>
   ) {
     return (
       <FlatList<ItemT>
         ref={ref}
         style={style}
-        alwaysBounceVertical={alwaysBounceVertical}
+        {...overscroll(
+          { alwaysBounceVertical, bounces, overScrollMode },
+          rest.refreshControl != null || rest.onRefresh != null
+        )}
         {...rest}
       />
     )
@@ -203,14 +234,17 @@ export const AppKeyboardAwareScrollView = React.forwardRef<
   KeyboardAwareScrollView,
   AppKeyboardAwareScrollViewProps
 >(function AppKeyboardAwareScrollView(
-  { alwaysBounceVertical = false, style, ...rest },
+  { alwaysBounceVertical, bounces, overScrollMode, style, ...rest },
   ref
 ) {
   return (
     <KeyboardAwareScrollView
       ref={ref}
       style={style}
-      alwaysBounceVertical={alwaysBounceVertical}
+      {...overscroll(
+        { alwaysBounceVertical, bounces, overScrollMode },
+        rest.refreshControl != null
+      )}
       {...rest}
     />
   )

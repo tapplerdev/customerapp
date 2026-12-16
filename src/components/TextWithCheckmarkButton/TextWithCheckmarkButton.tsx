@@ -2,10 +2,16 @@ import React from "react"
 import type { StyleProp, ViewStyle } from "react-native"
 
 import { DmView } from "@tappler/shared/src/components/UI"
-import { RULE_WEIGHT, Text, a, type NoShorthands } from "@tappler/shared/src/ds"
+import {
+  RULE_WEIGHT,
+  Text,
+  a,
+  color,
+  type NoShorthands,
+} from "@tappler/shared/src/ds"
 
 import styles from "./styles"
-import CheckmarkIcon from "assets/icons/check-mark.svg"
+import CheckmarkIcon from "@tappler/shared/src/assets/icons/check-mark.svg"
 
 interface TextWithCheckmarkButtonProps {
   label: string
@@ -33,7 +39,7 @@ const TextWithCheckmarkButton: React.FC<TextWithCheckmarkButtonProps> = ({
         isSelected ? styles.boxSelected : styles.boxIdle,
         style,
         {
-          borderColor: isSelected ? "#CC0000" : "#000000",
+          borderColor: isSelected ? color.brand.primary : color.text.primary,
           borderWidth: RULE_WEIGHT,
           borderRadius: 10,
           overflow: "hidden",
@@ -42,14 +48,14 @@ const TextWithCheckmarkButton: React.FC<TextWithCheckmarkButtonProps> = ({
     >
       {isSelected && (
         <DmView style={a.mr_8}>
-          <CheckmarkIcon width={14} height={14} fill="#000000" />
+          <CheckmarkIcon width={14} height={14} />
         </DmView>
       )}
 
       <Text
         size={11}
         weight="medium"
-        leading="legacy"
+        leading="tight"
         color={isSelected ? "primary" : "secondary"}
         numberOfLines={1}
       >

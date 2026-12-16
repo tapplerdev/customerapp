@@ -3,7 +3,6 @@ import SystemEventBubble from "components/SystemEventBubble/SystemEventBubble"
 import {
   ActivityIndicator,
   Animated,
-  Dimensions,
   Image as RNImage,
   Linking,
   Platform,
@@ -26,11 +25,12 @@ import MediaViewerModal from "@tappler/shared/src/components/MediaViewer/MediaVi
 import DocumentViewerModal from "@tappler/shared/src/components/DocumentViewerModal"
 
 import DocumentIcon from "assets/icons/job-details.svg"
-import { Text, a, px } from "@tappler/shared/src/ds"
+import { Text, a, color, useLayout } from "@tappler/shared/src/ds"
 import { messageComponentStyles } from "./styles"
 
-const SCREEN_WIDTH = Dimensions.get("window").width
-const BUBBLE_MAX_WIDTH = SCREEN_WIDTH - 129
+// The room a bubble leaves beside it: 50 of padding on the avatar side plus
+// 80 on the other (messageComponentStyles), so 130 off the window.
+const BUBBLE_SIDE_SPACE = 50 + 80
 
 interface Props {
   item: ChatMessageType
@@ -111,6 +111,7 @@ const MessageComponent: React.FC<Props> = React.memo(
     isPickup = false,
   }) => {
     const { t, i18n } = useTranslation()
+    const { width: windowWidth } = useLayout()
     const isAr = i18n.language === "ar"
 
     const isMyMessage = item.ownerType === "customer"
@@ -283,7 +284,7 @@ const MessageComponent: React.FC<Props> = React.memo(
             // PRO changed the price, so on this screen it belongs on the pro's
             // side. Pinned to the right it sat with the customer's own messages
             // and read as if the customer had revised their own offer.
-            // Same 49pt near gutter and 80pt far gutter as a message bubble,
+            // Same 50pt near gutter and 80pt far gutter as a message bubble,
             // mirrored. Pinned, not mirrored by RTL — the isAr classes are
             // pre-flipped so it lands on the physical left in both languages.
             <DmView
@@ -328,8 +329,8 @@ const MessageComponent: React.FC<Props> = React.memo(
     }
 
     // ── Bubble styling ──
-    const bubbleBg = isMyMessage ? "#3A3A3A" : "#F5F5F5"
-    const textColor = isMyMessage ? "#FFFFFF" : "#000000"
+    const bubbleBg = isMyMessage ? "#3A3A3A" : color.surface.sunken
+    const textColor = isMyMessage ? color.text.inverse : color.text.primary
     const linkColor = isMyMessage ? "#8AB4F8" : colors.red
 
     const r = 12
@@ -345,7 +346,7 @@ const MessageComponent: React.FC<Props> = React.memo(
       borderBottomRightRadius: isLastInGroup && !tailLeft ? small : r,
     }
 
-    const bubbleWidth = BUBBLE_MAX_WIDTH
+    const bubbleWidth = windowWidth - BUBBLE_SIDE_SPACE
 
     // ── Image grid ──
     const renderImageGrid = () => {
@@ -479,14 +480,14 @@ const MessageComponent: React.FC<Props> = React.memo(
               <DocumentIcon
                 width={18}
                 height={18}
-                color={isMyMessage ? "#FFFFFF" : "#000000"}
+                color={isMyMessage ? color.text.inverse : color.text.primary}
               />
             </DmView>
             <DmView style={[a.flex_1, a.ml_10]}>
               <Text
                 size={13}
                 weight="semibold"
-                leading="legacy"
+                leading="loose"
                 style={{ color: textColor }}
                 numberOfLines={1}
               >
@@ -494,8 +495,11 @@ const MessageComponent: React.FC<Props> = React.memo(
               </Text>
               <Text
                 size={11}
-                leading="legacy"
-                style={[a.mt_2, { color: isMyMessage ? "#AAAAAA" : "#737385" }]}
+                leading="tight"
+                style={[
+                  a.mt_2,
+                  { color: isMyMessage ? "#AAAAAA" : color.text.tertiary },
+                ]}
               >
                 {ext.toUpperCase()}
               </Text>
@@ -545,7 +549,7 @@ const MessageComponent: React.FC<Props> = React.memo(
             <Text
               size={12}
               weight="medium"
-              leading="legacy"
+              leading="tight"
               style={{ color: linkColor }}
             >
               {t("view_on_maps")} {"\u203A"}
@@ -607,15 +611,15 @@ const MessageComponent: React.FC<Props> = React.memo(
                 <DocumentIcon
                   width={14}
                   height={14}
-                  color={isMyMessage ? "#AAAAAA" : "#737385"}
+                  color={isMyMessage ? "#AAAAAA" : color.text.tertiary}
                 />
                 <Text
                   size={12}
-                  leading={{ fixed: px(16) }}
+                  leading="normal"
                   style={{
                     marginStart: 8,
                     fontStyle: "italic",
-                    color: isMyMessage ? "#AAAAAA" : "#737385",
+                    color: isMyMessage ? "#AAAAAA" : color.text.tertiary,
                     textAlign: isAr ? "right" : "left",
                   }}
                 >
@@ -638,7 +642,9 @@ const MessageComponent: React.FC<Props> = React.memo(
                 >
                   <ActivityIndicator
                     size="small"
-                    color={isMyMessage ? "#FFFFFF" : "#000000"}
+                    color={
+                      isMyMessage ? color.text.inverse : color.text.primary
+                    }
                   />
                 </DmView>
               </DmView>
@@ -655,7 +661,7 @@ const MessageComponent: React.FC<Props> = React.memo(
               <DmView
                 style={
                   hasMedia
-                    ? { paddingHorizontal: 14, paddingTop: 5, paddingBottom: 8 }
+                    ? { paddingHorizontal: 14, paddingTop: 6, paddingBottom: 8 }
                     : undefined
                 }
               >

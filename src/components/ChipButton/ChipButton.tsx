@@ -1,6 +1,6 @@
 import React from "react"
 import { DmView } from "@tappler/shared/src/components/UI"
-import { RULE_WEIGHT, Text, a, px } from "@tappler/shared/src/ds"
+import { RULE_WEIGHT, Text, a, px, color } from "@tappler/shared/src/ds"
 import styles from "./styles"
 
 interface ChipButtonProps {
@@ -26,7 +26,7 @@ const ChipButton: React.FC<ChipButtonProps> = ({
           : [a.px_20, a.py_12, a.self_start],
         isSelected ? styles.selected : styles.notSelected,
         {
-          borderColor: isSelected ? "#CC0000" : "#000000",
+          borderColor: isSelected ? color.brand.primary : color.text.primary,
           borderWidth: RULE_WEIGHT,
           borderRadius: 10,
           overflow: "hidden",

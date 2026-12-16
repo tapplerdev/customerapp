@@ -1,47 +1,28 @@
-import { Platform, StyleSheet } from "react-native"
+import { StyleSheet } from "react-native"
 import colors from "@tappler/shared/src/styles/colors"
 import { TRUST_STICKER_GAP } from "@tappler/shared/src/constants/trustSticker"
-import { RULE_WEIGHT } from "@tappler/shared/src/ds"
+import { RULE_WEIGHT, color, shadow } from "@tappler/shared/src/ds"
 
 export default StyleSheet.create({
   cardShadow: {
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.12,
-    shadowRadius: 12,
-    elevation: 5,
+    ...shadow.card,
   },
   featuredBadgeBorder: {
     borderWidth: RULE_WEIGHT,
-    borderColor: "#707070",
+    borderColor: color.text.secondary,
   },
   /**
-   * Chat / Select-me. A downward shadow on iOS; on Android just the border.
-   *
-   * `elevation: 3` here produced the grey block around the chat button. Two
-   * reasons, and the first is the ugly one: Android derives a shadow outline
-   * from the view's BACKGROUND, and the chat button sets none (Select-me sets
-   * one, which is why only the chat button looked boxed) — with a transparent
-   * background it falls back to the raw rectangular bounds and paints that.
-   * Second, elevation ignores shadowOffset entirely and casts on all four
-   * sides, so even the button that has a background got a halo rather than the
-   * downward shadow this style is asking for.
-   *
-   * The 0.3 border already separates both buttons from the white card, so
-   * Android simply drops the shadow instead of faking a directional one.
+   * Chat / Select-me. The wrapper carries the shadow, so it takes a
+   * background (a boxShadow follows its own box, and the chat button set none)
+   * and the buttons' corners (iconWrap's r10). Select-me paints its own fill
+   * over the white.
    */
   buttonShadow: {
     borderWidth: RULE_WEIGHT,
-    borderColor: "#707070",
-    ...Platform.select({
-      ios: {
-        shadowColor: "#000000",
-        shadowOffset: { width: 0, height: 3 },
-        shadowOpacity: 0.16,
-        shadowRadius: 3,
-      },
-      default: {},
-    }),
+    borderColor: color.text.secondary,
+    backgroundColor: color.surface.screen,
+    borderRadius: 10,
+    ...shadow.raised,
   },
   profilePhoto: { width: 85, height: 85 },
   list: {
@@ -50,9 +31,9 @@ export default StyleSheet.create({
     borderTopRightRadius: 20,
     borderBottomRightRadius: 20,
     borderBottomLeftRadius: 20,
-    paddingLeft: 15,
-    paddingRight: 15,
-    paddingTop: 15,
+    paddingLeft: 16,
+    paddingRight: 16,
+    paddingTop: 16,
   },
   box: {
     width: 85,

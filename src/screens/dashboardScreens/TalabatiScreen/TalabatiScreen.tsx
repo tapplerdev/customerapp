@@ -34,7 +34,15 @@ import { foodOrderEnd, isReviewableJobPro } from "utils/foodOrderState"
 import TalabatiSkeleton from "./TalabatiSkeleton"
 import styles from "./styles"
 import { AppFlatList } from "components/scroll"
-import { Divider, RULE_WEIGHT, Text, Button, a } from "@tappler/shared/src/ds"
+import {
+  Divider,
+  RULE_WEIGHT,
+  Text,
+  Button,
+  a,
+  color,
+  px,
+} from "@tappler/shared/src/ds"
 
 const TalabatiScreen: React.FC = () => {
   const { t, i18n } = useTranslation()
@@ -135,23 +143,24 @@ const TalabatiScreen: React.FC = () => {
 
   const getStatusColor = (job: JobType) => {
     const foodState = foodOrderState(job)
-    if (foodState === "expired" || foodState === "closed") return "#707070"
+    if (foodState === "expired" || foodState === "closed")
+      return color.text.secondary
     if (foodState) return colors.red
     switch (job.status) {
       case "declined":
       case "cancelledByPro":
         return colors.red
       case "active":
-        return "#00BC3A"
+        return color.status.success
       case "completed":
-        return "#00BC3A"
+        return color.status.success
       case "cancelled":
         return colors.red
       case "cancelledByTappler":
       case "ended":
-        return "#707070"
+        return color.text.secondary
       default:
-        return "#707070"
+        return color.text.secondary
     }
   }
 
@@ -260,18 +269,18 @@ const TalabatiScreen: React.FC = () => {
       return (
         <DmView style={[a.px_16, a.py_14]} onPress={() => handleJobPress(item)}>
           {/* Service name */}
-          <Text size={15} weight="bold" leading="legacy">
+          <Text size={15} weight="bold" leading="loose">
             {getCategoryName(item)}
           </Text>
 
           {/* Status */}
           <DmView style={styles.rowContainer}>
-            <Text size={12} leading="legacy">
+            <Text size={12} leading={{ fixed: px(15) }}>
               {t("status")}:{" "}
               <Text
                 size={12}
                 weight="medium"
-                leading="legacy"
+                leading={{ fixed: px(15) }}
                 style={{ color: getStatusColor(item) }}
               >
                 {getStatusLabel(item)}
@@ -282,7 +291,7 @@ const TalabatiScreen: React.FC = () => {
           {/* Area */}
           {!!area && (
             <DmView style={styles.rowContainer}>
-              <Text size={12} leading="legacy">
+              <Text size={12} leading={{ fixed: px(15) }}>
                 {t("area")}: {area}
               </Text>
             </DmView>
@@ -290,7 +299,7 @@ const TalabatiScreen: React.FC = () => {
 
           {/* Posted date + Offers badge */}
           <DmView style={styles.postedRow}>
-            <Text size={12} leading="legacy">
+            <Text size={12} leading="tight">
               {t("posted")}:{" "}
               {format(new Date(item.requestedOn), "dd MMMM yyyy h:mma")}
             </Text>
@@ -306,7 +315,7 @@ const TalabatiScreen: React.FC = () => {
                 <Text
                   size={11}
                   weight="semibold"
-                  leading="legacy"
+                  leading="tight"
                   style={styles.offers}
                 >
                   {t("offers")}
@@ -317,7 +326,7 @@ const TalabatiScreen: React.FC = () => {
                   <Text
                     size={10}
                     weight="bold"
-                    leading="legacy"
+                    leading="normal"
                     color="inverse"
                   >
                     {offersCount}
@@ -336,7 +345,7 @@ const TalabatiScreen: React.FC = () => {
                   a.items_center,
                   styles.row2,
                   a.overflow_hidden,
-                  { borderWidth: RULE_WEIGHT, borderColor: "#000" },
+                  { borderWidth: RULE_WEIGHT, borderColor: color.text.primary },
                 ]}
                 onPress={() => handleLeaveReview(item)}
               >
@@ -347,7 +356,7 @@ const TalabatiScreen: React.FC = () => {
                     { backgroundColor: "#FFEBEBB2" },
                   ]}
                 >
-                  <Text size={11} weight="semibold" leading="legacy">
+                  <Text size={11} weight="semibold" leading="tight">
                     {t("leave_review")}
                   </Text>
                 </DmView>
@@ -380,10 +389,16 @@ const TalabatiScreen: React.FC = () => {
   )
 
   return (
-    <SafeAreaView style={[a.flex_1, styles.safeArea]}>
-      {/* Header */}
-      <DmView style={[a.px_16, a.py_14]}>
-        <Text size={18} weight="semibold" leading="legacy" align="center">
+    // Top only: the tab bar under the list pays the bottom inset.
+    <SafeAreaView edges={["top"]} style={[a.flex_1, styles.safeArea]}>
+      {/* Header: 56 tall in both languages, as a stack header's bar */}
+      <DmView style={[a.px_16, a.py_12]}>
+        <Text
+          size={18}
+          weight="semibold"
+          leading={{ fixed: px(32) }}
+          align="center"
+        >
           {t("talabati")}
         </Text>
       </DmView>
@@ -394,7 +409,7 @@ const TalabatiScreen: React.FC = () => {
           <Text
             size={16}
             weight="semibold"
-            leading="legacy"
+            leading="tight"
             color="tertiary"
             align="center"
           >
@@ -402,7 +417,7 @@ const TalabatiScreen: React.FC = () => {
           </Text>
           <Text
             size={12}
-            leading="legacy"
+            leading="tight"
             color="tertiary"
             align="center"
             style={a.mt_8}
@@ -415,7 +430,7 @@ const TalabatiScreen: React.FC = () => {
               onPress={() => navigation.navigate("SignInEmailScreen")}
               label={14}
               labelWeight="semibold"
-              labelLeading="legacy"
+              labelLeading="normal"
             />
           </DmView>
         </DmView>
@@ -427,7 +442,7 @@ const TalabatiScreen: React.FC = () => {
           <Text
             size={16}
             weight="semibold"
-            leading="legacy"
+            leading="tight"
             color="tertiary"
             align="center"
           >
@@ -435,7 +450,7 @@ const TalabatiScreen: React.FC = () => {
           </Text>
           <Text
             size={12}
-            leading="legacy"
+            leading="tight"
             color="tertiary"
             align="center"
             style={a.mt_8}
@@ -449,7 +464,7 @@ const TalabatiScreen: React.FC = () => {
               isLoading={isFetching}
               label={14}
               labelWeight="semibold"
-              labelLeading="legacy"
+              labelLeading="normal"
             />
           </DmView>
         </DmView>
@@ -458,7 +473,7 @@ const TalabatiScreen: React.FC = () => {
           <Text
             size={16}
             weight="semibold"
-            leading="legacy"
+            leading="tight"
             color="tertiary"
             align="center"
           >
@@ -466,7 +481,7 @@ const TalabatiScreen: React.FC = () => {
           </Text>
           <Text
             size={12}
-            leading="legacy"
+            leading="tight"
             color="tertiary"
             align="center"
             style={a.mt_8}
@@ -482,12 +497,6 @@ const TalabatiScreen: React.FC = () => {
             keyExtractor={(item) => String(item.id)}
             contentContainerStyle={{ paddingBottom: 20 }}
             showsVerticalScrollIndicator={false}
-            // Opts back OUT of the app-wide alwaysBounceVertical:false default
-            // (components/scroll). Pull-to-refresh works by pulling PAST the
-            // top, so with the bounce suppressed a customer with only one or two orders —
-            // a list short enough to fit the screen — would have nothing to pull
-            // and no way to refresh at all.
-            alwaysBounceVertical
             viewabilityConfig={viewabilityConfig}
             onViewableItemsChanged={onViewableItemsChanged}
             refreshControl={

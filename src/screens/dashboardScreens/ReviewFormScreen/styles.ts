@@ -1,6 +1,6 @@
 import { StyleSheet } from "react-native"
 import colors from "@tappler/shared/src/styles/colors"
-import { RULE_WEIGHT } from "@tappler/shared/src/ds"
+import { RULE_WEIGHT, color } from "@tappler/shared/src/ds"
 
 export default StyleSheet.create({
   profilePhoto: { width: 100, height: 100 },
@@ -13,13 +13,18 @@ export default StyleSheet.create({
     textAlignVertical: "top",
   },
   photoPreview: { width: 80, height: 80 },
-  uploadBorder: { borderWidth: RULE_WEIGHT, borderColor: "#000" },
+  uploadBorder: { borderWidth: RULE_WEIGHT, borderColor: color.text.primary },
   safeArea: {
     backgroundColor: colors.white,
   },
   iconWrap: {
     width: 32,
     height: 32,
+  },
+  // The chevron at its box's start draws its ink 8 in: pulled back 8, the ink
+  // lands on the 16 gutter, as ScreenHeader draws it.
+  chevronPull: {
+    marginStart: -8,
   },
   box: {
     width: 32,

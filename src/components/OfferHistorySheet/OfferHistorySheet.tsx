@@ -2,7 +2,6 @@ import React from "react"
 
 import { ActivityIndicator } from "react-native"
 import { DmView } from "@tappler/shared/src/components/UI"
-import LegacyText from "@tappler/shared/src/components/LegacyText"
 import NativeActionSheet from "components/NativeActionSheet/NativeActionSheet"
 import { useTranslation } from "react-i18next"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
@@ -58,7 +57,7 @@ const OfferHistorySheet: React.FC<Props> = ({
           { paddingBottom: insets.bottom + 16 },
         ]}
       >
-        <Text size={16} weight="bold" style={[a.mb_12, rtlText]}>
+        <Text size={16} weight="semibold" style={[a.mb_12, rtlText]}>
           {t("offer_history_title")}
         </Text>
         {isLoading ? (
@@ -110,7 +109,7 @@ const OfferHistorySheet: React.FC<Props> = ({
                     </Text>
                     <Text
                       size={11}
-                      leading={{ fixed: px(16) }}
+                      leading="loose"
                       style={{ color: "#8C8C8C" }}
                     >
                       {t("EGP")}
@@ -124,25 +123,21 @@ const OfferHistorySheet: React.FC<Props> = ({
                           { backgroundColor: "#E1F5EE" },
                         ]}
                       >
-                        {/* 9.5 is off the ds scale: LegacyText, the bridge
-                            pass 2 turns into Text */}
-                        <LegacyText
+                        {/* 9.5 is off the ds scale: a px() size */}
+                        <Text
+                          size={px(9.5)}
                           weight="semibold"
-                          style={{
-                            fontSize: 9.5,
-                            lineHeight: 13,
-                            letterSpacing: 0.5,
-                            color: "#0F6E56",
-                          }}
+                          leading={{ fixed: px(13) }}
+                          style={{ letterSpacing: 0.5, color: "#0F6E56" }}
                         >
                           {t("current").toUpperCase()}
-                        </LegacyText>
+                        </Text>
                       </DmView>
                     )}
                   </DmView>
                   <Text
                     size={11}
-                    leading="legacy"
+                    leading="tight"
                     style={[a.mt_2, { color: "#8C8C8C", textAlign: "left" }]}
                   >
                     {moment(offer.createdAt).format("DD/MM · h:mm A")}
@@ -157,6 +152,7 @@ const OfferHistorySheet: React.FC<Props> = ({
                       { backgroundColor: "#E1F5EE" },
                     ]}
                   >
+                    {/* A pill: the same 15 line in both languages. */}
                     <Text
                       size={11}
                       leading={{ fixed: px(15) }}
@@ -166,13 +162,14 @@ const OfferHistorySheet: React.FC<Props> = ({
                     </Text>
                   </DmView>
                 ) : isFirst ? (
-                  // 10.5 is off the ds scale: LegacyText
-                  <LegacyText
-                    weight="regular"
-                    style={{ fontSize: 10.5, lineHeight: 14, color: "#B3B3B3" }}
+                  // 10.5 is off the ds scale: a px() size
+                  <Text
+                    size={px(10.5)}
+                    leading={{ fixed: px(14) }}
+                    style={{ color: "#B3B3B3" }}
                   >
                     {t("first_offer")}
-                  </LegacyText>
+                  </Text>
                 ) : null}
               </DmView>
             )

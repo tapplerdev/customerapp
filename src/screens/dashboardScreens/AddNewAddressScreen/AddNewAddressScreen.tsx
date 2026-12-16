@@ -4,13 +4,14 @@ import { DmView } from "@tappler/shared/src/components/UI"
 import { useTranslation } from "react-i18next"
 import { SafeAreaView } from "react-native-safe-area-context"
 
-import ChevronLeftIcon from "assets/icons/chevron-left.svg"
 import { RootStackScreenProps } from "navigation/types"
 import { useCreateCustomerAddressMutation } from "services/api"
 import colors from "@tappler/shared/src/styles/colors"
 import { takeFontStyles } from "@tappler/shared/src/helpers/helpers"
 import { AppKeyboardAwareScrollView } from "components/scroll"
-import { Divider, Text, Button, a, px } from "@tappler/shared/src/ds"
+import { Divider, Text, Button, a, px, GUTTER } from "@tappler/shared/src/ds"
+import { ScreenHeader } from "@tappler/shared/src/ds/ScreenHeader"
+import { useBottomSpace } from "@tappler/shared/src/hooks/useBottomSpace"
 import styles from "./styles"
 
 const disabledLookSubtleInverse = {
@@ -30,6 +31,7 @@ const PLACE_TYPES = [
 const AddNewAddressScreen: React.FC<Props> = ({ route, navigation }) => {
   const { t, i18n } = useTranslation()
   const isAr = i18n.language === "ar"
+  const bottom = useBottomSpace()
   const params = route.params
 
   const [createAddress] = useCreateCustomerAddressMutation()
@@ -91,24 +93,7 @@ const AddNewAddressScreen: React.FC<Props> = ({ route, navigation }) => {
 
   return (
     <SafeAreaView edges={["top"]} style={[a.flex_1, styles.safeArea]}>
-      {/* Header */}
-      <DmView style={[a.flex_row, a.items_center, a.px_16, a.py_12]}>
-        <DmView
-          onPress={onGoBack}
-          style={[styles.iconWrap, a.items_center, a.justify_center]}
-        >
-          <ChevronLeftIcon
-            color={colors.red}
-            style={isAr ? { transform: [{ rotate: "180deg" }] } : undefined}
-          />
-        </DmView>
-        <DmView style={[a.flex_1, a.items_center]}>
-          <Text size={16} weight="semibold" leading="legacy">
-            {t("add_new_address")}
-          </Text>
-        </DmView>
-        <DmView style={styles.box} />
-      </DmView>
+      <ScreenHeader title={t("add_new_address")} onBack={onGoBack} />
       <Divider color={colors.grey19} />
 
       {/*
@@ -125,7 +110,7 @@ const AddNewAddressScreen: React.FC<Props> = ({ route, navigation }) => {
       <AppKeyboardAwareScrollView
         contentContainerStyle={{
           flexGrow: 1,
-          paddingHorizontal: 24,
+          paddingHorizontal: GUTTER,
           paddingTop: 24,
         }}
         showsVerticalScrollIndicator={false}
@@ -134,7 +119,7 @@ const AddNewAddressScreen: React.FC<Props> = ({ route, navigation }) => {
         {/* Place Nick Name */}
         <DmView style={a.mb_20}>
           <DmView style={a.flex_row}>
-            <Text size={11} weight="bold" leading="legacy" style={a.mb_6}>
+            <Text size={11} weight="bold" leading="tight" style={a.mb_6}>
               {t("place_nick_name")}
             </Text>
           </DmView>
@@ -158,7 +143,7 @@ const AddNewAddressScreen: React.FC<Props> = ({ route, navigation }) => {
         {/* Address */}
         <DmView style={a.mb_20}>
           <DmView style={a.flex_row}>
-            <Text size={11} weight="bold" leading="legacy" style={a.mb_6}>
+            <Text size={11} weight="bold" leading="tight" style={a.mb_6}>
               {t("address")}
             </Text>
           </DmView>
@@ -182,7 +167,7 @@ const AddNewAddressScreen: React.FC<Props> = ({ route, navigation }) => {
         {/* City */}
         <DmView style={a.mb_20}>
           <DmView style={a.flex_row}>
-            <Text size={11} weight="bold" leading="legacy" style={a.mb_6}>
+            <Text size={11} weight="bold" leading="tight" style={a.mb_6}>
               {t("city")}
             </Text>
           </DmView>
@@ -206,7 +191,7 @@ const AddNewAddressScreen: React.FC<Props> = ({ route, navigation }) => {
         {/* Governorate */}
         <DmView style={a.mb_20}>
           <DmView style={a.flex_row}>
-            <Text size={11} weight="bold" leading="legacy" style={a.mb_6}>
+            <Text size={11} weight="bold" leading="tight" style={a.mb_6}>
               {t("governorate")}
             </Text>
           </DmView>
@@ -230,7 +215,7 @@ const AddNewAddressScreen: React.FC<Props> = ({ route, navigation }) => {
         {/* Place Type */}
         <DmView style={a.mb_20}>
           <DmView style={a.flex_row}>
-            <Text size={11} weight="bold" leading="legacy" style={a.mb_6}>
+            <Text size={11} weight="bold" leading="tight" style={a.mb_6}>
               {t("place_type")}
             </Text>
           </DmView>
@@ -256,7 +241,7 @@ const AddNewAddressScreen: React.FC<Props> = ({ route, navigation }) => {
                   <Text
                     size={13}
                     weight="medium"
-                    leading="legacy"
+                    leading="loose"
                     color={isSelected ? "inverse" : "primary"}
                   >
                     {isAr ? pt.labelAr : pt.labelEn}
@@ -269,7 +254,9 @@ const AddNewAddressScreen: React.FC<Props> = ({ route, navigation }) => {
 
         {/* Spacer + Add Address Button */}
         <DmView style={a.flex_1} />
-        <DmView style={[a.px_16, a.pb_40]}>
+        {/* A centred column, 16 inside the fields on each side, pinned: it
+            ends at the bottom inset (the bottom-inset standard). */}
+        <DmView style={[a.px_16, { paddingBottom: bottom.footer }]}>
           <Button
             onPress={handleAddAddress}
             size="sm"

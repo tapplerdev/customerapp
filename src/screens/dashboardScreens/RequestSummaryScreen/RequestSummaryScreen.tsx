@@ -29,24 +29,25 @@ import { questionFlowEventBus } from "events/questionFlowEventBus"
 import { FIXED_LOCATIONS, venueName, venuePoint } from "utils/fixedLocation"
 import WarningTriangleIcon from "assets/icons/warning-triangle.svg"
 
-import ChevronLeftIcon from "assets/icons/chevron-left.svg"
-import LocationIcon from "assets/icons/location-red.svg"
+import LocationIcon from "@tappler/shared/src/assets/icons/location-red.svg"
 import StarIcon from "assets/icons/star.svg"
-import CheckMarkIcon from "assets/icons/check-mark.svg"
-import CloseIcon from "assets/icons/close.svg"
+import CheckMarkIcon from "@tappler/shared/src/assets/icons/check-mark.svg"
+import CloseIcon from "@tappler/shared/src/assets/icons/close.svg"
 import { AppScrollView } from "components/scroll"
-import { Text, Button, a, px } from "@tappler/shared/src/ds"
+import { Text, Button, a, color, px, shadow } from "@tappler/shared/src/ds"
+import { ScreenHeader } from "@tappler/shared/src/ds/ScreenHeader"
 import dsStyles from "./styles"
 
-const RED = "#CC0000"
-const RED_SOFT = "#FFF8F8"
-const PINK = "#FFE6E6"
-const PINK2 = "#FFF2F2"
-const FG3 = "#737385"
-const BG2 = "#FAFAFA"
-const BORDER1 = "#E5E5E5"
+const RED = color.brand.primary
+const PINK = color.brand.tint
+const PINK2 = color.brand.tintSoft
+const FG3 = color.text.tertiary
+const BG2 = color.surface.raised
+const BORDER1 = color.border.subtle
+// No token for these two: a divider between rows, and the dashed border of
+// the "not decided" tile.
 const BORDER_DIVIDER = "#EDEDED"
-const SUCCESS = "#1FA000"
+const NOT_DECIDED_BORDER = "#D9D9D9"
 
 type Props = RootStackScreenProps<"RequestSummaryScreen">
 
@@ -202,9 +203,9 @@ const RequestSummaryScreen: React.FC<Props> = ({ route, navigation }) => {
 
   // ── When card variant ──
   const renderWhenCard = () => {
-    let iconBg = PINK2
+    let iconBg: string = PINK2
     let iconContent = (
-      <Text size={20} leading="legacy" family="system">
+      <Text size={20} leading="tight">
         📅
       </Text>
     )
@@ -218,7 +219,7 @@ const RequestSummaryScreen: React.FC<Props> = ({ route, navigation }) => {
     if (dateType === "asap" || isUrgent) {
       iconBg = RED
       iconContent = (
-        <Text size={20} leading="legacy" family="system">
+        <Text size={20} leading="tight">
           ⚡
         </Text>
       )
@@ -229,7 +230,7 @@ const RequestSummaryScreen: React.FC<Props> = ({ route, navigation }) => {
     } else if (dateType === "hours48") {
       iconBg = PINK2
       iconContent = (
-        <Text size={20} leading="legacy" family="system">
+        <Text size={20} leading="tight">
           🕐
         </Text>
       )
@@ -239,7 +240,7 @@ const RequestSummaryScreen: React.FC<Props> = ({ route, navigation }) => {
     } else if (dateType === "week") {
       iconBg = PINK2
       iconContent = (
-        <Text size={20} leading="legacy" family="system">
+        <Text size={20} leading="tight">
           📅
         </Text>
       )
@@ -249,7 +250,7 @@ const RequestSummaryScreen: React.FC<Props> = ({ route, navigation }) => {
     } else if (dateType === "notDecided") {
       iconBg = BG2
       iconContent = (
-        <Text size={20} leading="legacy" color="tertiary" family="system">
+        <Text size={20} leading="tight" color="tertiary">
           ?
         </Text>
       )
@@ -260,20 +261,20 @@ const RequestSummaryScreen: React.FC<Props> = ({ route, navigation }) => {
     } else if (selectedDate) {
       // Specific date
       const d = moment(selectedDate)
-      iconBg = "white"
+      iconBg = color.surface.screen
       iconContent = (
         <DmView style={a.items_center}>
           <DmView style={[dsStyles.textWrap, a.px_6, a.py_2]}>
             <Text
               size={px(8)}
+              weight="bold"
               color="inverse"
-              family="system"
               style={dsStyles.text}
             >
               {d.format("MMM").toUpperCase()}
             </Text>
           </DmView>
-          <Text size={16} leading="legacy" family="system">
+          <Text size={16} weight="bold" leading="tight">
             {d.format("D")}
           </Text>
           <Text
@@ -313,7 +314,7 @@ const RequestSummaryScreen: React.FC<Props> = ({ route, navigation }) => {
                   ? {
                       borderWidth: 1,
                       borderStyle: "dashed",
-                      borderColor: "#D9D9D9",
+                      borderColor: NOT_DECIDED_BORDER,
                     }
                   : {}),
                 ...(selectedDate && !dateType
@@ -327,8 +328,8 @@ const RequestSummaryScreen: React.FC<Props> = ({ route, navigation }) => {
           <DmView style={a.flex_1}>
             <Text
               size={15}
-              leading="legacy"
-              family="system"
+              weight="bold"
+              leading="loose"
               color={titleColor}
               style={{ letterSpacing: -0.2 }}
             >
@@ -338,7 +339,7 @@ const RequestSummaryScreen: React.FC<Props> = ({ route, navigation }) => {
               <Text
                 size={12}
                 weight="medium"
-                leading="legacy"
+                leading="tight"
                 style={[a.mt_2, { color: FG3 }]}
               >
                 {subtitle}
@@ -395,7 +396,7 @@ const RequestSummaryScreen: React.FC<Props> = ({ route, navigation }) => {
               { backgroundColor: PINK },
             ]}
           >
-            <Text size={16} weight="bold" leading="legacy" color="brand">
+            <Text size={16} weight="bold" leading="tight" color="brand">
               {initial}
             </Text>
           </DmView>
@@ -403,17 +404,17 @@ const RequestSummaryScreen: React.FC<Props> = ({ route, navigation }) => {
 
         {/* Name + rating */}
         <DmView style={a.flex_1}>
-          <Text size={14} weight="bold" leading="legacy">
+          <Text size={14} weight="semibold" leading="loose">
             {pro.name}
           </Text>
           <DmView style={[a.flex_row, a.items_center, a.mt_2]}>
             {pro.rating ? (
               <>
-                <StarIcon width={12} height={12} color="#FF9D00" />
+                <StarIcon width={12} height={12} color={color.status.warning} />
                 <Text
                   size={12}
                   weight="bold"
-                  leading="legacy"
+                  leading="tight"
                   style={[dsStyles.text2, { color: FG3 }]}
                 >
                   {pro.rating.toFixed(1)}
@@ -421,7 +422,7 @@ const RequestSummaryScreen: React.FC<Props> = ({ route, navigation }) => {
                 {pro.reviewsCount ? (
                   <Text
                     size={12}
-                    leading="legacy"
+                    leading="tight"
                     style={[a.ml_2, { color: FG3 }]}
                   >
                     · {pro.reviewsCount} {t("reviews")}
@@ -429,11 +430,11 @@ const RequestSummaryScreen: React.FC<Props> = ({ route, navigation }) => {
                 ) : null}
               </>
             ) : (
-              <Text size={12} leading="legacy" style={{ color: FG3 }}>
+              <Text size={12} leading="tight" style={{ color: FG3 }}>
                 {t("new_pro")}
               </Text>
             )}
-            <Text size={12} leading="legacy" style={[a.ml_4, { color: FG3 }]}>
+            <Text size={12} leading="tight" style={[a.ml_4, { color: FG3 }]}>
               · {pro.proType === "company" ? t("business") : t("individual")}
             </Text>
           </DmView>
@@ -468,7 +469,7 @@ const RequestSummaryScreen: React.FC<Props> = ({ route, navigation }) => {
       <Text
         size={11}
         weight="bold"
-        leading="legacy"
+        leading="tight"
         style={[dsStyles.text, { color: FG3, textTransform: "uppercase" }]}
       >
         {label}
@@ -476,7 +477,7 @@ const RequestSummaryScreen: React.FC<Props> = ({ route, navigation }) => {
       </Text>
       {showEdit && (
         <DmView onPress={handleGoBack} hitSlop={HIT_SLOP_DEFAULT}>
-          <Text size={12} weight="bold" leading="legacy" color="brand">
+          <Text size={12} weight="bold" leading="tight" color="brand">
             {t("edit")}
           </Text>
         </DmView>
@@ -499,33 +500,11 @@ const RequestSummaryScreen: React.FC<Props> = ({ route, navigation }) => {
   return (
     <SafeAreaView style={[a.flex_1, dsStyles.safeArea]} edges={["top"]}>
       {/* Header */}
-      <DmView
-        style={[
-          a.flex_row,
-          a.items_center,
-          a.px_16,
-          a.py_12,
-          dsStyles.row,
-          { borderBottomColor: BORDER1 },
-        ]}
-      >
-        <DmView
-          style={[dsStyles.iconWrap2, a.items_center, a.justify_center]}
-          hitSlop={HIT_SLOP_DEFAULT}
-          onPress={handleGoBack}
-        >
-          <ChevronLeftIcon
-            color={RED}
-            style={isAr ? { transform: [{ rotate: "180deg" }] } : undefined}
-          />
-        </DmView>
-        <DmView style={[a.flex_1, a.items_center]}>
-          <Text size={px(17)} weight="bold">
-            {t("review_request")}
-          </Text>
-        </DmView>
-        <DmView style={dsStyles.box2} />
-      </DmView>
+      <ScreenHeader
+        title={t("review_request")}
+        onBack={handleGoBack}
+        style={[dsStyles.row, { borderBottomColor: BORDER1 }]}
+      />
 
       <AppScrollView
         contentContainerStyle={{ paddingBottom: 20 }}
@@ -576,7 +555,7 @@ const RequestSummaryScreen: React.FC<Props> = ({ route, navigation }) => {
               <Text
                 size={11}
                 weight="bold"
-                leading="legacy"
+                leading="tight"
                 color="inverse"
                 style={[dsStyles.text, { textTransform: "uppercase" }]}
               >
@@ -585,8 +564,8 @@ const RequestSummaryScreen: React.FC<Props> = ({ route, navigation }) => {
             </DmView>
             <Text
               size={24}
+              weight="bold"
               leading={{ fixed: px(28) }}
-              family="system"
               style={{ letterSpacing: -0.3 }}
             >
               {categoryName}
@@ -596,7 +575,7 @@ const RequestSummaryScreen: React.FC<Props> = ({ route, navigation }) => {
               <Text
                 size={13}
                 weight="medium"
-                leading="legacy"
+                leading="loose"
                 style={[a.ml_4, { color: FG3 }]}
               >
                 {venue ? (
@@ -714,9 +693,9 @@ const RequestSummaryScreen: React.FC<Props> = ({ route, navigation }) => {
                       >
                         <Text
                           size={11}
-                          leading="legacy"
+                          weight="bold"
+                          leading="tight"
                           color="inverse"
-                          family="system"
                         >
                           {idx + 1}
                         </Text>
@@ -725,7 +704,7 @@ const RequestSummaryScreen: React.FC<Props> = ({ route, navigation }) => {
                         <Text
                           size={12}
                           weight="semibold"
-                          leading="legacy"
+                          leading="tight"
                           style={{ color: FG3 }}
                         >
                           {questionText}
@@ -733,7 +712,7 @@ const RequestSummaryScreen: React.FC<Props> = ({ route, navigation }) => {
                         <Text
                           size={14}
                           weight="semibold"
-                          leading="legacy"
+                          leading="loose"
                           style={a.mt_4}
                         >
                           {displayValue}
@@ -758,7 +737,7 @@ const RequestSummaryScreen: React.FC<Props> = ({ route, navigation }) => {
                   { borderColor: BORDER1 },
                 ]}
               >
-                <Text size={13} leading="legacy">
+                <Text size={13} leading="loose">
                   {notes}
                 </Text>
               </DmView>
@@ -773,7 +752,7 @@ const RequestSummaryScreen: React.FC<Props> = ({ route, navigation }) => {
           dsStyles.buttonWrap,
           a.pt_12,
           styles.footerShadow,
-          { paddingBottom: insets.bottom + 15 },
+          { paddingBottom: insets.bottom + 16 },
         ]}
       >
         <Button
@@ -865,13 +844,9 @@ const styles = StyleSheet.create({
     height: 80,
   },
   footerShadow: {
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.04,
-    shadowRadius: 12,
-    elevation: 5,
+    ...shadow.bar,
     borderTopWidth: 1,
-    borderTopColor: "#E5E5E5",
+    borderTopColor: color.border.subtle,
   },
 })
 

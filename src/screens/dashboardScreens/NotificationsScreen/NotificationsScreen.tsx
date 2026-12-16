@@ -17,11 +17,11 @@ import {
 import { NotificationsItemType } from "types/notification"
 import { RootStackScreenProps } from "navigation/types"
 
-import ChevronLeftIcon from "assets/icons/chevron-left.svg"
 import NotificationItem from "./components/NotificationItem"
 import NotificationsSkeleton from "./NotificationsSkeleton"
 import { AppFlatList } from "components/scroll"
 import { Divider, Text, a } from "@tappler/shared/src/ds"
+import { ScreenHeader } from "@tappler/shared/src/ds/ScreenHeader"
 import styles from "./styles"
 
 const PER_PAGE = 20
@@ -32,8 +32,7 @@ const EXCLUDE_PREFIX = "system.messages"
 type Props = RootStackScreenProps<"NotificationsScreen">
 
 const NotificationsScreen: React.FC<Props> = ({ navigation }) => {
-  const { t, i18n } = useTranslation()
-  const isAr = i18n.language === "ar"
+  const { t } = useTranslation()
   const isFocused = useIsFocused()
 
   const { data, refetch, isLoading, isFetching } = useGetNotificationsQuery({
@@ -157,7 +156,7 @@ const NotificationsScreen: React.FC<Props> = ({ navigation }) => {
         <Text
           size={16}
           weight="semibold"
-          leading="legacy"
+          leading="tight"
           color="tertiary"
           align="center"
         >
@@ -165,7 +164,7 @@ const NotificationsScreen: React.FC<Props> = ({ navigation }) => {
         </Text>
         <Text
           size={12}
-          leading="legacy"
+          leading="tight"
           color="tertiary"
           align="center"
           style={a.mt_8}
@@ -179,53 +178,24 @@ const NotificationsScreen: React.FC<Props> = ({ navigation }) => {
 
   return (
     <SafeAreaView edges={["top"]} style={[a.flex_1, styles.safeArea]}>
-      {/* Header — title absolutely centered so the uneven side slots
-          (chevron vs "mark all read") can't shift it */}
-      <DmView
-        style={[
-          a.flex_row,
-          a.items_center,
-          a.justify_between,
-          a.px_16,
-          a.py_12,
-        ]}
-      >
-        <DmView
-          onPress={() => navigation.goBack()}
-          style={[styles.iconWrap, a.items_center, a.justify_center]}
-        >
-          <ChevronLeftIcon
-            color={colors.red}
-            style={isAr ? { transform: [{ rotate: "180deg" }] } : undefined}
-          />
-        </DmView>
-        <DmView
-          style={[a.absolute, styles.notificationsWrap, a.items_center]}
-          pointerEvents="none"
-        >
-          <Text size={16} weight="semibold" leading="legacy">
-            {t("notifications")}
-          </Text>
-        </DmView>
-        {unreadCount > 0 ? (
-          <DmView
-            onPress={handleMarkAll}
-            style={[a.py_4, styles.markAllReadWrap]}
-          >
-            <Text
-              size={11}
-              weight="semibold"
-              leading="legacy"
-              color="brand"
-              style={{ opacity: isMarkingAll ? 0.4 : 1 }}
-            >
-              {t("mark_all_read")}
-            </Text>
-          </DmView>
-        ) : (
-          <Divider color={colors.grey19} />
-        )}
-      </DmView>
+      <ScreenHeader
+        title={t("notifications")}
+        right={
+          unreadCount > 0 ? (
+            <DmView onPress={handleMarkAll} style={a.py_4}>
+              <Text
+                size={11}
+                weight="semibold"
+                leading="tight"
+                color="brand"
+                style={{ opacity: isMarkingAll ? 0.4 : 1 }}
+              >
+                {t("mark_all_read")}
+              </Text>
+            </DmView>
+          ) : undefined
+        }
+      />
       <Divider color={colors.grey19} />
 
       {isLoading ? (
@@ -248,11 +218,6 @@ const NotificationsScreen: React.FC<Props> = ({ navigation }) => {
                 : { paddingBottom: 20 }
             }
             showsVerticalScrollIndicator={false}
-            // Opts back OUT of the app-wide alwaysBounceVertical:false default
-            // (components/scroll). Pull-to-refresh works by pulling PAST the
-            // top, so with the bounce suppressed an empty or near-empty notification list
-            // would have nothing to pull and no way to refresh at all.
-            alwaysBounceVertical
             refreshControl={
               <RefreshControl
                 refreshing={isPullRefreshing}

@@ -185,11 +185,9 @@ const CalendarTimePicker: React.FC<Props> = ({
 
       {/* Time slots */}
       <DmView style={[a.mt_16, { paddingHorizontal: inset }]}>
-        <Text size={14} weight="semibold" leading="legacy" style={a.mb_10}>
+        <Text size={14} weight="semibold" leading="loose" style={a.mb_10}>
           {t("select_time")}
         </Text>
-        {/* NativeWind's gap-[8] drew -8 left and top on the row and 8 left and
-            top on each window; styles.gapRow / gapChild draw the same. */}
         <DmView style={[a.flex_row, a.flex_wrap, styles.gapRow]}>
           {TIME_SLOTS.map((slot, index) => {
             const isSelected = selectedSlotIndex === index
@@ -207,14 +205,13 @@ const CalendarTimePicker: React.FC<Props> = ({
                     ? styles.containerSelected
                     : styles.containerNotSelected,
                   tooEarly ? { opacity: 0.35 } : undefined,
-                  styles.gapChild,
                 ]}
                 onPress={tooEarly ? undefined : () => handleSlotPress(index)}
               >
                 <Text
                   size={12}
                   weight="medium"
-                  leading="legacy"
+                  leading="tight"
                   color={isSelected ? "brand" : "primary"}
                 >
                   {slot.label}
@@ -241,7 +238,7 @@ const CalendarTimePicker: React.FC<Props> = ({
             <Text
               size={13}
               weight="medium"
-              leading="legacy"
+              leading="loose"
               color={isAnyTime ? "brand" : "primary"}
             >
               {t("any_time")}

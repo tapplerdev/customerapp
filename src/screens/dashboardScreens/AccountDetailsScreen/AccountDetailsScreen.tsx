@@ -1,9 +1,8 @@
-import React, { useCallback, useEffect } from "react"
+import React, { useEffect } from "react"
 import { DmView } from "@tappler/shared/src/components/UI"
 import { useTranslation } from "react-i18next"
 import { SafeAreaView } from "react-native-safe-area-context"
 
-import ChevronLeftIcon from "assets/icons/chevron-left.svg"
 import AccountMyInfoIcon from "assets/icons/Account_My_Info.svg"
 import AccountPasswordIcon from "assets/icons/Account_Password.svg"
 import AccountChangePhoneIcon from "assets/icons/Account_Change_Phone.svg"
@@ -14,14 +13,14 @@ import AccountMenuItem from "screens/dashboardScreens/AccountScreen/components/A
 import { RootStackScreenProps } from "navigation/types"
 import colors from "@tappler/shared/src/styles/colors"
 import { useLazyGetCustomerMeQuery } from "services/api"
-import { Divider, Text, a } from "@tappler/shared/src/ds"
+import { Divider, a } from "@tappler/shared/src/ds"
+import { ScreenHeader } from "@tappler/shared/src/ds/ScreenHeader"
 import styles from "./styles"
 
 type Props = RootStackScreenProps<"AccountDetailsScreen">
 
 const AccountDetailsScreen: React.FC<Props> = ({ navigation }) => {
-  const { t, i18n } = useTranslation()
-  const isAr = i18n.language === "ar"
+  const { t } = useTranslation()
 
   const [getCustomerMe] = useLazyGetCustomerMeQuery()
 
@@ -29,31 +28,9 @@ const AccountDetailsScreen: React.FC<Props> = ({ navigation }) => {
     getCustomerMe(undefined, true)
   }, [])
 
-  const onGoBack = useCallback(() => {
-    navigation.goBack()
-  }, [navigation])
-
   return (
     <SafeAreaView edges={["top"]} style={[a.flex_1, styles.safeArea]}>
-      {/* Header with back button */}
-      <DmView style={[a.flex_row, a.items_center, a.px_16, a.py_12]}>
-        <DmView
-          onPress={onGoBack}
-          style={[styles.iconWrap, a.items_center, a.justify_center]}
-        >
-          <ChevronLeftIcon
-            color={colors.red}
-            style={isAr ? { transform: [{ rotate: "180deg" }] } : undefined}
-          />
-        </DmView>
-        <DmView style={[a.flex_1, a.items_center]}>
-          <Text size={16} weight="semibold" leading="legacy">
-            {t("account_details")}
-          </Text>
-        </DmView>
-        {/* Invisible spacer to center title */}
-        <DmView style={styles.box} />
-      </DmView>
+      <ScreenHeader title={t("account_details")} />
       <Divider color={colors.grey19} />
 
       {/* Menu Items */}

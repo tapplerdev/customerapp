@@ -1,27 +1,24 @@
 import { StyleSheet } from "react-native"
 import colors from "@tappler/shared/src/styles/colors"
+import { GUTTER } from "@tappler/shared/src/ds"
 
 export default StyleSheet.create({
   safeArea: {
     backgroundColor: colors.white,
   },
-  iconWrap: {
-    width: 32,
-    height: 32,
-  },
   row: {
-    paddingLeft: 31,
-    paddingRight: 31,
+    paddingLeft: GUTTER,
+    paddingRight: GUTTER,
   },
   box: {
     paddingTop: 60,
-    paddingLeft: 31,
-    paddingRight: 31,
+    paddingLeft: GUTTER,
+    paddingRight: GUTTER,
   },
   box2: {
-    paddingLeft: 35,
-    paddingRight: 35,
-    paddingTop: 55,
+    paddingLeft: GUTTER,
+    paddingRight: GUTTER,
+    paddingTop: 56,
   },
   row2: {
     borderTopColor: colors.grey7,
@@ -35,14 +32,14 @@ export default StyleSheet.create({
   row3: {
     borderRightWidth: 1,
     borderRightColor: colors.grey7,
-    paddingRight: 7,
+    paddingRight: 8,
   },
   rowAr2: {
     flexDirection: "row-reverse",
     borderRightWidth: 0,
     borderLeftWidth: 1,
     borderLeftColor: colors.grey7,
-    paddingLeft: 7,
+    paddingLeft: 8,
     paddingRight: 0,
   },
   textAr: {
@@ -60,7 +57,7 @@ export default StyleSheet.create({
     marginRight: 8,
   },
   buttonWrap: {
-    paddingLeft: 35,
-    paddingRight: 35,
+    paddingLeft: GUTTER,
+    paddingRight: GUTTER,
   },
 })

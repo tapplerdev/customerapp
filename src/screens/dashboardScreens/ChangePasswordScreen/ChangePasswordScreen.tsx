@@ -4,7 +4,6 @@ import { DmView } from "@tappler/shared/src/components/UI"
 import { useTranslation } from "react-i18next"
 import { SafeAreaView } from "react-native-safe-area-context"
 
-import ChevronLeftIcon from "assets/icons/chevron-left.svg"
 import PasswordErrorIcon from "assets/icons/password-error.svg"
 import { RootStackScreenProps } from "navigation/types"
 import colors from "@tappler/shared/src/styles/colors"
@@ -13,7 +12,8 @@ import { useUpdateCustomerMutation } from "services/api"
 import ErrorModal from "components/ErrorModal"
 import SuccessModal from "components/SuccessModal"
 import { AppScrollView } from "components/scroll"
-import { Divider, Text, Button, a, px } from "@tappler/shared/src/ds"
+import { Divider, Text, Button, a, px, GUTTER } from "@tappler/shared/src/ds"
+import { ScreenHeader } from "@tappler/shared/src/ds/ScreenHeader"
 import styles from "./styles"
 
 const disabledLookSubtleInverse = {
@@ -81,30 +81,13 @@ const ChangePasswordScreen: React.FC<Props> = ({ navigation }) => {
 
   return (
     <SafeAreaView edges={["top"]} style={[a.flex_1, styles.safeArea]}>
-      {/* Header */}
-      <DmView style={[a.flex_row, a.items_center, a.px_16, a.py_12]}>
-        <DmView
-          onPress={onGoBack}
-          style={[styles.iconWrap, a.items_center, a.justify_center]}
-        >
-          <ChevronLeftIcon
-            color={colors.red}
-            style={isAr ? { transform: [{ rotate: "180deg" }] } : undefined}
-          />
-        </DmView>
-        <DmView style={[a.flex_1, a.items_center]}>
-          <Text size={16} weight="semibold" leading="legacy">
-            {t("change_password")}
-          </Text>
-        </DmView>
-        <DmView style={styles.box} />
-      </DmView>
+      <ScreenHeader title={t("change_password")} onBack={onGoBack} />
       <Divider color={colors.grey19} />
 
       <AppScrollView
         contentContainerStyle={{
           flexGrow: 1,
-          paddingHorizontal: 24,
+          paddingHorizontal: GUTTER,
           paddingTop: 24,
         }}
         showsVerticalScrollIndicator={false}
@@ -112,7 +95,7 @@ const ChangePasswordScreen: React.FC<Props> = ({ navigation }) => {
         {/* Current Password */}
         <DmView style={a.mb_20}>
           <DmView style={a.flex_row}>
-            <Text size={11} weight="bold" leading="legacy" style={a.mb_6}>
+            <Text size={11} weight="bold" leading="tight" style={a.mb_6}>
               {t("current_password")}
             </Text>
           </DmView>
@@ -137,7 +120,7 @@ const ChangePasswordScreen: React.FC<Props> = ({ navigation }) => {
         {/* Enter New Password */}
         <DmView style={a.mb_20}>
           <DmView style={a.flex_row}>
-            <Text size={11} weight="bold" leading="legacy" style={a.mb_6}>
+            <Text size={11} weight="bold" leading="tight" style={a.mb_6}>
               {t("enter_new_password")}
             </Text>
           </DmView>
@@ -158,7 +141,7 @@ const ChangePasswordScreen: React.FC<Props> = ({ navigation }) => {
             ]}
           />
           {showMinLengthError && (
-            <Text size={11} leading="legacy" color="brand" style={a.mt_4}>
+            <Text size={11} leading="tight" color="brand" style={a.mt_4}>
               {t("password_min_length")}
             </Text>
           )}
@@ -167,7 +150,7 @@ const ChangePasswordScreen: React.FC<Props> = ({ navigation }) => {
         {/* Repeat new Password */}
         <DmView style={a.mb_20}>
           <DmView style={a.flex_row}>
-            <Text size={11} weight="bold" leading="legacy" style={a.mb_6}>
+            <Text size={11} weight="bold" leading="tight" style={a.mb_6}>
               {t("repeat_new_password")}
             </Text>
           </DmView>
@@ -188,13 +171,14 @@ const ChangePasswordScreen: React.FC<Props> = ({ navigation }) => {
             ]}
           />
           {showMismatchError && (
-            <Text size={11} leading="legacy" color="brand" style={a.mt_4}>
+            <Text size={11} leading="tight" color="brand" style={a.mt_4}>
               {t("passwords_do_not_match")}
             </Text>
           )}
         </DmView>
 
         {/* Send Button */}
+        {/* A centred column, 16 inside the fields on each side. */}
         <DmView style={[a.px_16, a.mt_32]}>
           <Button
             onPress={handleSave}

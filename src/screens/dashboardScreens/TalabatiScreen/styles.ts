@@ -17,7 +17,7 @@ export default StyleSheet.create({
   offersBadge: {
     backgroundColor: "#EBEBEB",
     paddingHorizontal: 10,
-    paddingVertical: 3,
+    paddingVertical: 4,
     position: "absolute",
     right: 0,
   },
@@ -28,7 +28,7 @@ export default StyleSheet.create({
     borderBottomLeftRadius: 9999,
   },
   offers: {
-    marginRight: 5,
+    marginRight: 6,
   },
   textWrap: {
     width: 20,
@@ -46,8 +46,8 @@ export default StyleSheet.create({
     borderBottomLeftRadius: 4,
   },
   leaveReviewWrap: {
-    paddingTop: 5,
-    paddingBottom: 5,
+    paddingTop: 6,
+    paddingBottom: 6,
   },
   box: {
     height: RULE_WEIGHT,

@@ -14,21 +14,12 @@ const styles = StyleSheet.create({
   stepper: {
     width: THUMB,
   },
-  // Matches FiltersScreen's "Show results" footer — an upward shadow is what
-  // makes it read as pinned above the content rather than floating in it.
-  footerShadow: {
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: -3 },
-    shadowOpacity: 0.08,
-    shadowRadius: 4,
-    elevation: 5,
-  },
   container: {
     borderBottomWidth: RULE_WEIGHT,
     borderBottomColor: colors.grey14,
   },
   text: {
-    marginTop: 3,
+    marginTop: 4,
   },
   preOrderWrap: {
     backgroundColor: colors.red2,
@@ -36,8 +27,8 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 4,
     borderBottomRightRadius: 4,
     borderBottomLeftRadius: 4,
-    paddingTop: 3,
-    paddingBottom: 3,
+    paddingTop: 4,
+    paddingBottom: 4,
   },
   imageWrap: {
     borderTopLeftRadius: 8,
@@ -65,17 +56,6 @@ const styles = StyleSheet.create({
   },
   safeArea: {
     backgroundColor: colors.white,
-  },
-  row2: {
-    backgroundColor: colors.white,
-    borderBottomColor: colors.grey19,
-  },
-  iconWrap2: {
-    width: 32,
-    height: 32,
-  },
-  box: {
-    width: 32,
   },
 })
 

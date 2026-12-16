@@ -1,12 +1,9 @@
-import { Dimensions, StyleSheet } from "react-native"
+import { StyleSheet } from "react-native"
 import colors from "@tappler/shared/src/styles/colors"
-
-const SCREEN_WIDTH = Dimensions.get("window").width
 
 export default StyleSheet.create({
   avatar: { width: 40, height: 40 },
   thumbnail: { width: 20, height: 20 },
-  archiveAction: { width: SCREEN_WIDTH },
   italic: { fontStyle: "italic" },
   container: {
     backgroundColor: colors.red,
@@ -15,9 +12,9 @@ export default StyleSheet.create({
     backgroundColor: colors.white,
   },
   boxWrap: {
-    paddingLeft: 15,
-    paddingRight: 15,
-    paddingBottom: 13,
+    paddingLeft: 16,
+    paddingRight: 16,
+    paddingBottom: 14,
   },
   imageWrap: {
     width: 40,
@@ -36,9 +33,6 @@ export default StyleSheet.create({
     borderBottomLeftRadius: 9999,
     backgroundColor: colors.red,
   },
-  text: {
-    marginRight: 5,
-  },
   textWrap2: {
     backgroundColor: colors.red,
     borderTopLeftRadius: 9999,
@@ -53,10 +47,10 @@ export default StyleSheet.create({
     height: 20,
   },
   iconWrap: {
-    marginRight: 3,
+    marginRight: 4,
   },
   box2: {
-    marginRight: 15,
+    marginRight: 16,
     borderTopColor: colors.grey4,
     borderRightColor: colors.grey4,
     borderBottomColor: colors.grey4,

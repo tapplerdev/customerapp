@@ -9,19 +9,18 @@ import { useMarkNotificationAsReadMutation } from "services/api"
 import { useTypedSelector } from "store"
 import { RootStackScreenProps } from "navigation/types"
 
-import ChevronLeftIcon from "assets/icons/chevron-left.svg"
 import { AppScrollView } from "components/scroll"
 import { Divider, Text, a, px } from "@tappler/shared/src/ds"
+import { ScreenHeader } from "@tappler/shared/src/ds/ScreenHeader"
 import styles from "./styles"
 
 type Props = RootStackScreenProps<"NotificationDetailsScreen">
 
 // Customer twin of proapp's UpdatesNotificationsScreen: title, greeting,
 // body, team signature.
-const NotificationDetailsScreen: React.FC<Props> = ({ route, navigation }) => {
+const NotificationDetailsScreen: React.FC<Props> = ({ route }) => {
   const { notification } = route.params
-  const { t, i18n } = useTranslation()
-  const isAr = i18n.language === "ar"
+  const { t } = useTranslation()
   const { user } = useTypedSelector((store) => store.auth)
 
   const [markAsRead] = useMarkNotificationAsReadMutation()
@@ -35,26 +34,7 @@ const NotificationDetailsScreen: React.FC<Props> = ({ route, navigation }) => {
 
   return (
     <SafeAreaView edges={["top"]} style={[a.flex_1, styles.safeArea]}>
-      {/* Header */}
-      <DmView style={[a.flex_row, a.items_center, a.px_16, a.py_12]}>
-        <DmView
-          onPress={() => navigation.goBack()}
-          style={[styles.iconWrap, a.items_center, a.justify_center]}
-        >
-          <ChevronLeftIcon
-            color={colors.red}
-            style={isAr ? { transform: [{ rotate: "180deg" }] } : undefined}
-          />
-        </DmView>
-        <DmView
-          style={[a.absolute, styles.notificationsWrap, a.items_center]}
-          pointerEvents="none"
-        >
-          <Text size={16} weight="semibold" leading="legacy">
-            {t("notifications")}
-          </Text>
-        </DmView>
-      </DmView>
+      <ScreenHeader title={t("notifications")} />
       <Divider color={colors.grey19} />
 
       <AppScrollView

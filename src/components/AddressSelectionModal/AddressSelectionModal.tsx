@@ -8,7 +8,7 @@ import { useTypedSelector } from "store"
 import { useGetCustomerMeQuery } from "services/api"
 import { CustomerSavedAddress } from "types/auth"
 
-import LocationIcon from "assets/icons/location-red.svg"
+import LocationIcon from "@tappler/shared/src/assets/icons/location-red.svg"
 import SearchIcon from "assets/icons/search-red.svg"
 import { AppScrollView } from "components/scroll"
 import { Text, a, px } from "@tappler/shared/src/ds"
@@ -82,7 +82,7 @@ const AddressSelectionModal: React.FC<Props> = ({
           <LocationIcon width={22} height={22} />
           <Text
             size={18}
-            weight="bold"
+            weight="semibold"
             leading="tight"
             color="inverse"
             style={[a.ml_4, a.flex_1]}

@@ -6,13 +6,6 @@ export default StyleSheet.create({
   safeArea: {
     backgroundColor: colors.white,
   },
-  iconWrap: {
-    width: 32,
-    height: 32,
-  },
-  box: {
-    width: 32,
-  },
   text: {
     color: colors.grey15,
   },

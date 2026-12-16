@@ -4,7 +4,7 @@ import { DmView } from "@tappler/shared/src/components/UI"
 import LegacyText from "@tappler/shared/src/components/LegacyText"
 import SvgUriContainer from "components/SvgUriContainer/SvgUriContainer"
 import styles from "./styles"
-import { a, type NoShorthands } from "@tappler/shared/src/ds"
+import { a, type NoShorthands, color } from "@tappler/shared/src/ds"
 
 interface ImageWithCheckmarkButtonProps {
   label: string
@@ -32,26 +32,22 @@ const ImageWithCheckmarkButton: React.FC<ImageWithCheckmarkButtonProps> = ({
           a.py_8,
           isSelected ? styles.boxWrapSelected : styles.boxWrapNotSelected,
           styles.borderBase,
-          { borderColor: isSelected ? "#CC0000" : "#D9D9D9" },
+          { borderColor: isSelected ? color.brand.primary : "#D9D9D9" },
         ]}
       >
-        {/* NativeWind's gap-[8] drew -8 left and top on the row and 8 left
-            and top on each child; styles.gapRow / gapChild draw the same. */}
         <DmView style={[a.flex_row, a.items_center, styles.gapRow]}>
-          {/* The checkmark: LegacyText draws what the DmText here drew; ds
-              Text takes no fontWeight in its style (pass 2, latent-bugs). */}
+          {/* LegacyText stays: the glyph needs a real fontWeight, which ds
+              Text takes no style for. */}
           {isSelected && (
-            <LegacyText style={[styles.checkmarkText, styles.gapChild]}>
-              ✓
-            </LegacyText>
+            <LegacyText style={styles.checkmarkText}>✓</LegacyText>
           )}
 
           {imageUrl ? (
-            <DmView style={[styles.imageContainer, styles.gapChild]}>
+            <DmView style={styles.imageContainer}>
               <SvgUriContainer uri={imageUrl} width={100} />
             </DmView>
           ) : (
-            <DmView style={[styles.box, styles.gapChild]} />
+            <DmView style={styles.box} />
           )}
         </DmView>
       </DmView>

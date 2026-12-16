@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useRef } from "react"
-import { Animated, Dimensions, I18nManager } from "react-native"
+import { Animated, I18nManager } from "react-native"
 import { DmView } from "@tappler/shared/src/components/UI"
 import { useTranslation } from "react-i18next"
 import { Swipeable } from "react-native-gesture-handler"
@@ -8,16 +8,14 @@ import { format, isToday, isYesterday } from "date-fns"
 
 import { ChatPreviewType } from "types/chat"
 
-import LocationIcon from "assets/icons/location-red.svg"
+import LocationIcon from "@tappler/shared/src/assets/icons/location-red.svg"
 import DocumentIcon from "assets/icons/my-documents.svg"
 import { parseOfferUpdate } from "components/OfferUpdateCard/OfferUpdateCard"
 import { formatMoney } from "@tappler/shared/src/helpers/money"
 import { formatDay, localizeDateString } from "helpers/digits"
 
 import styles from "./styles"
-import { Text, a } from "@tappler/shared/src/ds"
-
-const SCREEN_WIDTH = Dimensions.get("window").width
+import { Text, a, color, px, useLayout } from "@tappler/shared/src/ds"
 
 interface Props {
   item: ChatPreviewType
@@ -28,6 +26,7 @@ interface Props {
 const MessagesComponent: React.FC<Props> = React.memo(
   ({ item, onPress, onArchive }) => {
     const { t, i18n } = useTranslation()
+    const { width } = useLayout()
     const isAr = i18n.language === "ar"
     const swipeableRef = useRef<Swipeable>(null)
     const heightAnim = useRef(new Animated.Value(1)).current
@@ -73,7 +72,7 @@ const MessagesComponent: React.FC<Props> = React.memo(
 
     const handleArchive = useCallback(() => {
       swipeableRef.current?.close()
-      const direction = I18nManager.isRTL ? SCREEN_WIDTH : -SCREEN_WIDTH
+      const direction = I18nManager.isRTL ? width : -width
       Animated.timing(translateAnim, {
         toValue: direction,
         duration: 250,
@@ -87,19 +86,14 @@ const MessagesComponent: React.FC<Props> = React.memo(
           onArchive?.(chat.id)
         })
       })
-    }, [chat.id, onArchive, translateAnim, heightAnim])
+    }, [chat.id, onArchive, translateAnim, heightAnim, width])
 
     const renderArchiveAction = () => (
       <DmView
         onPress={handleArchive}
-        style={[
-          styles.container,
-          a.justify_center,
-          a.items_center,
-          styles.archiveAction,
-        ]}
+        style={[styles.container, a.justify_center, a.items_center, { width }]}
       >
-        <Text size={13} weight="semibold" leading="legacy" color="inverse">
+        <Text size={13} weight="semibold" leading="loose" color="inverse">
           {t("archive")}
         </Text>
       </DmView>
@@ -130,7 +124,7 @@ const MessagesComponent: React.FC<Props> = React.memo(
                 <Text
                   size={16}
                   weight="semibold"
-                  leading="legacy"
+                  leading="tight"
                   color="inverse"
                 >
                   {proName.charAt(0)}
@@ -143,18 +137,13 @@ const MessagesComponent: React.FC<Props> = React.memo(
                 <Text
                   size={15}
                   weight="semibold"
-                  leading="legacy"
+                  leading="loose"
                   style={a.flex_1}
                   numberOfLines={1}
                 >
                   {proName}
                 </Text>
-                <Text
-                  size={11}
-                  leading="legacy"
-                  color="tertiary"
-                  style={styles.text}
-                >
+                <Text size={11} leading="tight" color="tertiary">
                   {formatTime(lastMessage?.createdAt || chat.createdAt)}
                 </Text>
               </DmView>
@@ -165,7 +154,7 @@ const MessagesComponent: React.FC<Props> = React.memo(
                 <Text
                   size={13}
                   weight="medium"
-                  leading="legacy"
+                  leading="loose"
                   style={a.flex_1}
                   numberOfLines={1}
                 >
@@ -175,10 +164,11 @@ const MessagesComponent: React.FC<Props> = React.memo(
                   <DmView
                     style={[styles.textWrap2, a.items_center, a.justify_center]}
                   >
+                    {/* Inside a 24 circle: the same 22 line in both languages. */}
                     <Text
                       size={13}
                       weight="bold"
-                      leading="legacy"
+                      leading={{ fixed: px(22) }}
                       color="inverse"
                     >
                       {notReadMessages > 99 ? "99+" : notReadMessages}
@@ -206,17 +196,21 @@ const MessagesComponent: React.FC<Props> = React.memo(
                 )}
                 {!lastMsg?.text && hasLocation && (
                   <DmView style={styles.iconWrap}>
-                    <LocationIcon width={10} height={13} fill="#000" />
+                    <LocationIcon width={10} height={13} />
                   </DmView>
                 )}
                 {!lastMsg?.text && hasDocs && !hasImages && (
                   <DmView style={styles.iconWrap}>
-                    <DocumentIcon width={10} height={13} fill="#000" />
+                    <DocumentIcon
+                      width={10}
+                      height={13}
+                      fill={color.text.primary}
+                    />
                   </DmView>
                 )}
                 <Text
                   size={11}
-                  leading="legacy"
+                  leading="tight"
                   color="tertiary"
                   style={a.flex_1}
                   numberOfLines={1}
@@ -251,7 +245,7 @@ const MessagesComponent: React.FC<Props> = React.memo(
                   {!lastMsg && (
                     <Text
                       size={11}
-                      leading="legacy"
+                      leading="tight"
                       color="tertiary"
                       style={styles.italic}
                     >

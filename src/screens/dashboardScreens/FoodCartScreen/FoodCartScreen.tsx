@@ -26,12 +26,19 @@ import { CartItemType } from "types/food"
 // Styles & Assets
 import styles from "./styles"
 import colors from "@tappler/shared/src/styles/colors"
-import ChevronLeftIcon from "assets/icons/chevron-left.svg"
 import PlusIcon from "assets/icons/plus.svg"
 import TrashRedIcon from "assets/icons/trash-red.svg"
-import { HIT_SLOP_DEFAULT } from "@tappler/shared/src/styles/helpersStyles"
 import { AppScrollView } from "components/scroll"
-import { Divider, Text, Button, a, px } from "@tappler/shared/src/ds"
+import {
+  Divider,
+  Text,
+  Button,
+  a,
+  px,
+  shadow,
+  FOOTER_BAR_GAP,
+} from "@tappler/shared/src/ds"
+import { ScreenHeader } from "@tappler/shared/src/ds/ScreenHeader"
 
 type Props = RootStackScreenProps<"FoodCartScreen">
 
@@ -56,8 +63,7 @@ const lineOriginalUnit = (line: CartItemType): number => {
 // recomputes and persists its own numbers at creation.
 const FoodCartScreen: React.FC<Props> = ({ route, navigation }) => {
   const { proId } = route.params
-  const { t, i18n } = useTranslation()
-  const isAr = i18n.language === "ar"
+  const { t } = useTranslation()
   const insets = useSafeAreaInsets()
   const dispatch = useDispatch()
 
@@ -208,38 +214,17 @@ const FoodCartScreen: React.FC<Props> = ({ route, navigation }) => {
   return (
     <SafeAreaView style={[a.flex_1, styles.safeArea]} edges={["top"]}>
       {/* Header */}
-      <DmView
-        style={[a.flex_row, a.items_center, a.px_12, a.py_10, styles.row2]}
-      >
-        <DmView
-          style={[styles.iconWrap2, a.items_center, a.justify_center]}
-          hitSlop={HIT_SLOP_DEFAULT}
-          onPress={() => navigation.goBack()}
-        >
-          <ChevronLeftIcon
-            color={colors.red}
-            style={isAr ? { transform: [{ rotate: "180deg" }] } : undefined}
-          />
-        </DmView>
-        <DmView style={[a.flex_1, a.items_center]}>
-          <Text size={16} weight="bold">
-            {cart.categoryName || t("food_menu")}
-          </Text>
-          {!!cart.proName && (
-            <Text size={12} leading="tight" color="secondary" style={a.mt_2}>
-              {cart.proName}
-            </Text>
-          )}
-        </DmView>
-        <DmView style={styles.box} />
-      </DmView>
+      <ScreenHeader
+        title={cart.categoryName || t("food_menu")}
+        subtitle={cart.proName || undefined}
+      />
 
       {cart.items.length === 0 ? (
         <DmView style={[a.flex_1, a.items_center, a.justify_center, a.px_40]}>
           <Text
             size={16}
             weight="semibold"
-            leading="legacy"
+            leading="tight"
             color="tertiary"
             align="center"
           >
@@ -304,8 +289,8 @@ const FoodCartScreen: React.FC<Props> = ({ route, navigation }) => {
               a.px_16,
               a.pt_14,
               styles.safeArea,
-              styles.footerShadow,
-              { paddingBottom: insets.bottom + 12 },
+              shadow.bar,
+              { paddingBottom: insets.bottom + FOOTER_BAR_GAP },
             ]}
           >
             <Button

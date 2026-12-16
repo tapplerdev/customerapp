@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from "react"
+import { color } from "@tappler/shared/src/ds"
 import { Animated, StyleSheet } from "react-native"
 import LottieView from "lottie-react-native"
 
@@ -54,7 +55,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: color.surface.screen,
     alignItems: "center",
     justifyContent: "center",
     zIndex: 999,

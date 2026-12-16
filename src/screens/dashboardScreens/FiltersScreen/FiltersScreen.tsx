@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState, useRef } from "react"
-import { StyleSheet, TextInput } from "react-native"
+import { TextInput } from "react-native"
 import type { ScrollView } from "react-native"
 import Slider from "@react-native-community/slider"
 import RangeSlider from "components/RangeSlider/RangeSlider"
@@ -15,10 +15,10 @@ import NativeSheet from "@tappler/shared/src/components/NativeSheet/NativeSheet"
 import { useFullSheetHeight } from "@tappler/shared/src/components/NativeSheet/useFullSheetHeight"
 import { useKeyboardInset } from "@tappler/shared/src/hooks/useKeyboardInset"
 
-import CloseIcon from "assets/icons/close.svg"
+import CloseIcon from "@tappler/shared/src/assets/icons/close.svg"
 import TickIcon from "assets/icons/tick.svg"
 import { AppScrollView } from "components/scroll"
-import { Text, Button, a, px } from "@tappler/shared/src/ds"
+import { Text, Button, a, color, px, shadow } from "@tappler/shared/src/ds"
 import dsStyles from "./styles"
 
 export type FilterValues = {
@@ -251,7 +251,7 @@ const FiltersContent: React.FC<ContentProps> = ({
         a.flex_row,
         a.items_center,
         {
-          backgroundColor: isSelected ? "#F5F5F5" : colors.white,
+          backgroundColor: isSelected ? color.surface.sunken : colors.white,
           borderWidth: isSelected ? 1.5 : 1,
           borderColor: isSelected ? colors.black : "#E0E0E0",
         },
@@ -262,7 +262,7 @@ const FiltersContent: React.FC<ContentProps> = ({
           width={12}
           height={12}
           color={colors.black}
-          style={{ marginRight: 5 }}
+          style={{ marginRight: 6 }}
         />
       )}
       <Text
@@ -328,7 +328,7 @@ const FiltersContent: React.FC<ContentProps> = ({
             </DmView>
           </DmView>
           <DmView style={[a.flex_row, a.items_center]}>
-            <Text size={15} weight="bold" leading="tight">
+            <Text size={15} weight="semibold" leading="tight">
               {t("filters")}
             </Text>
             {activeCount > 0 && (
@@ -343,7 +343,7 @@ const FiltersContent: React.FC<ContentProps> = ({
                 <Text
                   size={10}
                   weight="bold"
-                  leading="legacy"
+                  leading="normal"
                   style={{ color: colors.white }}
                 >
                   {activeCount}
@@ -374,7 +374,7 @@ const FiltersContent: React.FC<ContentProps> = ({
         {/* Food: fulfillment mode (moved here from the results header) */}
         {isFoodCategory && (
           <>
-            <DmView style={[a.px_20, a.mb_18]}>
+            <DmView style={[a.px_16, a.mb_18]}>
               <Text size={15} weight="bold" leading="tight" style={a.mb_10}>
                 {t("fulfillment")}
               </Text>
@@ -389,14 +389,14 @@ const FiltersContent: React.FC<ContentProps> = ({
                 )}
               </DmView>
             </DmView>
-            <DmView style={[a.mx_20, dsStyles.box, a.mb_18]} />
+            <DmView style={[a.mx_16, dsStyles.box, a.mb_18]} />
           </>
         )}
 
         {/* Locked context: filters answered upfront (read-only here; they drive the cascade below) */}
         {upfrontSelections?.map((sel, idx) => (
           <React.Fragment key={`upfront-${idx}`}>
-            <DmView style={[a.px_20, a.mb_18]}>
+            <DmView style={[a.px_16, a.mb_18]}>
               <Text size={15} weight="bold" leading="tight" style={a.mb_10}>
                 {isAr && sel.questionTextAr
                   ? sel.questionTextAr
@@ -419,7 +419,7 @@ const FiltersContent: React.FC<ContentProps> = ({
                       a.mr_8,
                       a.mb_8,
                       {
-                        backgroundColor: "#F5F5F5",
+                        backgroundColor: color.surface.sunken,
                         borderWidth: 1,
                         borderColor: "#E0E0E0",
                       },
@@ -437,7 +437,7 @@ const FiltersContent: React.FC<ContentProps> = ({
                 ))}
               </DmView>
             </DmView>
-            <DmView style={[a.mx_20, dsStyles.box, a.mb_18]} />
+            <DmView style={[a.mx_16, dsStyles.box, a.mb_18]} />
           </React.Fragment>
         ))}
 
@@ -455,7 +455,7 @@ const FiltersContent: React.FC<ContentProps> = ({
               boundMax > boundMin
             return (
               <React.Fragment key={question.id}>
-                <DmView style={[a.px_20, a.mb_18]}>
+                <DmView style={[a.px_16, a.mb_18]}>
                   <Text size={15} weight="bold" leading="tight" style={a.mb_10}>
                     {filterTitle(question)}
                   </Text>
@@ -484,7 +484,7 @@ const FiltersContent: React.FC<ContentProps> = ({
                         keyboardType="number-pad"
                         maxLength={7}
                         style={{
-                          paddingVertical: 9,
+                          paddingVertical: 10,
                           fontSize: 13,
                           color: colors.black,
                         }}
@@ -492,9 +492,8 @@ const FiltersContent: React.FC<ContentProps> = ({
                     </DmView>
                     <Text
                       size={13}
-                      leading="legacy"
+                      leading="loose"
                       color="tertiary"
-                      family="system"
                       style={a.mx_10}
                     >
                       –
@@ -523,7 +522,7 @@ const FiltersContent: React.FC<ContentProps> = ({
                         keyboardType="number-pad"
                         maxLength={7}
                         style={{
-                          paddingVertical: 9,
+                          paddingVertical: 10,
                           fontSize: 13,
                           color: colors.black,
                         }}
@@ -546,7 +545,7 @@ const FiltersContent: React.FC<ContentProps> = ({
                     </DmView>
                   )}
                 </DmView>
-                <DmView style={[a.mx_20, dsStyles.box, a.mb_18]} />
+                <DmView style={[a.mx_16, dsStyles.box, a.mb_18]} />
               </React.Fragment>
             )
           }
@@ -557,7 +556,7 @@ const FiltersContent: React.FC<ContentProps> = ({
           if (!visibleOptions?.length) return null
           return (
             <React.Fragment key={question.id}>
-              <DmView style={[a.px_20, a.mb_18]}>
+              <DmView style={[a.px_16, a.mb_18]}>
                 <Text size={15} weight="bold" leading="tight" style={a.mb_10}>
                   {filterTitle(question)}
                 </Text>
@@ -581,13 +580,13 @@ const FiltersContent: React.FC<ContentProps> = ({
                   )}
                 </AppScrollView>
               </DmView>
-              <DmView style={[a.mx_20, dsStyles.box, a.mb_18]} />
+              <DmView style={[a.mx_16, dsStyles.box, a.mb_18]} />
             </React.Fragment>
           )
         })}
 
         {/* Pro Type */}
-        <DmView style={[a.px_20, a.mb_18]}>
+        <DmView style={[a.px_16, a.mb_18]}>
           <Text size={15} weight="bold" leading="tight" style={a.mb_10}>
             {t("pro_type")}
           </Text>
@@ -604,13 +603,13 @@ const FiltersContent: React.FC<ContentProps> = ({
           </AppScrollView>
         </DmView>
 
-        <DmView style={[a.mx_20, dsStyles.box, a.mb_18]} />
+        <DmView style={[a.mx_16, dsStyles.box, a.mb_18]} />
 
         {/* Distance — only shown for location-based service types
             (pro-to-customer, customer-to-pro, delivery); hidden for online/fixed */}
         {isPhysical && (
           <>
-            <DmView style={[a.px_20, a.mb_18]}>
+            <DmView style={[a.px_16, a.mb_18]}>
               <Text size={15} weight="bold" leading="tight" style={a.mb_10}>
                 {t("distance_km")}
               </Text>
@@ -650,7 +649,7 @@ const FiltersContent: React.FC<ContentProps> = ({
                   selectTextOnFocus
                   style={{
                     flex: 1,
-                    paddingVertical: 9,
+                    paddingVertical: 10,
                     fontSize: 13,
                     color: colors.black,
                   }}
@@ -666,12 +665,12 @@ const FiltersContent: React.FC<ContentProps> = ({
                 </Text>
               </DmView>
             </DmView>
-            <DmView style={[a.mx_20, dsStyles.box, a.mb_18]} />
+            <DmView style={[a.mx_16, dsStyles.box, a.mb_18]} />
           </>
         )}
 
         {/* Minimum Rating */}
-        <DmView style={[a.px_20, a.mb_18]}>
+        <DmView style={[a.px_16, a.mb_18]}>
           <Text size={15} weight="bold" leading="tight" style={a.mb_10}>
             {t("minimum_rating")}
           </Text>
@@ -689,10 +688,10 @@ const FiltersContent: React.FC<ContentProps> = ({
           </AppScrollView>
         </DmView>
 
-        <DmView style={[a.mx_20, dsStyles.box, a.mb_18]} />
+        <DmView style={[a.mx_16, dsStyles.box, a.mb_18]} />
 
         {/* Payment Method */}
-        <DmView style={[a.px_20, a.mb_18]}>
+        <DmView style={[a.px_16, a.mb_18]}>
           <Text size={15} weight="bold" leading="tight" style={a.mb_10}>
             {t("payment_method")}
           </Text>
@@ -713,7 +712,7 @@ const FiltersContent: React.FC<ContentProps> = ({
           a.px_16,
           a.pt_14,
           dsStyles.safeArea,
-          styles.buttonShadow,
+          shadow.bar,
           { paddingBottom: insets.bottom + 12 },
         ]}
       >
@@ -724,22 +723,12 @@ const FiltersContent: React.FC<ContentProps> = ({
           shape="r10"
           label={14}
           labelWeight="semibold"
-          labelLeading="legacy"
+          labelLeading="normal"
         />
       </DmView>
     </SafeAreaView>
   )
 }
-
-const styles = StyleSheet.create({
-  buttonShadow: {
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: -3 },
-    shadowOpacity: 0.08,
-    shadowRadius: 4,
-    elevation: 5,
-  },
-})
 
 /**
  * The filters, inside the native push-back sheet — both platforms.

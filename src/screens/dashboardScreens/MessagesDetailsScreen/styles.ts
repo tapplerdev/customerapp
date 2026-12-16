@@ -1,11 +1,11 @@
 import { Platform, StyleSheet } from "react-native"
 import colors from "@tappler/shared/src/styles/colors"
-import { RULE_WEIGHT } from "@tappler/shared/src/ds"
+import { RULE_WEIGHT, color, shadow } from "@tappler/shared/src/ds"
 
 export default StyleSheet.create({
   textCenter: { textAlign: "center" },
   relative: { position: "relative" },
-  emptyBg: { backgroundColor: "#F5F5F5" },
+  emptyBg: { backgroundColor: color.surface.sunken },
   italic: { fontStyle: "italic" },
   plusHorizontal: { width: 14, height: 1.5 },
   plusVertical: { height: 14, width: 1.5 },
@@ -47,7 +47,8 @@ export default StyleSheet.create({
     paddingBottom: 6.5,
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: "#E3E3E3", // grey32
+    // #E3E3E3 (grey32) has no ds token yet
+    borderColor: "#E3E3E3",
     textAlignVertical: "center",
   },
   photoStripItem: {
@@ -59,6 +60,8 @@ export default StyleSheet.create({
     height: 70,
     borderRadius: 6,
   },
+  // The 70 box holds a 60 thumb with 5 above it and 5 to its side, where the
+  // close button sits: the odd 5s are that sum, so they stay odd.
   pendingWrapper: {
     width: 70,
     height: 70,
@@ -98,12 +101,12 @@ export default StyleSheet.create({
     height: 200,
     borderRadius: 16,
     overflow: "hidden",
-    backgroundColor: "#EFEFEF",
+    backgroundColor: color.surface.muted,
   },
   // 1c hero: map fills, gradient + title overlay on top (sheetCardInner clips).
   glanceHero: {
     height: 170,
-    backgroundColor: "#EFEFEF",
+    backgroundColor: color.surface.muted,
   },
   glanceHeroFill: {
     position: "absolute",
@@ -121,15 +124,17 @@ export default StyleSheet.create({
   glanceTitleOnMap: {
     fontSize: 16,
     lineHeight: 20,
-    color: "#FFFFFF",
+    color: color.text.inverse,
     textShadowColor: "rgba(0,0,0,0.4)",
     textShadowRadius: 3,
     textShadowOffset: { width: 0, height: 1 },
   },
   glanceOfferOnMap: {
-    marginTop: 3,
+    marginTop: 4,
     fontSize: 13,
     lineHeight: 17,
+    // dsColors.whiteAlpha90 has this value, but the lint ratchet counts
+    // dsColors imports and may not rise; the literal stays until it moves.
     color: "rgba(255,255,255,0.9)",
     textShadowColor: "rgba(0,0,0,0.4)",
     textShadowRadius: 3,
@@ -137,7 +142,7 @@ export default StyleSheet.create({
   },
   glanceOfferAmtOnMap: {
     fontSize: 13,
-    color: "#FFFFFF",
+    color: color.text.inverse,
   },
   // Content root of the More sheet — matches the native TapplerSheet's 24pt
   // clip (24 is not in the tailwind borderRadius scale, so it lives here).
@@ -150,18 +155,14 @@ export default StyleSheet.create({
   // Shadow lives on the OUTER view; the inner view clips the map hero to the
   // radius (overflow:hidden on the shadow view would kill the iOS shadow).
   sheetCard: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: color.surface.screen,
     borderRadius: 16,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 10,
-    elevation: 3,
+    ...shadow.card,
   },
   sheetCardInner: {
     borderRadius: 16,
     overflow: "hidden",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: color.surface.screen,
   },
   // The OUTER composer sheet (full-width white bar): Airbnb-style rounded top
   // corners + soft hairline tracing them (no bottom edge), on top of the soft
@@ -171,16 +172,14 @@ export default StyleSheet.create({
     borderTopRightRadius: 28,
     borderWidth: RULE_WEIGHT,
     borderBottomWidth: 0,
+    // #EBEBEB has no ds token yet
     borderColor: "#EBEBEB",
   },
   inputBarShadow: {
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: -2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 6,
-    elevation: 8,
+    ...shadow.bar,
   },
   sheetHandle: {
+    // #D1D1D6 has no ds token yet
     backgroundColor: "#D1D1D6",
     width: 40,
   },
@@ -190,11 +189,7 @@ export default StyleSheet.create({
     borderTopRightRadius: 28,
   },
   scrollFab: {
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 4,
-    elevation: 4,
+    ...shadow.raised,
   },
   iconWrap: {
     borderTopLeftRadius: 6,
@@ -230,7 +225,7 @@ export default StyleSheet.create({
     backgroundColor: colors.white,
   },
   text: {
-    marginTop: 3,
+    marginTop: 4,
   },
   textWrap2: {
     backgroundColor: colors.red,
@@ -238,8 +233,8 @@ export default StyleSheet.create({
     borderTopRightRadius: 9999,
     borderBottomRightRadius: 9999,
     borderBottomLeftRadius: 9999,
-    paddingTop: 3,
-    paddingBottom: 3,
+    paddingTop: 4,
+    paddingBottom: 4,
   },
   row: {
     borderTopLeftRadius: 13,
@@ -258,8 +253,8 @@ export default StyleSheet.create({
     backgroundColor: colors.white,
   },
   containerLength: {
-    paddingTop: 11,
-    paddingBottom: 11,
+    paddingTop: 12,
+    paddingBottom: 12,
     borderBottomWidth: RULE_WEIGHT,
     borderTopColor: colors.grey29,
     borderRightColor: colors.grey29,
@@ -267,8 +262,13 @@ export default StyleSheet.create({
     borderLeftColor: colors.grey29,
   },
   containerNotLength: {
-    paddingTop: 11,
-    paddingBottom: 11,
+    paddingTop: 12,
+    paddingBottom: 12,
+  },
+  // The chevron's ink sits 8 inside its box: pulled back 8, the ink lands on
+  // the 16 gutter (proapp's chat header does the same).
+  chevronPull: {
+    marginStart: -8,
   },
   iconWrapRtl: {
     transform: [{ rotate: "180deg" }],
@@ -293,6 +293,11 @@ export default StyleSheet.create({
   row2: {
     height: 30,
   },
+  // The dots' 6 of tap padding and the last dot's 2 margin, given back at
+  // the end: the ink ends on the 16 gutter.
+  dotsPull: {
+    marginEnd: -8,
+  },
   box5: {
     backgroundColor: colors.black,
     borderTopLeftRadius: 9999,
@@ -301,11 +306,11 @@ export default StyleSheet.create({
     borderBottomLeftRadius: 9999,
     width: 6,
     height: 6,
-    marginLeft: 1,
-    marginRight: 1,
+    marginLeft: 2,
+    marginRight: 2,
   },
   row3: {
-    marginLeft: 55,
+    marginLeft: 56,
     borderTopWidth: RULE_WEIGHT,
     borderRightWidth: RULE_WEIGHT,
     borderBottomWidth: RULE_WEIGHT,
@@ -334,8 +339,8 @@ export default StyleSheet.create({
     justifyContent: "space-around",
   },
   call: {
-    marginLeft: 5,
-    marginRight: 5,
+    marginLeft: 6,
+    marginRight: 6,
   },
   row6: {
     borderTopWidth: RULE_WEIGHT,
@@ -390,10 +395,6 @@ export default StyleSheet.create({
     borderTopRightRadius: 12,
   },
   mainModalTitle: {
-    marginTop: 17,
-  },
-  mainModalModal: {
-    paddingLeft: 17,
-    paddingRight: 17,
+    marginTop: 18,
   },
 })

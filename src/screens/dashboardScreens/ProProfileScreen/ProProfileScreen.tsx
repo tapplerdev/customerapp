@@ -40,7 +40,7 @@ import useProSubscriptions from "hooks/useProSubscriptions"
 import FastImage from "react-native-fast-image"
 import Video from "react-native-video"
 
-import CloseIcon from "assets/icons/close.svg"
+import CloseIcon from "@tappler/shared/src/assets/icons/close.svg"
 import PlayIcon from "assets/icons/play.svg"
 import styles, { PILL_HEIGHT } from "./styles"
 import IndividualIcon from "assets/icons/individual.svg"
@@ -264,8 +264,8 @@ const ProProfileScreen: React.FC<Props> = ({ route, navigation }) => {
               <DmView style={[a.flex_row, a.items_center]}>
                 <Text
                   size={16}
-                  weight="bold"
-                  leading="legacy"
+                  weight="semibold"
+                  leading="tight"
                   style={styles.text}
                   numberOfLines={1}
                 >
@@ -347,7 +347,7 @@ const ProProfileScreen: React.FC<Props> = ({ route, navigation }) => {
                 a.justify_center,
               ]}
             >
-              <Text size={14} weight="bold" leading="legacy" color="tertiary">
+              <Text size={14} weight="bold" leading="loose" color="tertiary">
                 {displayName?.charAt(0)}
               </Text>
             </DmView>
@@ -357,7 +357,7 @@ const ProProfileScreen: React.FC<Props> = ({ route, navigation }) => {
         {/* Name + Type + Rating + Featured */}
         <DmView
           style={[
-            a.px_12,
+            a.px_16,
             a.py_16,
             { marginTop: 275 + (insets.top || 0), gap: 10 },
           ]}
@@ -365,7 +365,7 @@ const ProProfileScreen: React.FC<Props> = ({ route, navigation }) => {
           {/* The name on its own line; Featured moved down beside the
               account type (#522). KEEP IN SYNC with the pro app's preview
               (AccountUpgradesViewMyProfileModal). */}
-          <Text size={22} weight="bold">
+          <Text size={22} weight="semibold">
             {displayName?.trim()}
           </Text>
 
@@ -463,15 +463,15 @@ const ProProfileScreen: React.FC<Props> = ({ route, navigation }) => {
             <AppFlatList
               horizontal
               showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ flexGrow: 1, paddingRight: 15 }}
+              contentContainerStyle={{ flexGrow: 1, paddingRight: 16 }}
               data={workPhotos}
               keyExtractor={(item) => String(item.id)}
               renderItem={({ item, index }) => {
                 // Same 4:3 tile as the pro app's galleries: 3 across, the
-                // list's 15pt inset and a 10pt gap (ml-[15] on the first,
-                // mr-[10] on each). Was a square, which re-cropped the
+                // list's 16pt gutter and a 10pt gap (ml-16 on the first,
+                // mr-10 on each). Was a square, which re-cropped the
                 // backend's 4:3 thumbnail a second time.
-                const tileWidth = workPhotoWidth(3, 15, WORK_PHOTO_GAP)
+                const tileWidth = workPhotoWidth(3, 16, WORK_PHOTO_GAP)
                 const tileHeight = workPhotoHeight(tileWidth)
                 const isVideo = isVideoMedia(item)
                 return (
@@ -639,7 +639,6 @@ const ProProfileScreen: React.FC<Props> = ({ route, navigation }) => {
                   <Text
                     size={12}
                     leading="loose"
-                    family="system"
                     style={a.ml_10}
                     numberOfLines={1}
                   >

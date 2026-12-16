@@ -12,9 +12,9 @@ export default StyleSheet.create({
     textAlign: "left",
   },
   mainModalCard: {
-    paddingBottom: 33,
+    paddingBottom: 34,
   },
   box2: {
-    marginTop: 23,
+    marginTop: 24,
   },
 })
