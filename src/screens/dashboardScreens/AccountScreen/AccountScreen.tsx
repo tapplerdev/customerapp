@@ -201,7 +201,7 @@ const AccountScreen: React.FC = () => {
           isVisible={isLangModalVisible}
           onClose={() => setLangModalVisible(false)}
           title={t("choose_your_language")}
-          titleStyle={[styles.mainModalTitle, a.mt_0, a.w_full]}
+          titleStyle={[styles.mainModalTitle, a.w_full]}
           cardStyle={[a.pt_16, styles.mainModalCard, a.px_32]}
         >
           <DmView style={[styles.box2, a.w_full]}>
@@ -336,7 +336,7 @@ const AccountScreen: React.FC = () => {
         isVisible={isLangModalVisible}
         onClose={() => setLangModalVisible(false)}
         title={t("choose_your_language")}
-        titleStyle={[styles.mainModalTitle, a.mt_0, a.w_full]}
+        titleStyle={[styles.mainModalTitle, a.w_full]}
         cardStyle={[a.pt_16, styles.mainModalCard, a.px_32]}
       >
         <DmView style={[styles.box2, a.w_full]}>
