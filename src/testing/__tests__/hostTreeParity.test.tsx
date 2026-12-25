@@ -126,13 +126,15 @@ describe("the captured fixture", () => {
     }
   )
 
+  // In Arabic a 15pt line is at least 1.5 em (23), so px(19) and px(20) both
+  // draw 23 there: px(22) is the leading that draws 1pt more (24).
   compareOnly.each(PARITY_MATRIX)(
     "a 1pt line-height change fails [$language $platform]",
     (env) => {
       expect(() =>
         expectParity(
           parityName("row", env),
-          hostTree(converted(16, px(20)), env)
+          hostTree(converted(16, env.language === "ar" ? px(22) : px(20)), env)
         )
       ).toThrow(/lineHeight/)
     }
