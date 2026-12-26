@@ -11,7 +11,8 @@
  * an open sheet, a closed one and one whose detents, colour or corner radius
  * changed all drew the same tree (proapp's B1, B2, B3, B5, B6 and B7 reviews).
  * This stand-in draws what the real component hands its native views
- * (TrueSheet.tsx in the library, 4.0.0-beta.16):
+ * (TrueSheet.tsx in the library, written at 4.0.0-beta.16; since 4.2 the
+ * library also draws an empty background wrapper inside, left out here):
  *
  *   <TrueSheet  every prop but children/header/footer and their styles,
  *               plus `presented` and `detentIndex`, the state the kit records>

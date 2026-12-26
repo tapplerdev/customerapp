@@ -1777,10 +1777,10 @@
     "@jridgewell/resolve-uri" "^3.1.0"
     "@jridgewell/sourcemap-codec" "^1.4.14"
 
-"@lodev09/react-native-true-sheet@4.0.0-beta.16":
-  version "4.0.0-beta.16"
-  resolved "https://registry.yarnpkg.com/@lodev09/react-native-true-sheet/-/react-native-true-sheet-4.0.0-beta.16.tgz#e83a98177be1ccc55203d2aa7852d3eaa9410382"
-  integrity sha512-vT0iDD5vG6wgrGbFgmbI2oI7lpeiz8o5AmcIYY73mYehiqKodZRYBXrwy/biM714tVJzyNDc05HGptvCwiUYrQ==
+"@lodev09/react-native-true-sheet@4.2.3":
+  version "4.2.3"
+  resolved "https://registry.yarnpkg.com/@lodev09/react-native-true-sheet/-/react-native-true-sheet-4.2.3.tgz#c381c8263cabe541c35ec28f503827a5ba770b23"
+  integrity sha512-Yx5acMibW/fU6i/Y+oyITyfLKltfA5AdgE4lIgbE8bWERDdvHApDCC9U0+77hMCoXhWO6IvwUXhah7osVoO4ew==
 
 "@nicolo-ribaudo/eslint-scope-5-internals@5.1.1-v1":
   version "5.1.1-v1"
