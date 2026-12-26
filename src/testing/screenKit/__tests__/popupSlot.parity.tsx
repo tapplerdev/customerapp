@@ -28,23 +28,23 @@ describe("screenKit: the pop-up slot across sessions", () => {
       const session = await openScreen(
         () => {
           const slot = slotHere()
-          const onGrant = () => undefined
-          slot.fileRequest(slot.nextPopupKey(), { eligible: true, onGrant })
-          slot.fileRequest(slot.nextPopupKey(), { eligible: true, onGrant })
+          const onTurn = () => undefined
+          slot.askForTurn(slot.newPopupId(), { isReadyForTurn: true, onTurn })
+          slot.askForTurn(slot.newPopupId(), { isReadyForTurn: true, onTurn })
           sheetsHere().markSheetPresenting(1)
           return () => null
         },
         { platform, navigation: "none" }
       )
       expect(slotHere().popupSlotSnapshot()).toMatchObject({
-        holder: { state: "granted" },
-        blocked: true,
+        current: { state: "granted" },
+        isSheetUp: true,
       })
       session.unmount()
       expect(slotHere().popupSlotSnapshot()).toEqual({
-        holder: null,
+        current: null,
         waiting: [],
-        blocked: false,
+        isSheetUp: false,
       })
       expect(sheetsHere().sheetsPresenting()).toEqual([])
     }
