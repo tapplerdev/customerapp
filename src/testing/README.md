@@ -467,7 +467,7 @@ it.each(rows)("$state [$env.language $env.platform]", async ({ state, env }) => 
   | `pressIcon(root, { icon, nth, allowDisabled }?)` | Calls the onPress of an icon-only control (one that draws something and shows no words: a back chevron, a close X, JobDetail's ••• dots), the innermost of its chain. `icon` names a host it draws (`svg:close`: the kit's svg transformer names each icon after its file; or `Image`, `LottieView`); `nth` picks by place among the screen's icon-only controls. Several throw, listing what each draws (`[0] svg:chevron-left, [1] 5 views`); a disabled one throws, as `pressTitled`'s does. |
   | `typeInto(root, index, text)` | Types into the `index`th field (DmInput, DmAuthInput: composite elements taking onChangeText, outermost first) through the TextInput it draws, as `fireEvent.changeText` does, so the field's own handler runs (`fromArabic` for digits). A field with no TextInput (a DmInput with onPress) or one that isn't editable throws. |
   | `fireHost(root, type, prop, args?, { nth }?)` | Calls a native view stand-in's callback as the device does: `fireHost(root, "MapView", "onRegionChangeComplete", [region])` (PickAddress reverse-geocodes from it), `fireHost(root, "LottieView", "onAnimationFinish", [false])` (RequestSuccess, Talabati). |
-  | `closeSheetAsUser(root, { nth, refused }?)` | Closes a presented sheet the way a customer does (a swipe, the dim): the sheet reports its dismissal with nobody's dismiss() behind it, so shared's NativeSheet calls `onDismissed` (a close the screen asked for calls only `onClosed`). A sheet that isn't dismissible throws: NativeSheet hands true-sheet `dismissible={false}` for `dismissable={false}` and every `interceptBackPress` sheet (QuestionFlowSheet), and the device refuses the swipe. Close it with its own controls; `{ refused: true }` draws the refused swipe (the sheet stays up, `onDismissAttempt` fires). `presentedSheets(root)` lists them. |
+  | `closeSheetAsUser(root, { nth, refused }?)` | Closes a presented sheet the way a customer does (a swipe, the dim): the sheet reports its dismissal with nobody's dismiss() behind it, so shared's NativeSheet calls `onDismissed` (a close the screen asked for calls only `onClosed`). A sheet that isn't dismissible throws: NativeSheet hands true-sheet `dismissible={false}` for `dismissable={false}` and, on Android, an `interceptBackPress` sheet (QuestionFlowSheet), and the device refuses the swipe. Close it with its own controls; `{ refused: true }` draws the refused swipe (the sheet stays up, `onDismissAttempt` fires). `presentedSheets(root)` lists them. |
   | `routeKey(root)` | The screen's `route.key` as React Navigation gave it (one per screen instance): what a screen passes PickAddress or My saved addresses as `openerKey`. A listener on the app-wide address bus takes only an address carrying its own key, so a test emits with `routeKey(session.root)` for the screen's own pick and with any other key for someone else's. |
   | `fields(root)`, `only(root, predicate, what)` | The fields `typeInto` counts; the one outermost match, or a throw saying how many. |
   | `treeAfter(load, options, env, steps)` | The tree after `steps` (each a `Step`: `(root, env) => void`, with an optional `settleMs`). |
@@ -585,8 +585,7 @@ editing them in an area branch.
   (`dismiss()` reports onWillDismiss and onDidDismiss before its promise settles, which is how
   shared's NativeSheet tells its own closes from the customer's). A customer's swipe is
   `closeSheetAsUser`, which a sheet with `dismissible={false}` refuses as the library does (it
-  stays up and reports `onDismissAttempt`). The true-sheet reanimated entry (shared's NativeSheet.tsx:4) is the library's
-  mock: its position handler never runs, so the dim's drag never moves.
+  stays up and reports `onDismissAttempt`).
 - **The network is shut.** RTK Query's `fetchBaseQuery` is answered by the kit's backend. A plain
   `fetch` is answered only by the render's `http`; any other fetch, XMLHttpRequest or WebSocket
   goes nowhere and is listed (`networkAttempts()` from `testing/screenKit`). The app's backend is
@@ -597,7 +596,7 @@ editing them in an area branch.
   row's mark-all zeroed that chat's unread count in every later row), chatBlockRegistry's block
   toggles, svgCache's art, chatCache's
   open chat, useAttachments' optimistic ids, layoutAnimation's frame flag, the event buses'
-  listeners and shared's sheet dim. Each is the module's own code, evaluated again from its source
+  listeners. Each is the module's own code, evaluated again from its source
   for every row (`PER_ROW`, mocked in setup.ts and pinned against it). A module that keeps state
   and isn't listed still leaks: add it. `yarn test:parity:reverse` and `yarn test:parity:fresh`
   are what find one (the pin can't see a module taken off both lists): reversed, a leak shows when

@@ -515,9 +515,7 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
   )
 
   // The blocked-message sheet opens from a send, so usually with the keyboard
-  // up, and a native sheet presented then opens BEHIND the keyboard: the sheet
-  // only moves for an input inside it. All the customer saw was the screen
-  // dimming. The typed text stays in the composer. Only this screen's
+  // up. It goes down for good: the typed text stays in the composer. Only this screen's
   // keyboard: a server reject can land after the customer has moved on.
   const showBlockedModal = useCallback(
     (description: string) => {

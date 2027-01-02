@@ -64,8 +64,8 @@ const CalendarTimeSheet: React.FC<Props> = ({
     }
   }
 
-  // Before the sheet presents (its own effect runs after this one): a field
-  // focused on the screen behind would leave the keyboard over the sheet.
+  // Before the sheet presents (its own effect runs after this one), so the
+  // keyboard doesn't come back after it.
   useLayoutEffect(() => {
     if (isVisible) Keyboard.dismiss()
   }, [isVisible])

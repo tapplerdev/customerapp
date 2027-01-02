@@ -1,9 +1,9 @@
 /*
  * Jest only, for screenKit.parity.tsx: shared's NativeSheet (true-sheet
  * underneath, the kit's stand-in in jest) opened and closed by its
- * `visible`, counting what it reports. `dismissable={false}` and
- * `interceptBackPress` (QuestionFlowSheet's) make it a sheet the customer
- * can't close themselves (NativeSheet.tsx:514).
+ * `visible`, counting what it reports. `dismissable={false}` and, on
+ * Android, `interceptBackPress` (QuestionFlowSheet's) make it a sheet the
+ * customer can't close themselves.
  */
 import React, { useState } from "react"
 import { Text, View } from "react-native"

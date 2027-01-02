@@ -4,8 +4,7 @@
    for (in whichever module registry asks). */
 /**
  * Jest only: jest.parity.config.js's setup, after the app's jest.setup.js
- * (whose true-sheet stand-in, true-sheet/reanimated mock and Reanimated and
- * worklets stand-ins stay). Every native module and native view a screen can
+ * (whose true-sheet, Reanimated and worklets stand-ins stay). Every native module and native view a screen can
  * reach is swapped for a stand-in (nativeMocks.ts); the network is shut
  * (backend.ts answers RTK Query and the render's `http` answers; anything
  * else that tries is refused, loudly); the store is the kit's (store.ts); the

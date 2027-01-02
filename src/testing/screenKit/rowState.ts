@@ -14,8 +14,7 @@
  * block toggles (one a "loading" answer holds kept that chat blocked in every
  * later render), svgCache's art and
  * requests, chatCache's open chat and applied ids, useAttachments' optimistic
- * ids, layoutAnimation's frame flag, the event buses' listeners, shared's
- * sheet dim stack and its owner. Each of those (PER_ROW below, mocked in
+ * ids, layoutAnimation's frame flag, the event buses' listeners. Each of those (PER_ROW below, mocked in
  * setup.ts) is the module's own code, evaluated again from its source for
  * each row: its exports stand behind a proxy that reads the row's copy, and
  * its imports resolve through the registry as they always do (the api, the

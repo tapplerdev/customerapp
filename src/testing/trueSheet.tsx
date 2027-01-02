@@ -37,8 +37,7 @@
  * `userDismiss(instance)` (testing/screenKit's `closeSheetAsUser`): the same
  * two events with nobody's dismiss() behind them. A sheet with
  * `dismissible={false}` refuses it as the library does: it stays up and
- * reports `onDismissAttempt` (TrueSheet.types.ts:736; shared's NativeSheet
- * passes dismissible={false} for every interceptBackPress sheet).
+ * reports `onDismissAttempt`.
  */
 import { jest } from "@jest/globals"
 import type React from "react"

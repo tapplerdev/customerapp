@@ -28,8 +28,6 @@ jest.mock("@lodev09/react-native-true-sheet", () =>
 // Text, ScrollView, FlatList, Image and createAnimatedComponent, with
 // `entering`/`exiting`/`layout` dropped as the library drops them, shared
 // values, and the animation functions answering with their end value.
-// NativeSheet's `Animated.createAnimatedComponent(TrueSheet)` hands its ref
-// through to the sheet's own instance, where the tests look for it.
 jest.mock("react-native-reanimated", () =>
   require("./src/testing/screenKit/nativeMocks").reanimated()
 )
