@@ -540,7 +540,13 @@ const RequestSummaryScreen: React.FC<Props> = ({ route, navigation }) => {
                 a.mb_8,
               ]}
             >
-              <Text size={12} weight="medium" leading="tight" color="brand">
+              <Text
+                size={12}
+                weight="medium"
+                leading="tight"
+                color="brand"
+                numberOfLines={1}
+              >
                 {t("your_request")}
               </Text>
             </DmView>
