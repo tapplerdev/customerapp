@@ -9,6 +9,7 @@ import {
   fields,
   holdModalDismiss,
   openScreen,
+  presentedSheets,
   pressIcon,
   pressText,
   pressTitled,
@@ -1081,6 +1082,117 @@ describe("MessagesDetailsScreen, the send's Idempotency-Key", () => {
         expect(keyOf(sent[1])).not.toBe(keyOf(sent[0]))
       } finally {
         session.unmount()
+      }
+    }
+  )
+
+  it.each(envs)(
+    "sending the failed photo again reuses its key and its upload; another text gets a new key [$env.language $env.platform]",
+    async ({ env }) => {
+      let uploads = 0
+      const session = await open(
+        {
+          ...WITH_OFFER_CASE,
+          api: apiFor(WITH_OFFER, THREAD, {
+            sendMessage: SERVER_ERROR,
+            uploadFile: () => {
+              uploads += 1
+              return { data: { storageKey: `chat/photo-${uploads}.jpg` } }
+            },
+          }),
+        },
+        env,
+        withCameraRoll
+      )
+      try {
+        await session.act(() => {
+          plus(session.root)
+        }, 400)
+        await session.act(() => {
+          photoTile(session.root, PHOTOS[0]).props.onPress()
+        })
+        await sendAgain(session, "The sink")
+        await sendAgain(session)
+        expect(requests(session, "uploadFile")).toHaveLength(1)
+        await sendAgain(session, "The tap")
+
+        const sent = requests(session, "sendMessage")
+        expect(
+          sent.map((r) => (r.args as { body: { text: string } }).body)
+        ).toEqual([
+          { text: "The sink", files: ["chat/photo-1.jpg"] },
+          { text: "The sink", files: ["chat/photo-1.jpg"] },
+          { text: "The tap", files: ["chat/photo-2.jpg"] },
+        ])
+        expect(keyOf(sent[0])).toBeDefined()
+        expect(keyOf(sent[1])).toBe(keyOf(sent[0]))
+        expect(keyOf(sent[2])).toBeDefined()
+        expect(keyOf(sent[2])).not.toBe(keyOf(sent[0]))
+      } finally {
+        session.unmount()
+      }
+    }
+  )
+})
+
+describe("MessagesDetailsScreen, the photo permission", () => {
+  const library = (env: ParityEnv) =>
+    env.platform === "android"
+      ? "android.permission.READ_MEDIA_IMAGES"
+      : "ios.permission.PHOTO_LIBRARY"
+  const openWith = async (env: ParityEnv, answer: "granted" | "blocked") => {
+    let alert = jest.fn()
+    const session = await openScreen(
+      () => {
+        alert = jest
+          .spyOn(require("react-native").Alert, "alert")
+          .mockImplementation(() => undefined) as typeof alert
+        return load()
+      },
+      {
+        ...options(WITH_OFFER_CASE, env),
+        permissions: { [library(env)]: answer },
+      }
+    )
+    const close = () => {
+      alert.mockRestore()
+      session.unmount()
+    }
+    const asked = () =>
+      require("react-native-permissions").request.mock.calls.flat()
+    return { session, asked, alert, close }
+  }
+
+  it.each(envs)(
+    "opening a chat asks for none; its attachment sheet does [$env.language $env.platform]",
+    async ({ env }) => {
+      const { session, asked, close } = await openWith(env, "granted")
+      try {
+        expect(asked()).toEqual([])
+        await session.act(() => {
+          plus(session.root)
+        }, 400)
+        expect(asked()).toEqual([library(env)])
+      } finally {
+        close()
+      }
+    }
+  )
+
+  it.each(envs)(
+    "a refusal opens the sheet and no card over it [$env.language $env.platform]",
+    async ({ env }) => {
+      const { session, asked, alert, close } = await openWith(env, "blocked")
+      try {
+        expect(alert).not.toHaveBeenCalled()
+        await session.act(() => {
+          plus(session.root)
+        }, 400)
+        expect(asked()).toContain(library(env))
+        expect(presentedSheets(session.root)).toHaveLength(1)
+        expect(alert).not.toHaveBeenCalled()
+      } finally {
+        close()
       }
     }
   )

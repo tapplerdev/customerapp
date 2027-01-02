@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from "react"
 import { CameraRoll } from "@react-native-camera-roll/camera-roll"
 import ImageCropPicker from "react-native-image-crop-picker"
 import FastImage from "react-native-fast-image"
+import { uuidV4 } from "utils/uuid"
 import {
   requestCameraPermission,
   requestGalleryPermission,
@@ -11,6 +12,13 @@ import { openPermissionAlert } from "utils/openPermissionAlert"
 import { ChatMessageType } from "types/chat"
 
 type AttachmentFile = { path: string; mime?: string; filename?: string }
+
+type SendAttempt = {
+  text: string
+  paths: string
+  idempotencyKey: string
+  storageKeys?: string[]
+}
 
 let optimisticIdCounter = -1
 
@@ -34,6 +42,7 @@ const useAttachments = (params: {
   const [recentPhotos, setRecentPhotos] = useState<{ uri: string }[]>([])
   const [isUploading, setIsUploading] = useState(false)
   const uploadingIdsRef = useRef<Set<number>>(new Set())
+  const failedSendRef = useRef<SendAttempt | null>(null)
 
   const [sendMessage] = useSendMessageMutation()
   const [uploadFile] = useUploadFileMutation()
@@ -61,10 +70,7 @@ const useAttachments = (params: {
   const loadRecentPhotos = useCallback(async () => {
     try {
       const hasPermission = await requestGalleryPermission()
-      if (!hasPermission) {
-        openPermissionAlert()
-        return
-      }
+      if (!hasPermission) return
       const result = await CameraRoll.getPhotos({
         first: 20,
         assetType: "Photos",
@@ -163,6 +169,13 @@ const useAttachments = (params: {
   const sendWithAttachments = useCallback(
     async (text: string) => {
       const attachmentsCopy = [...pending]
+      const paths = attachmentsCopy.map((file) => file.path).join("\n")
+      const failed = failedSendRef.current
+      const attempt: SendAttempt =
+        failed?.text === text && failed.paths === paths
+          ? failed
+          : { text, paths, idempotencyKey: uuidV4() }
+      failedSendRef.current = null
       setPending([])
       setIsUploading(true)
 
@@ -195,7 +208,7 @@ const useAttachments = (params: {
 
       try {
         // 3. Upload all files
-        const storageKeys = await Promise.all(
+        attempt.storageKeys ??= await Promise.all(
           attachmentsCopy.map(async (attachment) => {
             const uploadRes = await uploadFile(attachment).unwrap()
             return uploadRes.storageKey
@@ -206,7 +219,8 @@ const useAttachments = (params: {
         const realMsg = await sendMessage({
           chatId,
           ...(text ? { text } : {}),
-          files: storageKeys,
+          files: attempt.storageKeys,
+          idempotencyKey: attempt.idempotencyKey,
         }).unwrap()
 
         // 5. Prefetch remote images
@@ -232,6 +246,7 @@ const useAttachments = (params: {
           onMessageReplaced(optimisticId, realMsg)
         }
       } catch (e) {
+        failedSendRef.current = attempt
         uploadingIdsRef.current.delete(optimisticId)
         // A failed send isn't in the thread: the text and location paths
         // already take their bubble down, and the screen keeps a bubble that

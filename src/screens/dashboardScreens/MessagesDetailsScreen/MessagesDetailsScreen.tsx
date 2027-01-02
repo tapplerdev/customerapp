@@ -311,11 +311,6 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
   const canSend =
     messageText.trim().length > 0 || attachments.pending.length > 0
 
-  // Preload recent photos on mount so they're ready when sheet opens
-  React.useEffect(() => {
-    attachments.loadRecentPhotos()
-  }, [])
-
   // ── Attachment handlers ──
   const closeAttachmentSheet = () => setAttachmentSheetVisible(false)
 
@@ -328,6 +323,7 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
 
   const handleOpenAttachmentSheet = () => {
     Keyboard.dismiss()
+    attachments.loadRecentPhotos()
     setTimeout(() => setAttachmentSheetVisible(true), 100)
   }
 
