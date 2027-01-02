@@ -63,12 +63,7 @@ const CancelJobFeedbackModal: React.FC<Props> = ({
        *
        * `avoidKeyboard` shifts the whole card up, which is the right tool for a
        * short CENTRED dialog: there is room above and nothing pinned to the
-       * bottom edge to fight over. It is iOS-only in effect — MainModal's
-       * KeyboardAvoidingView uses 'padding' on iOS and nothing on Android —
-       * and on Android 14 and below that is fine, because this app mounts no
-       * KeyboardProvider so the manifest's adjustResize still shrinks the
-       * window. Android 15+ draws the dialog edge-to-edge (forced at targetSdk
-       * 36), where adjustResize may not reach it: check Submit on a device.
+       * bottom edge to fight over.
        */
       avoidKeyboard
     >
