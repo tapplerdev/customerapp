@@ -12,7 +12,6 @@ import reducer, {
   setCartItemQuantity,
   setOrderNotes,
   selectDraft,
-  clearAllCarts,
   setBrowsingAddress,
   setSubmitKey,
   type CartState,
@@ -176,7 +175,7 @@ describe("signing out", () => {
     expect(Object.keys(signedIn.carts)).toEqual(["7", "8"])
     expect(signedIn.address?.city).toBe("Dokki")
 
-    expect(reducer(signedIn, clearAllCarts())).toEqual({
+    expect(reducer(signedIn, { type: "auth/logout" })).toEqual({
       carts: {},
       address: null,
     })

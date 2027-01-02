@@ -214,8 +214,6 @@ const cartSlice = createSlice({
       delete state.carts[action.payload]
     },
 
-    clearAllCarts: () => initialState,
-
     // Lazy TTL: called on app launch and on menu entry. Drops every draft that
     // hasn't been touched within CART_STALE_MS.
     sweepStaleCarts: (state, action: PayloadAction<number>) => {
@@ -227,6 +225,9 @@ const cartSlice = createSlice({
         }
       }
     },
+  },
+  extraReducers: (builder) => {
+    builder.addCase("auth/logout", () => initialState)
   },
 })
 
@@ -240,7 +241,6 @@ export const {
   setSubmitKey,
   markSubmitKeyRefused,
   clearCart,
-  clearAllCarts,
   sweepStaleCarts,
 } = cartSlice.actions
 

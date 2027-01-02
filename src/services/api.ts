@@ -308,7 +308,6 @@ export const api = createApi({
     "Preset",
     "Jobs",
     "Chats",
-    "ChatMessages",
     "Notifications",
     "OfferHistory",
   ],
@@ -761,7 +760,6 @@ export const api = createApi({
     >({
       query: ({ chatId, page = 1, perPage = 20 }) =>
         `/chats/${chatId}/messages?page=${page}&perPage=${perPage}`,
-      providesTags: ["ChatMessages"],
     }),
 
     sendMessage: builder.mutation<

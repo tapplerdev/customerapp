@@ -224,6 +224,10 @@ const open = async () => {
       }
       await flush()
     },
+    hasMore: () => latest.current.hasMore,
+    timesMarkedRead: () =>
+      asked.filter((url) => url.includes(`/chats/${CHAT_ID}/messages/mark`))
+        .length,
     pagesAsked: () =>
       asked.filter((url) => url.includes(`/chats/${CHAT_ID}/messages?`)).length,
     /** The same screen handed another chat (the in-app banner does this). */
@@ -325,24 +329,6 @@ describe("an open conversation that missed a message", () => {
     return { chat, before }
   }
 
-  it("asks for its messages again when the app returns from the background", async () => {
-    const { chat, before } = await openAndMiss()
-    expect(chat.ids()).toEqual([2, 1])
-
-    await chat.appGoes("background", "active")
-
-    expect(chat.pagesAsked()).toBe(before + 1)
-    expect(chat.ids()).toEqual([4, 2, 1])
-  })
-
-  it("does not ask after iOS only passed through inactive", async () => {
-    const { chat, before } = await openAndMiss()
-
-    await chat.appGoes("inactive", "active")
-
-    expect(chat.pagesAsked()).toBe(before)
-  })
-
   it.each(["connected", "reconnected"] as const)(
     "asks for its messages again when the socket is %s",
     async (event) => {
@@ -355,6 +341,17 @@ describe("an open conversation that missed a message", () => {
       expect(chat.ids()).toEqual([4, 2, 1])
     }
   )
+
+  it("asks once and marks the chat read on a return from the background", async () => {
+    const { chat, before } = await openAndMiss()
+    const read = chat.timesMarkedRead()
+
+    await chat.appGoes("background", "active")
+    await chat.socketIs("connected")
+
+    expect(chat.pagesAsked()).toBe(before + 1)
+    expect(chat.timesMarkedRead()).toBe(read + 1)
+  })
 })
 
 describe("the newest page over what is on screen", () => {
@@ -368,19 +365,21 @@ describe("the newest page over what is on screen", () => {
     expect(chat.ids()).toHaveLength(24)
     pages[CHAT_ID] = range(25, 6)
 
-    await chat.appGoes("background", "active")
+    await chat.socketIs("connected")
 
     expect(chat.ids()).toEqual(range(25, 1).map((m) => m.id))
   })
 
   it("starts again from the newest page when nothing joins the two", async () => {
-    pages[CHAT_ID] = range(20, 1)
+    pages[CHAT_ID] = range(18, 1)
     const chat = await open()
+    expect(chat.hasMore()).toBe(false)
     pages[CHAT_ID] = range(60, 41)
 
-    await chat.appGoes("background", "active")
+    await chat.socketIs("connected")
 
     expect(chat.ids()).toEqual(range(60, 41).map((m) => m.id))
+    expect(chat.hasMore()).toBe(true)
   })
 })
 

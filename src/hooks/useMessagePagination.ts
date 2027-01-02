@@ -41,7 +41,7 @@ export const mergeFirstPage = (
         (m) =>
           m.id > 0 &&
           !inPage.has(m.id) &&
-          Date.parse(m.createdAt ?? "") < tailAt
+          Date.parse(m.createdAt ?? "") <= tailAt
       )
     : []
   if (!extra.length && !older.length) return page
@@ -118,12 +118,25 @@ const useMessagePagination = (chatId: number) => {
 
   // Polling query — page 1 only, focused AND socket-down. When the socket is
   // up, live delivery via useChatSocket makes polling unnecessary.
-  const { data: pollData } = useGetChatMessagesQuery(
+  const { data: pollData, refetch: refetchNewest } = useGetChatMessagesQuery(
     { chatId, page: 1, perPage: 20 },
     { pollingInterval: isFocused && !isWsConnected ? POLL_INTERVAL : 0 }
   )
 
   const [markAllAsRead] = useMarkAllAsReadMutation()
+
+  useEffect(() => {
+    const catchUp = () => {
+      refetchNewest()
+      if (isFocused) markAllAsRead(chatId)
+    }
+    WebSocketService.on("connected", catchUp)
+    WebSocketService.on("reconnected", catchUp)
+    return () => {
+      WebSocketService.off("connected", catchUp)
+      WebSocketService.off("reconnected", catchUp)
+    }
+  }, [chatId, isFocused, markAllAsRead, refetchNewest])
 
   // Accumulate messages from paginated responses
   useEffect(() => {
@@ -223,7 +236,6 @@ const useMessagePagination = (chatId: number) => {
   )
 
   // Drop an optimistic bubble that failed to send (e.g. blocked by moderation).
-  // Animated so the neighbours settle back down instead of snapping.
   const removeOptimisticMessage = useCallback((optimisticId: number) => {
     setAllMessages((prev) => prev.filter((m) => m.id !== optimisticId))
   }, [])

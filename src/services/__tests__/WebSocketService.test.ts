@@ -242,6 +242,11 @@ describe("WebSocketService", () => {
         .mock.calls.map((line) => JSON.stringify(line))
         .join("\n")
 
+    it("prints no part of the token on connecting", () => {
+      WebSocketService.connect({ token: "private-token-value", userId: 1 })
+      expect(printed()).not.toContain("private-to")
+    })
+
     it.each([
       {
         event: "notification",

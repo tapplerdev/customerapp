@@ -79,7 +79,7 @@ import {
 
 const dispatchedTypes = () =>
   mockDispatch.mock.calls.map(([action]) => (action as any)?.type)
-const LOCAL = ["auth/logout", "cart/clearAllCarts", "api/resetApiState"]
+const LOCAL = ["auth/logout", "api/resetApiState"]
 
 describe("signOut", () => {
   beforeEach(() => {
