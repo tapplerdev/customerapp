@@ -1,47 +1,15 @@
-import { Platform, StyleSheet } from "react-native"
+import { StyleSheet } from "react-native"
 import colors from "@tappler/shared/src/styles/colors"
 import { TRUST_STICKER_GAP } from "@tappler/shared/src/constants/trustSticker"
-import { RULE_WEIGHT } from "@tappler/shared/src/ds"
+import { RULE_WEIGHT, color, radius, shadow } from "@tappler/shared/src/ds"
 
 export default StyleSheet.create({
   cardShadow: {
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.12,
-    shadowRadius: 12,
-    elevation: 5,
+    ...shadow.card,
   },
   featuredBadgeBorder: {
     borderWidth: RULE_WEIGHT,
-    borderColor: "#707070",
-  },
-  /**
-   * Chat / Select-me. A downward shadow on iOS; on Android just the border.
-   *
-   * `elevation: 3` here produced the grey block around the chat button. Two
-   * reasons, and the first is the ugly one: Android derives a shadow outline
-   * from the view's BACKGROUND, and the chat button sets none (Select-me sets
-   * one, which is why only the chat button looked boxed) — with a transparent
-   * background it falls back to the raw rectangular bounds and paints that.
-   * Second, elevation ignores shadowOffset entirely and casts on all four
-   * sides, so even the button that has a background got a halo rather than the
-   * downward shadow this style is asking for.
-   *
-   * The 0.3 border already separates both buttons from the white card, so
-   * Android simply drops the shadow instead of faking a directional one.
-   */
-  buttonShadow: {
-    borderWidth: RULE_WEIGHT,
-    borderColor: "#707070",
-    ...Platform.select({
-      ios: {
-        shadowColor: "#000000",
-        shadowOffset: { width: 0, height: 3 },
-        shadowOpacity: 0.16,
-        shadowRadius: 3,
-      },
-      default: {},
-    }),
+    borderColor: color.text.secondary,
   },
   profilePhoto: { width: 85, height: 85 },
   list: {
@@ -50,17 +18,17 @@ export default StyleSheet.create({
     borderTopRightRadius: 20,
     borderBottomRightRadius: 20,
     borderBottomLeftRadius: 20,
-    paddingLeft: 15,
-    paddingRight: 15,
-    paddingTop: 15,
+    paddingLeft: 16,
+    paddingRight: 16,
+    paddingTop: 16,
   },
   box: {
     width: 85,
     height: 85,
-    borderTopLeftRadius: 2,
-    borderTopRightRadius: 2,
-    borderBottomRightRadius: 2,
-    borderBottomLeftRadius: 2,
+    borderTopLeftRadius: radius.r10,
+    borderTopRightRadius: radius.r10,
+    borderBottomRightRadius: radius.r10,
+    borderBottomLeftRadius: radius.r10,
     backgroundColor: colors.grey8,
   },
   boxWrap: {
@@ -99,12 +67,15 @@ export default StyleSheet.create({
   containerNotAccent: {
     backgroundColor: colors.grey16,
   },
-  iconWrap: {
-    height: 34,
-    borderTopLeftRadius: 10,
-    borderTopRightRadius: 10,
-    borderBottomRightRadius: 10,
-    borderBottomLeftRadius: 10,
+  button: {
+    height: 40,
+    borderTopLeftRadius: radius.r5,
+    borderTopRightRadius: radius.r5,
+    borderBottomRightRadius: radius.r5,
+    borderBottomLeftRadius: radius.r5,
+    borderWidth: RULE_WEIGHT,
+    borderColor: color.text.secondary,
+    backgroundColor: color.surface.screen,
   },
   // The trust stickers, from the start edge, 10pt apart, wrapping (#522).
   trustRow: {

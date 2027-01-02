@@ -1,9 +1,8 @@
 import React, { useCallback, useState } from "react"
 import { LayoutChangeEvent } from "react-native"
 import { DmView } from "@tappler/shared/src/components/UI"
-import LegacyText from "@tappler/shared/src/components/LegacyText"
 import { useTranslation } from "react-i18next"
-import { a } from "@tappler/shared/src/ds"
+import { Text, a, px } from "@tappler/shared/src/ds"
 import styles from "./styles"
 
 interface Props {
@@ -49,16 +48,14 @@ const ScaleableDistinctLabelComponent: React.FC<Props> = ({ title }) => {
           { width: layout.viewWidth, height: layout.viewHeight },
         ]}
       >
-        {/* A size that follows the layout is no ds size: LegacyText */}
-        <LegacyText
+        {/* A size that follows the layout is no ds size: a px() size */}
+        <Text
+          size={px(layout.textSize)}
           weight="semibold"
-          style={{
-            fontSize: layout.textSize,
-            lineHeight: layout.textSize + 2,
-          }}
+          leading={{ fixed: px(layout.textSize + 2) }}
         >
           {title || t("distinct")}
-        </LegacyText>
+        </Text>
       </DmView>
     </DmView>
   )

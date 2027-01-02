@@ -1,6 +1,6 @@
 import { StyleSheet } from "react-native"
 import colors from "@tappler/shared/src/styles/colors"
-import { RULE_WEIGHT } from "@tappler/shared/src/ds"
+import { RULE_WEIGHT, color, radius } from "@tappler/shared/src/ds"
 
 export default StyleSheet.create({
   textWrap: {
@@ -11,12 +11,17 @@ export default StyleSheet.create({
   text: {
     letterSpacing: 0.5,
   },
+  caps: {
+    textTransform: "uppercase",
+    letterSpacing: 0.6,
+  },
+  capsAr: {
+    letterSpacing: 0,
+  },
   container: {
     backgroundColor: colors.white,
-    borderTopWidth: RULE_WEIGHT,
-    borderRightWidth: RULE_WEIGHT,
-    borderBottomWidth: RULE_WEIGHT,
-    borderLeftWidth: RULE_WEIGHT,
+    borderWidth: 1,
+    borderRadius: radius.r12,
   },
   box: {
     width: 56,
@@ -31,7 +36,7 @@ export default StyleSheet.create({
     borderBottomLeftRadius: 9999,
   },
   text2: {
-    marginLeft: 3,
+    marginLeft: 4,
   },
   iconWrap: {
     width: 30,
@@ -48,24 +53,14 @@ export default StyleSheet.create({
   safeArea: {
     backgroundColor: colors.white,
   },
-  row: {
-    backgroundColor: colors.white,
-    borderBottomWidth: RULE_WEIGHT,
-  },
-  iconWrap2: {
-    width: 44,
-    height: 44,
-  },
-  box2: {
-    width: 44,
-  },
   box3: {
     height: 180,
   },
   yourRequestRow: {
-    backgroundColor: colors.red,
-    paddingTop: 5,
-    paddingBottom: 5,
+    backgroundColor: color.brand.tintSoft,
+    minHeight: 24,
+    paddingTop: 4,
+    paddingBottom: 4,
     borderTopLeftRadius: 9999,
     borderTopRightRadius: 9999,
     borderBottomRightRadius: 9999,
@@ -79,11 +74,6 @@ export default StyleSheet.create({
     borderBottomRightRadius: 9999,
     borderBottomLeftRadius: 9999,
     backgroundColor: colors.red,
-    marginTop: 1,
-  },
-  buttonWrap: {
-    backgroundColor: colors.white,
-    paddingLeft: 15,
-    paddingRight: 15,
+    marginTop: 2,
   },
 })

@@ -1,10 +1,8 @@
 import React, { useLayoutEffect, useState } from "react"
 import { Keyboard, StyleSheet } from "react-native"
 import { useTranslation } from "react-i18next"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { DmView } from "@tappler/shared/src/components/UI"
-import { HIT_SLOP_DEFAULT } from "@tappler/shared/src/styles/helpersStyles"
 import { useFullSheetHeight } from "@tappler/shared/src/components/NativeSheet/useFullSheetHeight"
 import NativeActionSheet from "components/NativeActionSheet/NativeActionSheet"
 import CalendarTimePicker, {
@@ -12,9 +10,10 @@ import CalendarTimePicker, {
   type TimeSlot,
 } from "components/CalendarTimePicker/CalendarTimePicker"
 import { AppScrollView } from "components/scroll"
+import SheetFooter from "components/SheetFooter/SheetFooter"
+import SheetTopBar from "components/SheetTopBar/SheetTopBar"
 
-import CloseIcon from "assets/icons/close.svg"
-import { Text, Button, a, px } from "@tappler/shared/src/ds"
+import { a } from "@tappler/shared/src/ds"
 import dsStyles from "./styles"
 
 interface Props {
@@ -48,7 +47,6 @@ const CalendarTimeSheet: React.FC<Props> = ({
   hideEndedSlots,
 }) => {
   const { t } = useTranslation()
-  const insets = useSafeAreaInsets()
   const sheetHeight = useFullSheetHeight()
 
   const [selection, setSelection] = useState<CalendarSelection | null>(null)
@@ -83,18 +81,7 @@ const CalendarTimeSheet: React.FC<Props> = ({
       <DmView style={[a.flex_1, dsStyles.box, styles.round]}>
         {/* Header. The ✕ matters: a near-full sheet leaves only the status
             bar's strip of dim to tap. */}
-        <DmView style={[a.flex_row, a.items_center, a.px_20, a.pt_20, a.pb_10]}>
-          <Text size={18} weight="semibold" leading="legacy" style={a.flex_1}>
-            {t("select_date_time")}
-          </Text>
-          <DmView
-            style={[dsStyles.iconWrap, a.items_center, a.justify_center]}
-            onPress={onClose}
-            hitSlop={HIT_SLOP_DEFAULT}
-          >
-            <CloseIcon width={13} height={13} />
-          </DmView>
-        </DmView>
+        <SheetTopBar title={t("select_date_time")} onClose={onClose} />
 
         <AppScrollView
           style={a.flex_1}
@@ -111,20 +98,11 @@ const CalendarTimeSheet: React.FC<Props> = ({
         </AppScrollView>
 
         {/* Pinned under the scroll, so it never scrolls away or off screen. */}
-        <DmView
-          style={[a.px_20, a.pt_10, { paddingBottom: insets.bottom + 10 }]}
-        >
-          <Button
-            title={t("confirm")}
-            onPress={handleConfirm}
-            disabled={!selection}
-            size={px(48)}
-            shape="r10"
-            label={14}
-            labelWeight="semibold"
-            labelLeading="legacy"
-          />
-        </DmView>
+        <SheetFooter
+          title={t("confirm")}
+          onPress={handleConfirm}
+          disabled={!selection}
+        />
       </DmView>
     </NativeActionSheet>
   )

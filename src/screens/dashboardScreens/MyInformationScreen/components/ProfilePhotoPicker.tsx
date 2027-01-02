@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useState } from "react"
 import { ActivityIndicator } from "react-native"
 import FastImage from "react-native-fast-image"
 import ImageCropPicker from "react-native-image-crop-picker"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { useTranslation } from "react-i18next"
 
 import { DmView } from "@tappler/shared/src/components/UI"
@@ -11,6 +10,7 @@ import {
   requestGalleryPermission,
 } from "@tappler/shared/src/hooks/permissionHooks"
 import { Text, a, color } from "@tappler/shared/src/ds"
+import { useBottomSpace } from "@tappler/shared/src/hooks/useBottomSpace"
 import CameraIcon from "assets/icons/camera-icon.svg"
 import CameraPlusIcon from "assets/icons/camera-plus.svg"
 import GalleryIcon from "assets/icons/photo-gallery-icon.svg"
@@ -45,7 +45,7 @@ type Source = "gallery" | "camera"
  */
 const ProfilePhotoPicker: React.FC = () => {
   const { t } = useTranslation()
-  const insets = useSafeAreaInsets()
+  const bottom = useBottomSpace()
 
   const { data: me } = useGetCustomerMeQuery(undefined, {
     refetchOnMountOrArgChange: true,
@@ -182,9 +182,7 @@ const ProfilePhotoPicker: React.FC = () => {
         isVisible={isSheetVisible}
         onClose={() => setSheetVisible(false)}
       >
-        <DmView
-          style={[a.px_24, a.pt_20, { paddingBottom: insets.bottom + 12 }]}
-        >
+        <DmView style={[a.px_24, a.pt_20, { paddingBottom: bottom.sheetEnd }]}>
           <DmView
             style={[a.flex_row, a.items_center, a.py_14]}
             onPress={() => pick("gallery")}

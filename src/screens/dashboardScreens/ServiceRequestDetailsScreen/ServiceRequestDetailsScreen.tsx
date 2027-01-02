@@ -1,18 +1,17 @@
 import React, { useState } from "react"
-import { Pressable, StyleSheet } from "react-native"
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
+import { Pressable } from "react-native"
+import { SafeAreaView } from "react-native-safe-area-context"
 import { useTranslation } from "react-i18next"
 
 import { DmChecbox, DmView } from "@tappler/shared/src/components/UI"
 import { RootStackScreenProps } from "navigation/types"
-import { HIT_SLOP_DEFAULT } from "@tappler/shared/src/styles/helpersStyles"
-import colors from "@tappler/shared/src/styles/colors"
 import {
   useGetServiceByIdQuery,
   useLazyGetProsForCategoryQuery,
 } from "services/api"
 import { QuestionAnswerType } from "types/job"
 import { MainModal } from "@tappler/shared/src/components"
+import ScreenFooter from "@tappler/shared/src/components/ScreenFooter"
 import { questionFlowEventBus } from "events/questionFlowEventBus"
 import { listingPlace } from "utils/fixedLocation"
 import QuestionComponent from "components/QuestionComponent/QuestionComponent"
@@ -25,10 +24,13 @@ import {
 } from "utils/dateOptions"
 import { cairoClock, slotEndedOn } from "utils/cairoClock"
 
-import ChevronLeftIcon from "assets/icons/chevron-left.svg"
-import CloseIcon from "assets/icons/close.svg"
+import CloseIcon from "@tappler/shared/src/assets/icons/close.svg"
 import { AppScrollView } from "components/scroll"
 import { Text, Button, a as atoms, px } from "@tappler/shared/src/ds"
+import {
+  ScreenHeader,
+  ScreenHeaderAction,
+} from "@tappler/shared/src/ds/ScreenHeader"
 import dsStyles from "./styles"
 
 // Whether a row really answers a question of that type. A bare row
@@ -65,9 +67,7 @@ const ServiceRequestDetailsScreen: React.FC<Props> = ({
     initialAnsweredIds,
     stepIndex = 0,
   } = route.params
-  const { t, i18n } = useTranslation()
-  const isAr = i18n.language === "ar"
-  const insets = useSafeAreaInsets()
+  const { t } = useTranslation()
 
   // Fetch service to get questions
   const { data: service, isLoading } = useGetServiceByIdQuery(serviceId)
@@ -264,10 +264,6 @@ const ServiceRequestDetailsScreen: React.FC<Props> = ({
     })
   }
 
-  const handleBack = () => {
-    navigation.goBack()
-  }
-
   const handleClose = () => {
     // Pop all the way back to ProsListingScreen
     navigation.popToTop()
@@ -319,7 +315,7 @@ const ServiceRequestDetailsScreen: React.FC<Props> = ({
   }))
 
   const renderDateStep = () => (
-    <DmView style={atoms.px_14}>
+    <DmView style={atoms.px_16}>
       <Text size={22} weight="bold" leading={px(28)} style={atoms.mb_24}>
         {t("when_do_you_need_job")}
       </Text>
@@ -369,32 +365,14 @@ const ServiceRequestDetailsScreen: React.FC<Props> = ({
   return (
     <SafeAreaView style={[atoms.flex_1, dsStyles.safeArea]} edges={["top"]}>
       {/* Header */}
-      <DmView
-        style={[atoms.flex_row, atoms.items_center, atoms.px_16, atoms.py_12]}
-      >
-        <DmView
-          style={[dsStyles.iconWrap, atoms.items_center, atoms.justify_center]}
-          hitSlop={HIT_SLOP_DEFAULT}
-          onPress={handleBack}
-        >
-          <ChevronLeftIcon
-            color={colors.red}
-            style={isAr ? { transform: [{ rotate: "180deg" }] } : undefined}
-          />
-        </DmView>
-        <DmView style={[atoms.flex_1, atoms.items_center]}>
-          <Text size={16} weight="semibold" leading="legacy">
-            {t("details")}
-          </Text>
-        </DmView>
-        <DmView
-          style={[dsStyles.iconWrap, atoms.items_center, atoms.justify_center]}
-          hitSlop={HIT_SLOP_DEFAULT}
-          onPress={handleClose}
-        >
-          <CloseIcon width={16} height={16} color={colors.black} />
-        </DmView>
-      </DmView>
+      <ScreenHeader
+        title={t("details")}
+        right={
+          <ScreenHeaderAction label={t("close")} onPress={handleClose}>
+            <CloseIcon />
+          </ScreenHeaderAction>
+        }
+      />
 
       {/* Progress bar */}
       <DmView style={dsStyles.boxWrap}>
@@ -427,24 +405,18 @@ const ServiceRequestDetailsScreen: React.FC<Props> = ({
       </AppScrollView>
 
       {/* Bottom button */}
-      <DmView
-        style={[
-          atoms.px_16,
-          dsStyles.buttonWrap,
-          styles.buttonShadow,
-          { paddingBottom: insets.bottom + 16 },
-        ]}
-      >
+      <ScreenFooter>
         <Button
           title={stepIndex === totalSteps - 1 ? t("continue") : t("next")}
           onPress={handleNext}
           isLoading={isCheckingMatch}
           disabled={!isCurrentAnswered}
-          size={px(52)}
-          shape="r10"
+          size="lg"
+          shape="r5"
+          label="sm"
           labelWeight="semibold"
         />
-      </DmView>
+      </ScreenFooter>
 
       {/* Calendar sheet */}
       <CalendarTimeSheet
@@ -464,22 +436,9 @@ const ServiceRequestDetailsScreen: React.FC<Props> = ({
         descr={t("pros_cannot_do_job")}
         titleBtn={t("see_matching_pros")}
         onPress={handleMismatchConfirm}
-        titleType={{ size: 14, leading: px(22) }}
-        titleStyle={dsStyles.mainModalTitle}
-        modalStyle={dsStyles.mainModalModal}
       />
     </SafeAreaView>
   )
 }
-
-const styles = StyleSheet.create({
-  buttonShadow: {
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: -3 },
-    shadowOpacity: 0.08,
-    shadowRadius: 4,
-    elevation: 5,
-  },
-})
 
 export default ServiceRequestDetailsScreen

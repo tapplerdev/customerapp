@@ -205,7 +205,6 @@ describe("QuestionFlowSheet, captured from the unconverted code", () => {
           ...screenState("data"),
           lang: env.language,
           platform: env.platform,
-          navigation: "none",
           insets,
           window,
           props,
@@ -226,7 +225,6 @@ describe.each(PARITY_MATRIX)(
         ...screenState("data"),
         lang: env.language,
         platform: env.platform,
-        navigation: "none",
         props,
       } as RenderScreenOptions)
     type Session = Awaited<ReturnType<typeof open>>

@@ -10,7 +10,7 @@ import { Text, TouchableOpacity, View } from "react-native"
 import { DmView } from "@tappler/shared/src/components/UI"
 
 import ChevronLeftIcon from "assets/icons/chevron-left.svg"
-import CloseIcon from "assets/icons/close.svg"
+import CloseIcon from "@tappler/shared/src/assets/icons/close.svg"
 
 const DOT = { width: 5, height: 5, borderRadius: 3, marginHorizontal: 1 }
 

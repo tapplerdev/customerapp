@@ -15,18 +15,18 @@ import CalendarTimePicker, {
   isAnyTimeSlot,
 } from "components/CalendarTimePicker/CalendarTimePicker"
 
-import CheckmarkIcon from "assets/icons/check-mark.svg"
+import CheckmarkIcon from "@tappler/shared/src/assets/icons/check-mark.svg"
 import styles from "./styles"
 import { AppScrollView } from "components/scroll"
-import { Text, a as atoms } from "@tappler/shared/src/ds"
+import { Text, a as atoms, color } from "@tappler/shared/src/ds"
 
 interface Props {
   item: ServiceQuestionType
   onChangeAnswer: (answer: QuestionAnswerType) => void
   answers?: QuestionAnswerType[]
   hideBorders?: boolean
-  /** Tightens title weight, checkbox size, and chip size to match the compact
-      place-of-service block (used in the all-questions "Job Details" list). */
+  /** Tightens checkbox size to match the compact place-of-service block (used
+      in the all-questions "Job Details" list). */
   compact?: boolean
   /** Enables cascade coherence for parented filter questions (Make → Model):
       narrows child options to selected parents, auto-selects a child's parent,
@@ -287,14 +287,13 @@ const QuestionComponent: React.FC<Props> = ({
     const layout = item.layoutQuestionStyle || "onePerRow"
     // Space chips via the container's flex `gap` (an inline style) so it applies
     // reliably — the per-chip className margin wasn't separating them.
-    const gap = compact ? 10 : 14
+    const gap = layout === "onePerRow" ? 10 : 8
     const chips = visibleOptions?.map((opt, idx) => (
       <ChipButton
         key={idx}
         label={getOptionLabel(opt)}
         isSelected={isOptionSelected(opt)}
         onPress={() => handleSelectOption(opt)}
-        compact={compact}
       />
     ))
 
@@ -460,11 +459,15 @@ const QuestionComponent: React.FC<Props> = ({
                   !hideBorders && styles.containerNotHideBorders,
                 ]}
               >
-                <Text size={13} leading="legacy" style={atoms.flex_1}>
+                <Text size={13} leading="loose" style={atoms.flex_1}>
                   {getOptionLabel(opt)}
                 </Text>
                 {isOptionSelected(opt) && (
-                  <CheckmarkIcon width={20} height={20} fill="#CC0000" />
+                  <CheckmarkIcon
+                    width={20}
+                    height={20}
+                    fill={color.brand.primary}
+                  />
                 )}
               </DmView>
             ))}
@@ -525,14 +528,10 @@ const QuestionComponent: React.FC<Props> = ({
   }
 
   return (
-    <DmView style={[styles.container, atoms.px_14]}>
+    <DmView style={[styles.container, atoms.px_16]}>
       {(item.type === "oneChoice" || item.type === "multipleChoice") && (
         <>
-          <Text
-            size={15}
-            weight={compact ? "bold" : "semibold"}
-            leading="tight"
-          >
+          <Text size={16} weight="semibold" leading="tight">
             {getQuestionText()}
           </Text>
           {renderQuestionOptions()}
@@ -540,12 +539,7 @@ const QuestionComponent: React.FC<Props> = ({
       )}
       {(item.type === "shortAnswer" || item.type === "paragraph") && (
         <>
-          <Text
-            size={15}
-            weight={compact ? "bold" : "semibold"}
-            leading="tight"
-            style={compact ? atoms.mb_12 : atoms.mb_12}
-          >
+          <Text size={16} weight="semibold" leading="tight" style={atoms.mb_12}>
             {getQuestionText()}
           </Text>
           <DmView
@@ -564,7 +558,7 @@ const QuestionComponent: React.FC<Props> = ({
               style={{
                 paddingHorizontal: 16,
                 paddingVertical: 14,
-                fontSize: 15,
+                fontSize: 13,
                 color: colors.black,
                 textAlign: I18nManager.isRTL ? "right" : "left",
                 minHeight: item.type === "paragraph" ? 140 : 50,
@@ -576,12 +570,7 @@ const QuestionComponent: React.FC<Props> = ({
       )}
       {item.type === "dateTime" && (
         <>
-          <Text
-            size={15}
-            weight={compact ? "bold" : "semibold"}
-            leading="tight"
-            style={compact ? atoms.mb_12 : atoms.mb_12}
-          >
+          <Text size={16} weight="semibold" leading="tight" style={atoms.mb_12}>
             {getQuestionText()}
           </Text>
           {/* A question's own card always shows the picker. The compact Job

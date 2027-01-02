@@ -7,4 +7,7 @@ export default StyleSheet.create({
     backgroundColor: color.surface.sunken,
     ...corners(radius.full),
   },
+  name: {
+    flexShrink: 1,
+  },
 })

@@ -69,9 +69,9 @@ Each job card in the FlatList:
 
 ```
 ┌────────────────────────────────────────────┐
-│ Service Category Name           text-15 700│
-│ Status: Active/Expired/etc      text-12    │
-│ Area: Cairo                     text-12    │
+│ Service Category Name           16 semibold│
+│ Status: Active/Expired/etc      13 medium  │
+│ Area: Cairo                     13 medium  │
 │ Posted: 22 April 2026 9:46PM  ┌──────────┐│
 │                               │ Offers 1 ││
 │                               └──────────┘│

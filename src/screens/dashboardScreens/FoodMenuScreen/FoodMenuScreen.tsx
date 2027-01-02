@@ -33,7 +33,13 @@ import { FoodMenuItemType, FoodMenuSectionType } from "types/food"
 
 // Styles & Assets
 import styles from "./styles"
-import { Text, a as atoms } from "@tappler/shared/src/ds"
+import { overscroll } from "components/scroll"
+import {
+  Text,
+  a as atoms,
+  shadow,
+  FOOTER_BAR_GAP,
+} from "@tappler/shared/src/ds"
 
 type Props = RootStackScreenProps<"FoodMenuScreen">
 
@@ -257,7 +263,7 @@ const FoodMenuScreen: React.FC<Props> = ({ route, navigation }) => {
           size={20}
           weight="semibold"
           leading="tight"
-          style={[atoms.mb_20, atoms.px_14]}
+          style={[atoms.mb_20, atoms.px_16]}
         >
           {item.title}
         </Text>
@@ -297,13 +303,14 @@ const FoodMenuScreen: React.FC<Props> = ({ route, navigation }) => {
     <DmView style={[atoms.flex_1, styles.safeArea]}>
       {/* Reanimated's, so the header can read its offset on the UI thread
           (useSectionScrollSpy's scrollY). A member expression is invisible
-          to components/scroll's guard, so it carries the wrapper's prop.
+          to components/scroll's guard, so it takes the wrappers' overscroll
+          itself, keeping the bounce: a pull down stretches the cover photo.
           Mounted in every state, so the header's offset always has a list
           to follow; loading and "unavailable" fill it under the header. */}
       <Animated.ScrollView
         ref={scrollRef}
         {...scrollProps}
-        alwaysBounceVertical={false}
+        {...overscroll({ bounces: true }, false)}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[
           styles.listContent,
@@ -330,7 +337,7 @@ const FoodMenuScreen: React.FC<Props> = ({ route, navigation }) => {
             <Text
               size={16}
               weight="semibold"
-              leading="legacy"
+              leading="tight"
               color="tertiary"
               align="center"
             >
@@ -369,8 +376,8 @@ const FoodMenuScreen: React.FC<Props> = ({ route, navigation }) => {
             styles.boxWrap,
             atoms.px_16,
             atoms.pt_14,
-            styles.basketShadow,
-            { paddingBottom: insets.bottom + 12 },
+            shadow.bar,
+            { paddingBottom: insets.bottom + FOOTER_BAR_GAP },
           ]}
         >
           <DmView

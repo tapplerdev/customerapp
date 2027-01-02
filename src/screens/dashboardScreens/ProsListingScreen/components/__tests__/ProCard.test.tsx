@@ -46,7 +46,7 @@ jest.mock("components/SvgUriContainer/SvgUriContainer", () => {
   const { createElement } = jest.requireActual("react") as typeof React
   return (props: object) => createElement("SvgUriContainer", props)
 })
-jest.mock("assets/icons/location-red.svg", () => () => null)
+jest.mock("@tappler/shared/src/assets/icons/location-red.svg", () => () => null)
 jest.mock("assets/icons/delivery-truck.svg", () => () => null)
 jest.mock("assets/icons/pickup-bag.svg", () => () => null)
 jest.mock("assets/icons/individual.svg", () => () => null)

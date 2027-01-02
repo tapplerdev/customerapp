@@ -5,7 +5,7 @@ export default StyleSheet.create({
   italic: { fontStyle: "italic" },
   container: {
     backgroundColor: colors.grey14,
-    marginRight: 5,
+    marginRight: 6,
   },
   iconWrap: {
     backgroundColor: colors.red6,
@@ -14,13 +14,13 @@ export default StyleSheet.create({
     color: colors.grey,
   },
   text: {
-    marginLeft: 5,
+    marginLeft: 6,
   },
   text2: {
-    marginLeft: 3,
+    marginLeft: 4,
   },
   text3: {
-    marginLeft: 3,
+    marginLeft: 4,
     color: colors.grey,
   },
 })

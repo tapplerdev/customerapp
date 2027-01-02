@@ -8,7 +8,7 @@ import { takeFontStyles } from "@tappler/shared/src/helpers/helpers"
 
 import SearchIcon from "assets/icons/search-red.svg"
 import CategoriesIcon from "assets/icons/categories.svg"
-import { Text, a } from "@tappler/shared/src/ds"
+import { Text, a, shadow } from "@tappler/shared/src/ds"
 import styles from "./styles"
 
 interface Props {
@@ -46,19 +46,15 @@ const SearchBar: React.FC<Props> = ({
             borderRadius: 21,
             borderWidth: 1,
             borderColor: "#E0E0E0",
-            shadowColor: "#000",
-            shadowOffset: { width: 0, height: 2 },
-            shadowOpacity: 0.12,
-            shadowRadius: 4,
-            elevation: 3,
           },
+          shadow.raised,
         ]}
       >
         <SearchIcon width={16} height={16} />
         {onPress ? (
           <Text
             size={14}
-            leading="legacy"
+            leading="loose"
             style={[
               a.flex_1,
               {

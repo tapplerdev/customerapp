@@ -26,6 +26,8 @@ import useJobPros from "hooks/useJobPros"
 import useCancelJob from "hooks/useCancelJob"
 import useRepostRequest from "hooks/useRepostRequest"
 import { MainModal } from "@tappler/shared/src/components"
+import RatingSummary from "@tappler/shared/src/components/RatingSummary"
+import { useBottomSpace } from "@tappler/shared/src/hooks/useBottomSpace"
 import { HIT_SLOP_DEFAULT } from "@tappler/shared/src/styles/helpersStyles"
 import colors from "@tappler/shared/src/styles/colors"
 import { formatMoney } from "@tappler/shared/src/helpers/money"
@@ -41,7 +43,6 @@ import ProCardBase from "components/ProCardBase/ProCardBase"
 import ErrorModal from "components/ErrorModal"
 import { customerSuspensionOf } from "utils/customerSuspended"
 import SkeletonLoader from "components/SkeletonLoader/SkeletonLoader"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
 import DetailsIcon from "assets/icons/details-icon.svg"
 import TrashRedIcon from "assets/icons/trash-red.svg"
 import CancelJobFeedbackModal from "components/CancelJobFeedbackModal/CancelJobFeedbackModal"
@@ -54,7 +55,8 @@ import FoodOrderView, {
 } from "./components/FoodOrderView"
 import JobMenuSheet from "./components/JobMenuSheet"
 import { AppFlatList } from "components/scroll"
-import { Text, a, px } from "@tappler/shared/src/ds"
+import { Text, a, px, textStyle } from "@tappler/shared/src/ds"
+import { ScreenHeader } from "@tappler/shared/src/ds/ScreenHeader"
 
 if (
   Platform.OS === "android" &&
@@ -74,7 +76,7 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
     isLoading: isJobLoading,
     refetch: refetchJob,
   } = useGetCustomerJobByIdQuery(jobId)
-  const insets = useSafeAreaInsets()
+  const bottom = useBottomSpace()
 
   // Safety net alongside the socket-driven Jobs invalidation: refetch on
   // RE-focus so a missed socket event (backgrounded app, dropped connection)
@@ -479,7 +481,7 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
     return (
       <DmView
         onPress={isDeclined ? undefined : () => handleOpenChat(item)}
-        style={[a.p_14, isDeclined ? { opacity: 0.55 } : undefined]}
+        style={[a.px_16, a.py_14, isDeclined ? { opacity: 0.55 } : undefined]}
       >
         <DmView style={[a.flex_row, a.items_start]}>
           <DmView>
@@ -521,7 +523,7 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
           <DmView style={[a.flex_1, a.ml_10]}>
             <Text
               size={14}
-              weight="bold"
+              weight="semibold"
               leading={px(16)}
               style={styles.nameMarginTop}
             >
@@ -540,11 +542,19 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
               </Text>
             </DmView>
             <DmView style={isAr ? a.mt_2 : a.mt_8}>
-              <RateComponent
-                rate={overallScore}
-                reviewsCount={reviewsCount}
-                itemSize={11}
-              />
+              {reviewsCount > 0 ? (
+                <RatingSummary
+                  rate={overallScore}
+                  reviewsCount={reviewsCount}
+                  size={11}
+                />
+              ) : (
+                <RateComponent
+                  rate={overallScore}
+                  reviewsCount={reviewsCount}
+                  itemSize={11}
+                />
+              )}
             </DmView>
             {isDeclined ? (
               <Text
@@ -576,11 +586,11 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
                       { borderColor: colors.red },
                     ]}
                   >
-                    <Text size={12} weight="medium" leading="legacy">
+                    <Text size={12} weight="medium" leading="tight">
                       {t("offer_amount")}
                     </Text>
                   </DmView>
-                  <Text size={14} weight="bold" leading="legacy">
+                  <Text size={14} weight="bold" leading="loose">
                     {offerAmount
                       ? `${formatMoney(offerAmount)} ${t("EGP")}`
                       : t("no_offer_yet")}
@@ -600,7 +610,7 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
                       <Text
                         size={9}
                         weight="bold"
-                        leading="legacy"
+                        leading="tight"
                         color="inverse"
                       >
                         {unreadCount}
@@ -634,7 +644,7 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
       ) || []
 
     return (
-      <DmView style={a.p_12}>
+      <DmView style={[a.px_16, a.py_12]}>
         <ProCardBase
           displayName={displayName}
           photoUrl={photoUrl}
@@ -675,10 +685,12 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
     // cards) so loaded content lands in place instead of after a spinner
     // flash. The back button stays real — the user can always leave.
     return (
-      <SafeAreaView style={[a.flex_1, styles.safeArea]}>
+      <SafeAreaView edges={["top"]} style={[a.flex_1, styles.safeArea]}>
+        {/* The same bar as ScreenHeader's: chevron ink on the gutter, the
+            title's place at the start. */}
         <DmView style={[a.flex_row, a.items_center, a.px_16, a.py_12]}>
           <DmView
-            style={[styles.iconWrap, a.items_center, a.justify_center]}
+            style={[styles.iconWrap, styles.chevronWrap, a.justify_center]}
             hitSlop={HIT_SLOP_DEFAULT}
             onPress={handleGoBack}
           >
@@ -687,11 +699,29 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
               style={isAr ? { transform: [{ rotate: "180deg" }] } : undefined}
             />
           </DmView>
-          <DmView style={[a.flex_1, a.items_center]}>
-            <SkeletonLoader width={130} height={16} borderRadius={4} />
-            <SkeletonLoader width={90} height={11} borderRadius={4} />
+          {/* As tall as ScreenHeader's title (20 tight) and subtitle (13
+              tight, 2 below it) in this language, so nothing jumps when the
+              data arrives. */}
+          <DmView style={[a.flex_1, a.ml_6]}>
+            <SkeletonLoader
+              width={130}
+              height={
+                textStyle(isAr ? "ar" : "en", 20, "semibold", "tight")
+                  .lineHeight
+              }
+              borderRadius={4}
+            />
+            <DmView style={a.mt_2}>
+              <SkeletonLoader
+                width={90}
+                height={
+                  textStyle(isAr ? "ar" : "en", 13, "regular", "tight")
+                    .lineHeight
+                }
+                borderRadius={4}
+              />
+            </DmView>
           </DmView>
-          <DmView style={styles.iconWrap} />
         </DmView>
         <DmView style={[a.items_center, a.mt_14]}>
           <SkeletonLoader width="85%" height={42} borderRadius={8} />
@@ -702,7 +732,7 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
           <SkeletonLoader width={230} height={13} borderRadius={4} />
           {[0, 1].map((i) => (
             <DmView key={i} style={[a.flex_row, a.mt_22]}>
-              <SkeletonLoader width={85} height={85} borderRadius={4} />
+              <SkeletonLoader width={85} height={85} borderRadius={10} />
               <DmView style={[a.flex_1, a.ml_12]}>
                 <SkeletonLoader width="55%" height={15} borderRadius={4} />
                 <SkeletonLoader width="35%" height={12} borderRadius={4} />
@@ -722,42 +752,28 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
     return (
       <SafeAreaView style={[a.flex_1, styles.safeArea]}>
         <Animated.View style={{ flex: 1, opacity: contentFade }}>
-          <DmView style={[a.flex_row, a.items_center, a.px_16, a.py_12]}>
-            <DmView
-              style={[styles.iconWrap, a.items_center, a.justify_center]}
-              hitSlop={HIT_SLOP_DEFAULT}
-              onPress={handleGoBack}
-            >
-              <ChevronLeftIcon
-                color={colors.red}
-                style={isAr ? { transform: [{ rotate: "180deg" }] } : undefined}
-              />
-            </DmView>
-            <DmView style={[a.flex_1, a.items_center]}>
-              <Text size={16} weight="semibold" leading="legacy">
-                {categoryName}
-              </Text>
-              <Text size={11} leading="legacy" color="tertiary">
-                {t("order")}: {jobId}
-              </Text>
-            </DmView>
-            <DmView
-              style={[styles.iconWrap, a.items_center, a.justify_center]}
-              hitSlop={HIT_SLOP_DEFAULT}
-              onPress={() => setFoodMenuVisible(true)}
-            >
-              <DmView style={a.flex_row}>
-                <DmView style={styles.box3} />
-                <DmView style={styles.box3} />
-                <DmView style={styles.box3} />
+          <ScreenHeader
+            title={categoryName}
+            subtitle={`${t("order")}: ${jobId}`}
+            onBack={handleGoBack}
+            right={
+              <DmView
+                style={[styles.iconWrap, a.items_end, a.justify_center]}
+                hitSlop={HIT_SLOP_DEFAULT}
+                onPress={() => setFoodMenuVisible(true)}
+              >
+                <DmView style={[a.flex_row, styles.dotsPull]}>
+                  <DmView style={styles.box3} />
+                  <DmView style={styles.box3} />
+                  <DmView style={styles.box3} />
+                </DmView>
               </DmView>
-            </DmView>
-          </DmView>
-          <DmView style={styles.box2} />
+            }
+          />
           <MainModal
             isVisible={isCancelModalVisible}
             onClose={() => setCancelModalVisible(false)}
-            Icon={<TrashRedIcon width={40} height={40} />}
+            Icon={<TrashRedIcon width={34} height={34} />}
             title={t("are_you_sure_cancel")}
             isBtnsTwo
             titleBtn={t("yes")}
@@ -765,9 +781,6 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
             onPress={confirmCancelFoodOrder}
             onPressSecond={() => setCancelModalVisible(false)}
             isLoading={isCancellingFood}
-            titleType={{ size: 14, leading: px(22) }}
-            titleStyle={styles.mainModalTitle}
-            modalStyle={styles.mainModalModal}
           />
           <JobMenuSheet
             isVisible={isFoodMenuVisible}
@@ -812,13 +825,10 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
             onClose={() => setCancelledModalVisible(false)}
             onPress={() => setCancelledModalVisible(false)}
             onModalHide={handleCancelledHidden}
-            Icon={<TrashRedIcon width={40} height={40} />}
+            Icon={<TrashRedIcon width={34} height={34} />}
             title={t("order_cancelled")}
             descr={t("order_cancelled_descr")}
             titleBtn={t("done")}
-            titleType={{ size: 14, leading: px(22) }}
-            titleStyle={styles.mainModalTitle}
-            modalStyle={styles.mainModalModal}
           />
           <ErrorModal
             isVisible={isErrorModalVisible}
@@ -834,43 +844,30 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
   }
 
   return (
-    <SafeAreaView style={[a.flex_1, styles.safeArea]}>
+    <SafeAreaView edges={["top"]} style={[a.flex_1, styles.safeArea]}>
       <Animated.View style={{ flex: 1, opacity: contentFade }}>
         {/* Header */}
-        <DmView style={[a.flex_row, a.items_center, a.px_16, a.py_12]}>
-          <DmView
-            style={[styles.iconWrap, a.items_center, a.justify_center]}
-            hitSlop={HIT_SLOP_DEFAULT}
-            onPress={handleGoBack}
-          >
-            <ChevronLeftIcon
-              color={colors.red}
-              style={isAr ? { transform: [{ rotate: "180deg" }] } : undefined}
-            />
-          </DmView>
-          <DmView style={[a.flex_1, a.items_center]}>
-            <Text size={16} weight="semibold" leading="legacy">
-              {categoryName}
-            </Text>
-            <Text size={11} leading="legacy" color="tertiary">
-              {t("request_id")}: {jobId}
-            </Text>
-          </DmView>
-          <DmView
-            style={[styles.iconWrap, a.items_center, a.justify_center]}
-            hitSlop={HIT_SLOP_DEFAULT}
-            onPress={() => {
-              setMenuVisible(true)
-              prefetchJobDetails(jobId, { ifOlderThan: 60 })
-            }}
-          >
-            <DmView style={a.flex_row}>
-              <DmView style={styles.box3} />
-              <DmView style={styles.box3} />
-              <DmView style={styles.box3} />
+        <ScreenHeader
+          title={categoryName}
+          subtitle={`${t("request_id")}: ${jobId}`}
+          onBack={handleGoBack}
+          right={
+            <DmView
+              style={[styles.iconWrap, a.items_end, a.justify_center]}
+              hitSlop={HIT_SLOP_DEFAULT}
+              onPress={() => {
+                setMenuVisible(true)
+                prefetchJobDetails(jobId, { ifOlderThan: 60 })
+              }}
+            >
+              <DmView style={[a.flex_row, styles.dotsPull]}>
+                <DmView style={styles.box3} />
+                <DmView style={styles.box3} />
+                <DmView style={styles.box3} />
+              </DmView>
             </DmView>
-          </DmView>
-        </DmView>
+          }
+        />
 
         {/* Tabs */}
         <DmView style={[a.items_center, a.mt_14]}>
@@ -885,7 +882,13 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
                 { left: 205 },
               ]}
             >
-              <Text size={9} weight="bold" leading="legacy" color="inverse">
+              {/* Hung 12 above the tabs: the same 11 line in both languages. */}
+              <Text
+                size={9}
+                weight="bold"
+                leading={{ fixed: px(11) }}
+                color="inverse"
+              >
                 {t("offers").toUpperCase()}
               </Text>
             </DmView>
@@ -907,7 +910,7 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
                 <Text
                   size={12}
                   weight="semibold"
-                  leading="legacy"
+                  leading="tight"
                   color={activeTab === "selected" ? "inverse" : "primary"}
                 >
                   {t("selected_pros_tab")}
@@ -929,7 +932,7 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
                 <Text
                   size={12}
                   weight="semibold"
-                  leading="legacy"
+                  leading="tight"
                   color={activeTab === "other" ? "inverse" : "primary"}
                 >
                   {t("other_pros_tab")}
@@ -943,8 +946,8 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
 
         {/* Rescue status card (Claude Design "Concept B"): sits between the
           tabs and the section header, in the screen's card language. Icon
-          tile + title/subtitle explain the state; the red pill carries the
-          action. Row auto-mirrors under forceRTL, chevron flips. */}
+          tile + title/subtitle explain the state; the red button carries the
+          action. Row auto-mirrors under forceRTL. */}
         {(isEnded || isStranded) && (
           <DmView
             style={[
@@ -959,22 +962,17 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
               style={[a.items_center, a.justify_center, styles.rescueIconTile]}
             >
               {isEnded ? (
-                <ClockRedIcon width={20} height={20} />
+                <ClockRedIcon width={18} height={18} />
               ) : (
-                <UsersRedIcon width={20} height={20} />
+                <UsersRedIcon width={18} height={18} />
               )}
             </DmView>
             <DmView style={[a.flex_1, a.mx_12]}>
-              <Text
-                size={13}
-                weight="bold"
-                leading={px(17)}
-                style={{ textAlign: "left" }}
-              >
+              <Text size={14} weight="bold" style={{ textAlign: "left" }}>
                 {isEnded ? t("request_ended") : t("pros_declined_banner")}
               </Text>
               <Text
-                size={11}
+                size={13}
                 color="secondary"
                 style={[a.mt_2, { textAlign: "left" }]}
               >
@@ -982,15 +980,15 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
               </Text>
             </DmView>
             <DmView
-              style={[styles.textWrap3, a.px_16, styles.rescuePill]}
+              style={[a.px_16, a.justify_center, styles.rescueButton]}
               onPress={
                 isEnded
                   ? () => repostFromJob(jobId)
                   : () => setFindProsModalVisible(true)
               }
             >
-              <Text size={12} weight="semibold" leading="tight" color="inverse">
-                {`${isEnded ? t("repost") : t("find_pros")} ${isAr ? "‹" : "›"}`}
+              <Text size={14} weight="semibold" leading="tight" color="inverse">
+                {isEnded ? t("repost") : t("find_pros")}
               </Text>
             </DmView>
           </DmView>
@@ -1026,12 +1024,7 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
                 { backgroundColor: colors.red },
               ]}
             >
-              <Text
-                size={12}
-                weight="semibold"
-                leading="legacy"
-                color="inverse"
-              >
+              <Text size={12} weight="semibold" leading="tight" color="inverse">
                 {bannerType === "new_offers"
                   ? t("you_received_new_offers")
                   : t("pro_moved_to_selected")}
@@ -1047,17 +1040,17 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
             activeTab === "other" ? renderOtherProCard : renderSelectedProCard
           }
           keyExtractor={(item) => String(item.proId)}
-          contentContainerStyle={{ paddingBottom: 20 }}
+          contentContainerStyle={{ paddingBottom: bottom.scrollEnd }}
           showsVerticalScrollIndicator={false}
           bounces={false}
           ListHeaderComponent={
-            <DmView style={[a.px_14, a.mt_16, a.mb_8]}>
-              <Text size={16} weight="semibold" leading="legacy">
+            <DmView style={[a.px_16, a.mt_16, a.mb_8]}>
+              <Text size={16} weight="semibold" leading="tight">
                 {activeTab === "selected"
                   ? t("selected_pros_tab")
                   : t("other_pros_tab")}
               </Text>
-              <Text size={12} leading="legacy" color="tertiary" style={a.mt_2}>
+              <Text size={12} leading="tight" color="tertiary" style={a.mt_2}>
                 {activeTab === "selected"
                   ? t("the_pros_you_selected")
                   : t("other_pros_who_sent_offers")}
@@ -1066,7 +1059,7 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
           }
           ListEmptyComponent={
             <DmView style={[a.items_center, a.justify_center, a.py_40]}>
-              <Text size={14} leading="legacy" color="tertiary">
+              <Text size={14} leading="loose" color="tertiary">
                 {activeTab === "selected"
                   ? t("no_selected_pros")
                   : t("no_offers_yet")}
@@ -1092,20 +1085,17 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
           onClose={handleCancelledAcknowledged}
           onPress={handleCancelledAcknowledged}
           onModalHide={handleCancelledHidden}
-          Icon={<TrashRedIcon width={40} height={40} />}
+          Icon={<TrashRedIcon width={34} height={34} />}
           title={t("job_cancelled")}
           descr={t("job_cancelled_descr")}
           titleBtn={t("done")}
-          titleType={{ size: 14, leading: px(22) }}
-          titleStyle={styles.mainModalTitle}
-          modalStyle={styles.mainModalModal}
         />
 
         {/* Cancel confirmation modal */}
         <MainModal
           isVisible={isCancelModalVisible}
           onClose={() => setCancelModalVisible(false)}
-          Icon={<TrashRedIcon width={40} height={40} />}
+          Icon={<TrashRedIcon width={34} height={34} />}
           title={t("are_you_sure_cancel")}
           isBtnsTwo
           titleBtn={t("yes")}
@@ -1115,9 +1105,6 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
             setCancelFeedbackVisible(true)
           }}
           onPressSecond={() => setCancelModalVisible(false)}
-          titleType={{ size: 14, leading: px(22) }}
-          titleStyle={styles.mainModalTitle}
-          modalStyle={styles.mainModalModal}
         />
 
         {/* Find-other-pros confirmation: the cancel is irreversible, so say
@@ -1135,9 +1122,6 @@ const JobDetailScreen: React.FC<Props> = ({ route, navigation }) => {
           onPressSecond={() => setFindProsModalVisible(false)}
           isLoading={isRescueBusy}
           onModalHide={handleFindProsHidden}
-          titleType={{ size: 14, leading: px(22) }}
-          titleStyle={styles.mainModalTitle}
-          modalStyle={styles.mainModalModal}
         />
 
         {/* Cancel feedback modal — shared with the chat's ••• menu */}

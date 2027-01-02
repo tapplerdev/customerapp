@@ -30,7 +30,10 @@ import colors from "@tappler/shared/src/styles/colors"
 
 import ProCard from "./components/ProCard"
 import TooltipComponent from "./components/TooltipComponent"
+import LoadFailed from "components/LoadFailed/LoadFailed"
 import LoadingOverlay from "components/LoadingOverlay/LoadingOverlay"
+import { overscroll } from "components/scroll"
+import { useBottomSpace } from "@tappler/shared/src/hooks/useBottomSpace"
 import { useAfterTransition } from "@tappler/shared/src/hooks/useAfterTransition"
 import { useSearchImpressions } from "hooks/useSearchImpressions"
 import { questionFlowEventBus } from "events/questionFlowEventBus"
@@ -51,8 +54,15 @@ import JobDetailsIcon from "assets/icons/job-details.svg"
 import FilterSlidersIcon from "assets/icons/filter-sliders.svg"
 import ErrorModal from "components/ErrorModal"
 import { asksVenue, listingPlace, pickedVenue } from "utils/fixedLocation"
-import styles from "./styles"
-import { Divider, Text, Button, a as atoms, px } from "@tappler/shared/src/ds"
+import styles, { CONTINUE_TOP } from "./styles"
+import {
+  Text,
+  Button,
+  SCROLL_END_GAP,
+  a as atoms,
+  color,
+  controls,
+} from "@tappler/shared/src/ds"
 
 type Props = RootStackScreenProps<"ProsListingScreen">
 
@@ -67,6 +77,7 @@ const ProsListingContent: React.FC<Props> = ({ route, navigation }) => {
   const isAr = i18n.language === "ar"
   const { dontShowBestDealTooltip } = useTypedSelector((store) => store.auth)
   const insets = useSafeAreaInsets()
+  const bottom = useBottomSpace()
 
   // Mutable local state — initialized from route params, updatable when customer changes service/address
   const [categoryId, setCategoryId] = useState(route.params.categoryId)
@@ -1187,20 +1198,27 @@ const ProsListingContent: React.FC<Props> = ({ route, navigation }) => {
   return (
     <View style={[atoms.flex_1, styles.screenBg]}>
       {/* White status bar area */}
-      <View style={{ backgroundColor: "#FFFFFF", paddingTop: insets.top }} />
+      <View
+        style={{
+          backgroundColor: color.surface.screen,
+          paddingTop: insets.top,
+        }}
+      />
       <DmView style={atoms.flex_1}>
         {/* Header */}
         <DmView
           style={[
             atoms.flex_row,
             atoms.items_center,
-            atoms.px_12,
+            atoms.px_16,
             atoms.py_10,
             styles.row,
           ]}
         >
+          {/* The chevron at its box's start, its ink 8 in: pulled back 8 it is
+              on the 16 gutter, as ScreenHeader draws it. */}
           <DmView
-            style={[styles.iconWrap, atoms.items_center, atoms.justify_center]}
+            style={[styles.iconWrap, styles.chevronWrap, atoms.justify_center]}
             hitSlop={HIT_SLOP_DEFAULT}
             onPress={handleGoBack}
           >
@@ -1254,7 +1272,6 @@ const ProsListingContent: React.FC<Props> = ({ route, navigation }) => {
             </DmView>
           </DmView>
         </DmView>
-        <Divider color={colors.grey19} />
 
         {/* Job details banner + matches heading */}
         <DmView style={[atoms.px_16, atoms.pt_14, atoms.pb_8, styles.row]}>
@@ -1282,7 +1299,7 @@ const ProsListingContent: React.FC<Props> = ({ route, navigation }) => {
             </DmView>
           )}
           {pros.length > 0 && (
-            <Text size={px(19)} weight="bold" leading={px(24)}>
+            <Text size={20} weight="semibold" leading="tight">
               {pros.length}{" "}
               {isFoodCategory
                 ? foodFulfillment === "pickup"
@@ -1306,24 +1323,18 @@ const ProsListingContent: React.FC<Props> = ({ route, navigation }) => {
               atoms.flex_1,
               atoms.items_center,
               atoms.justify_center,
-              atoms.px_40,
+              atoms.px_24,
             ]}
           >
-            <Text
-              size={16}
-              weight="semibold"
-              leading="legacy"
-              color="tertiary"
-              align="center"
-            >
+            <Text size={14} weight="bold" align="center">
               {t("no_pros_found")}
             </Text>
             <Text
-              size={12}
-              leading="legacy"
-              color="tertiary"
+              size={13}
+              leading="normal"
+              color="secondary"
               align="center"
-              style={atoms.mt_8}
+              style={atoms.mt_6}
             >
               {t("no_pros_found_descr")}
             </Text>
@@ -1340,7 +1351,14 @@ const ProsListingContent: React.FC<Props> = ({ route, navigation }) => {
             // item heights itself, so the old estimate is not just unnecessary, it
             // no longer type-checks. estimateProCardHeight existed only to feed it
             // and has been deleted with it.
-            contentContainerStyle={{ paddingTop: 12, paddingBottom: 90 }}
+            contentContainerStyle={{
+              paddingTop: 12,
+              paddingBottom:
+                CONTINUE_TOP +
+                controls.button.lg +
+                bottom.footer +
+                SCROLL_END_GAP,
+            }}
             showsVerticalScrollIndicator={false}
             // FlashList renders its own ScrollView, so the App* wrappers in
             // components/scroll cannot cover it. This is a plain prop because
@@ -1354,7 +1372,7 @@ const ProsListingContent: React.FC<Props> = ({ route, navigation }) => {
             // only because recyclerlistview spreads unknown props two levels down.
             // RE-VERIFY THIS AT THE flash-list v2 BUMP — v2 dropped recyclerlistview
             // entirely, so the path changes even if the declared contract does not.
-            alwaysBounceVertical={false}
+            {...overscroll({}, false)}
             onViewableItemsChanged={onViewableItemsChanged}
             viewabilityConfig={viewabilityConfig}
           />
@@ -1371,7 +1389,7 @@ const ProsListingContent: React.FC<Props> = ({ route, navigation }) => {
             position: "absolute",
             left: 16,
             right: 16,
-            bottom: 130,
+            bottom: CONTINUE_TOP + controls.button.lg + bottom.footer + 16,
             zIndex: 50,
             opacity: noticeAnim,
             transform: [
@@ -1404,6 +1422,7 @@ const ProsListingContent: React.FC<Props> = ({ route, navigation }) => {
           style={[
             styles.continueContainer,
             {
+              paddingBottom: bottom.footer,
               transform: [
                 {
                   translateY: slideAnim.interpolate({
@@ -1418,9 +1437,10 @@ const ProsListingContent: React.FC<Props> = ({ route, navigation }) => {
           <Button
             title={t("continue")}
             onPress={handleContinue}
-            label={14}
+            size="lg"
+            shape="r5"
+            label="sm"
             labelWeight="semibold"
-            labelLeading="legacy"
           />
         </Animated.View>
       )}
@@ -1478,34 +1498,10 @@ const ProsListingContent: React.FC<Props> = ({ route, navigation }) => {
           onStartShouldSetResponder={() => true}
         >
           {isServiceError ? (
-            <DmView
-              style={[
-                atoms.flex_1,
-                styles.row,
-                atoms.items_center,
-                atoms.justify_center,
-                atoms.px_40,
-              ]}
-            >
-              <Text
-                size={16}
-                weight="semibold"
-                leading="legacy"
-                color="tertiary"
-                align="center"
-              >
-                {t("an_error_occurred")}
-              </Text>
-              <Button
-                title={t("try_again")}
-                onPress={() => refetchService()}
-                size={px(41)}
-                shape="r5"
-                paddingX={40}
-                label="sm"
-                labelWeight="semibold"
-                labelLeading="legacy"
-                style={atoms.mt_20}
+            <DmView style={[atoms.flex_1, styles.row]}>
+              <LoadFailed
+                title={t("an_error_occurred")}
+                onTryAgain={() => refetchService()}
               />
             </DmView>
           ) : !serviceData ? (

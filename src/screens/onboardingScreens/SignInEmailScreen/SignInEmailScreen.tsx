@@ -16,7 +16,8 @@ import colors from "@tappler/shared/src/styles/colors"
 import ChevronLeftIcon from "assets/icons/chevron-left.svg"
 import HideIcon from "assets/icons/hide-password.svg"
 import { AppKeyboardAwareScrollView } from "components/scroll"
-import { Text, Button, a } from "@tappler/shared/src/ds"
+import { Text, Button, a, GUTTER } from "@tappler/shared/src/ds"
+import { useBottomSpace } from "@tappler/shared/src/hooks/useBottomSpace"
 import styles from "./styles"
 
 type Props = RootStackScreenProps<"SignInEmailScreen">
@@ -25,6 +26,7 @@ const SignInEmailScreen: React.FC<Props> = ({ route, navigation }) => {
   const returnTo = (route.params as any)?.returnTo
   const { t, i18n } = useTranslation()
   const isAr = i18n.language === "ar"
+  const bottom = useBottomSpace()
   const dispatch = useDispatch()
 
   const [isPasswordVisible, setPasswordVisible] = useState(true)
@@ -117,12 +119,15 @@ const SignInEmailScreen: React.FC<Props> = ({ route, navigation }) => {
   }
 
   return (
-    <SafeAreaView style={[a.flex_1, styles.safeArea]}>
+    <SafeAreaView
+      edges={["top", "left", "right"]}
+      style={[a.flex_1, styles.safeArea]}
+    >
       <AppKeyboardAwareScrollView
         contentContainerStyle={{
           flexGrow: 1,
-          paddingBottom: 27,
-          paddingHorizontal: 19,
+          paddingBottom: bottom.scrollEnd,
+          paddingHorizontal: GUTTER,
         }}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
@@ -130,7 +135,7 @@ const SignInEmailScreen: React.FC<Props> = ({ route, navigation }) => {
         <DmView style={a.mt_18}>
           {/* Back button */}
           <DmView
-            style={[styles.iconWrap, a.items_center, a.justify_center]}
+            style={[styles.iconWrap, styles.chevronPull, a.justify_center]}
             hitSlop={HIT_SLOP_DEFAULT}
             onPress={handleGoBack}
           >
@@ -151,7 +156,7 @@ const SignInEmailScreen: React.FC<Props> = ({ route, navigation }) => {
           </Text>
 
           {/* Form */}
-          <DmView style={a.pr_2}>
+          <DmView>
             <Controller
               control={control}
               rules={{ required: true }}

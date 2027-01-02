@@ -4,7 +4,6 @@ import { useNavigation } from "@react-navigation/native"
 import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 
 import { DmView } from "@tappler/shared/src/components/UI"
-import colors from "@tappler/shared/src/styles/colors"
 
 import { useGetUnreadNotificationsCountQuery } from "services/api"
 import { useTypedSelector } from "store"
@@ -14,11 +13,13 @@ import { RootStackParamList } from "navigation/types"
 import LogoIconEn from "assets/icons/logo-en.svg"
 import LogoIconAr from "assets/icons/logo-ar.svg"
 import BellIcon from "assets/icons/bell.svg"
-import { Text, a } from "@tappler/shared/src/ds"
+import { Text, a, color } from "@tappler/shared/src/ds"
 import styles from "./styles"
 
+const BADGE_WIDTH: Record<number, number> = { 1: 20, 2: 23, 3: 24 }
+
 const HomeHeader: React.FC = () => {
-  const { i18n } = useTranslation()
+  const { t, i18n } = useTranslation()
   const isAr = i18n.language === "ar"
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>()
@@ -60,10 +61,14 @@ const HomeHeader: React.FC = () => {
       </DmView>
 
       <DmView style={[a.flex_row, a.items_center, styles.row]}>
-        {/* Bell + badge sized/offset exactly like proapp's HeaderDashboard */}
         {isAuth && (
-          <DmView onPress={handleNotifications}>
-            <BellIcon width={24} height={28} fill={colors.grey2} />
+          <DmView
+            onPress={handleNotifications}
+            hitSlop={{ top: 10, bottom: 10, left: 8, right: 8 }}
+            accessibilityRole="button"
+            accessibilityLabel={t("notifications")}
+          >
+            <BellIcon width={21} height={24} fill={color.text.primary} />
             {!!unreaded && (
               <DmView
                 style={[
@@ -71,14 +76,15 @@ const HomeHeader: React.FC = () => {
                   styles.textWrap,
                   a.items_center,
                   a.justify_center,
+                  { width: BADGE_WIDTH[badgeLabel.length] },
                 ]}
               >
                 <Text
-                  size={13}
+                  size={unreaded > 99 ? 9 : 11}
                   weight="bold"
                   leading="tight"
                   color="inverse"
-                  align="end"
+                  align="center"
                 >
                   {badgeLabel}
                 </Text>

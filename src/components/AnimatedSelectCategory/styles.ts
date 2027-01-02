@@ -2,6 +2,6 @@ import { StyleSheet } from "react-native"
 
 export default StyleSheet.create({
   animatedWrap: {
-    marginTop: 9,
+    marginTop: 10,
   },
 })

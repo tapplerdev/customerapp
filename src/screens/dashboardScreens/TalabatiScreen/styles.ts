@@ -1,23 +1,13 @@
 import { StyleSheet } from "react-native"
 import colors from "@tappler/shared/src/styles/colors"
-import { RULE_WEIGHT } from "@tappler/shared/src/ds"
+import { GUTTER, color } from "@tappler/shared/src/ds"
 
 export default StyleSheet.create({
-  rowContainer: {
-    marginTop: 4,
-    height: 16,
-    justifyContent: "center",
-  },
-  postedRow: {
-    marginTop: 4,
-    minHeight: 16,
-    flexDirection: "row",
-    alignItems: "center",
+  titleRow: {
+    minHeight: 56,
   },
   offersBadge: {
-    backgroundColor: "#EBEBEB",
-    paddingHorizontal: 10,
-    paddingVertical: 3,
+    backgroundColor: color.surface.muted,
     position: "absolute",
     right: 0,
   },
@@ -28,11 +18,11 @@ export default StyleSheet.create({
     borderBottomLeftRadius: 9999,
   },
   offers: {
-    marginRight: 5,
+    marginRight: 6,
   },
   textWrap: {
-    width: 20,
-    height: 20,
+    width: 18,
+    height: 18,
     borderTopLeftRadius: 9999,
     borderTopRightRadius: 9999,
     borderBottomRightRadius: 9999,
@@ -46,12 +36,13 @@ export default StyleSheet.create({
     borderBottomLeftRadius: 4,
   },
   leaveReviewWrap: {
-    paddingTop: 5,
-    paddingBottom: 5,
+    paddingTop: 6,
+    paddingBottom: 6,
   },
   box: {
-    height: RULE_WEIGHT,
-    backgroundColor: colors.grey19,
+    height: 1,
+    marginEnd: GUTTER,
+    backgroundColor: colors.grey4,
   },
   safeArea: {
     backgroundColor: colors.white,
@@ -60,7 +51,8 @@ export default StyleSheet.create({
 
 export const talabatiSkeletonStyles = StyleSheet.create({
   box: {
-    height: RULE_WEIGHT,
-    backgroundColor: colors.grey19,
+    height: 1,
+    marginEnd: GUTTER,
+    backgroundColor: colors.grey4,
   },
 })

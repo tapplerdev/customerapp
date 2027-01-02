@@ -1,31 +1,27 @@
-import React, { useCallback, useMemo, useState } from "react"
-import { TextInput } from "react-native"
-import { DmChecbox, DmView } from "@tappler/shared/src/components/UI"
+import React, { useMemo, useState } from "react"
+import { HIT_SLOP_DEFAULT } from "@tappler/shared/src/styles/helpersStyles"
+import { DmChecbox, DmInput, DmView } from "@tappler/shared/src/components/UI"
 import { useTranslation } from "react-i18next"
 import { SafeAreaView } from "react-native-safe-area-context"
 
-import ChevronLeftIcon from "assets/icons/chevron-left.svg"
 import { RootStackScreenProps } from "navigation/types"
-import colors from "@tappler/shared/src/styles/colors"
-import { takeFontStyles } from "@tappler/shared/src/helpers/helpers"
 import { useTypedSelector } from "store"
 import { useUpdateCustomerMutation } from "services/api"
 import ErrorModal from "components/ErrorModal"
 import { AppScrollView } from "components/scroll"
-import { Divider, Text, Button, a, px } from "@tappler/shared/src/ds"
+import { Text, Button, a, GUTTER } from "@tappler/shared/src/ds"
+import { ScreenHeader } from "@tappler/shared/src/ds/ScreenHeader"
+import { useBottomSpace } from "@tappler/shared/src/hooks/useBottomSpace"
 import ProfilePhotoPicker from "./components/ProfilePhotoPicker"
 import styles from "./styles"
 
-const disabledLookSubtleInverse = {
-  surface: "subtle",
-  label: "inverse",
-} as const
+const MAX_LENGTH = 1000
 
 type Props = RootStackScreenProps<"MyInformationScreen">
 
 const MyInformationScreen: React.FC<Props> = ({ navigation }) => {
-  const { t, i18n } = useTranslation()
-  const isAr = i18n.language === "ar"
+  const { t } = useTranslation()
+  const bottom = useBottomSpace()
   const user = useTypedSelector((store) => store.auth.user)
 
   const [firstName, setFirstName] = useState(user?.firstName || "")
@@ -46,10 +42,6 @@ const MyInformationScreen: React.FC<Props> = ({ navigation }) => {
     )
   }, [firstName, lastName, gender, user])
 
-  const onGoBack = useCallback(() => {
-    navigation.goBack()
-  }, [navigation])
-
   const handleSave = async () => {
     try {
       await updateCustomer({ firstName, lastName, gender }).unwrap()
@@ -62,102 +54,62 @@ const MyInformationScreen: React.FC<Props> = ({ navigation }) => {
 
   return (
     <SafeAreaView edges={["top"]} style={[a.flex_1, styles.safeArea]}>
-      {/* Header */}
-      <DmView style={[a.flex_row, a.items_center, a.px_16, a.py_12]}>
-        <DmView
-          onPress={onGoBack}
-          style={[styles.iconWrap, a.items_center, a.justify_center]}
-        >
-          <ChevronLeftIcon
-            color={colors.red}
-            style={isAr ? { transform: [{ rotate: "180deg" }] } : undefined}
-          />
-        </DmView>
-        <DmView style={[a.flex_1, a.items_center]}>
-          <Text size={16} weight="semibold" leading="legacy">
-            {t("my_information")}
-          </Text>
-        </DmView>
-        <DmView style={styles.box} />
-      </DmView>
-      <Divider color={colors.grey19} />
+      <ScreenHeader title={t("my_information")} />
 
       <AppScrollView
-        contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 24 }}
+        contentContainerStyle={{
+          paddingHorizontal: GUTTER,
+          paddingTop: 20,
+          paddingBottom: bottom.footer,
+        }}
         showsVerticalScrollIndicator={false}
       >
         <ProfilePhotoPicker />
 
         {/* First Name */}
-        <DmView style={a.mb_20}>
-          <DmView style={a.flex_row}>
-            <Text size={11} weight="bold" leading="legacy" style={a.mb_6}>
-              {t("first_name")}
-            </Text>
-          </DmView>
-          <TextInput
-            value={firstName}
-            onChangeText={setFirstName}
-            style={[
-              styles.input,
-              a.pb_8,
-              takeFontStyles("font-custom400 leading-[16px]", i18n.language),
-              {
-                textAlign: isAr ? "right" : "left",
-                writingDirection: isAr ? "rtl" : "ltr",
-              },
-            ]}
-          />
-        </DmView>
+        <DmInput
+          value={firstName}
+          onChangeText={setFirstName}
+          placeholder={t("first_name")}
+          maxLength={MAX_LENGTH}
+          autoCapitalize="sentences"
+          containerStyle={a.mb_10}
+        />
 
         {/* Last Name */}
-        <DmView style={a.mb_20}>
-          <DmView style={a.flex_row}>
-            <Text size={11} weight="bold" leading="legacy" style={a.mb_6}>
-              {t("last_name")}
-            </Text>
-          </DmView>
-          <TextInput
-            value={lastName}
-            onChangeText={setLastName}
-            style={[
-              styles.input,
-              a.pb_8,
-              takeFontStyles("font-custom400 leading-[16px]", i18n.language),
-              {
-                textAlign: isAr ? "right" : "left",
-                writingDirection: isAr ? "rtl" : "ltr",
-              },
-            ]}
-          />
-        </DmView>
+        <DmInput
+          value={lastName}
+          onChangeText={setLastName}
+          placeholder={t("last_name")}
+          maxLength={MAX_LENGTH}
+          autoCapitalize="sentences"
+          containerStyle={a.mb_10}
+        />
 
         {/* Email Address */}
-        <DmView style={a.mb_20}>
-          <DmView style={[a.flex_row, a.items_center, a.justify_between]}>
-            <DmView style={a.flex_row}>
-              <Text size={11} weight="bold" leading="legacy" style={a.mb_6}>
-                {t("email_address")}
-              </Text>
-            </DmView>
-            <DmView onPress={() => navigation.navigate("UpdateEmailScreen")}>
-              <Text size={13} weight="medium" leading="legacy" color="brand">
-                {t("change")}
-              </Text>
-            </DmView>
-          </DmView>
-          <DmView style={a.flex_row}>
-            <Text size={14} leading="legacy" style={[styles.text, a.pb_8]}>
-              {user?.email || ""}
-            </Text>
-          </DmView>
+        <DmInput
+          value={user?.email || ""}
+          placeholder={t("email_address")}
+          maxLength={MAX_LENGTH}
+          editable={false}
+          style={styles.locked}
+        />
+        <DmView
+          onPress={() => navigation.navigate("UpdateEmailScreen")}
+          hitSlop={HIT_SLOP_DEFAULT}
+          accessibilityRole="button"
+          style={[a.self_end, a.mt_8, a.mb_20]}
+        >
+          <Text size={13} weight="semibold" leading="tight" color="brand">
+            {t("change")}
+          </Text>
         </DmView>
 
         {/* Gender */}
         <DmView style={a.mb_28}>
           <DmView style={[a.flex_row, a.items_center]}>
             <DmView style={a.flex_row}>
-              <Text size={11} weight="bold" leading="legacy">
+              <Text size={11} weight="bold" leading="tight">
                 {t("gender")}
               </Text>
             </DmView>
@@ -166,14 +118,14 @@ const MyInformationScreen: React.FC<Props> = ({ navigation }) => {
                 title={t("female")}
                 onPress={() => setGender("female")}
                 isChecked={gender === "female"}
-                textType={{ size: 13, leading: "legacy", weight: "regular" }}
+                textType={{ size: 13, leading: "loose", weight: "regular" }}
               />
               <DmChecbox
                 title={t("male")}
                 onPress={() => setGender("male")}
                 isChecked={gender === "male"}
                 style={a.ml_20}
-                textType={{ size: 13, leading: "legacy", weight: "regular" }}
+                textType={{ size: 13, leading: "loose", weight: "regular" }}
               />
             </DmView>
           </DmView>
@@ -182,11 +134,10 @@ const MyInformationScreen: React.FC<Props> = ({ navigation }) => {
         {/* Save Button */}
         <Button
           onPress={handleSave}
-          size="sm"
+          size="lg"
+          shape="r5"
           label="sm"
           labelWeight="semibold"
-          labelLeading={px(21)}
-          disabledLook={disabledLookSubtleInverse}
           style={a.w_full}
           title={t("save")}
           disabled={!hasChanges || isLoading}

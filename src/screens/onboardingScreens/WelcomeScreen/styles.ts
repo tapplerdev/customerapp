@@ -3,15 +3,15 @@ import colors from "@tappler/shared/src/styles/colors"
 
 export default StyleSheet.create({
   safeArea: {
-    paddingLeft: 33,
-    paddingRight: 33,
+    paddingLeft: 34,
+    paddingRight: 34,
     backgroundColor: colors.white,
   },
   text: {
-    marginTop: 11,
+    marginTop: 12,
   },
   row: {
-    marginTop: 21,
+    marginTop: 22,
   },
   rowRtl: {
     flexDirection: "row-reverse",
@@ -27,15 +27,8 @@ export default StyleSheet.create({
   text2: {
     color: colors.grey,
   },
-  // font-sans400 names TheSans-Regular, a face the app doesn't ship, so the
-  // device draws the system face (latent-bugs/ca-w2-S2.md). Kept as the class
-  // wrote it: the style names the face, LegacyText's family="system" adds none.
   arabicNote: {
     marginTop: 32,
-    fontSize: 13,
-    lineHeight: 22,
     color: colors.grey,
-    fontFamily: "TheSans-Regular",
-    textAlign: "center",
   },
 })

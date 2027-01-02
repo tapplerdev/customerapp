@@ -8,7 +8,7 @@ Used in search results when a customer browses pros for a service category. Loca
 
 ### Rendering Order (top to bottom)
 
-1. **Profile photo** — 85x85, rounded-2, grey placeholder if no photo
+1. **Profile photo** — 85x85, 10 round, grey placeholder if no photo
 2. **Featured badge** — yellow pill positioned above photo (`absolute top-[-8]`), only if `serviceCategories[0].isFeatured`
 3. **Info column** (right of photo):
    - Name (text-14, font-custom700)
@@ -42,7 +42,7 @@ Used when viewing a job's "Other Pros" — opportunity pros who found the job an
 4. **Opportunity notes bubble** — speech bubble with CSS triangle pointer, grey background (#E4E4E4), only if `showOpportunityNotes && opportunityNotes`
 5. **Trust badges** — same as ProCard
 6. **OFFERS box** (stickers, then the promo line's text offer) — same as ProCard
-7. **SELECT ME / PASS buttons** — two `ActionBtn` bordered buttons, only if `showSelectPassButtons && !isRejected`
+7. **SELECT ME / PASS buttons** — a shared `PairButton` pair, 40 tall, only if `showSelectPassButtons && !isRejected`
 8. **"Passed" label** — italic grey text, only if `isRejected`
 
 ### Card Tap Behavior

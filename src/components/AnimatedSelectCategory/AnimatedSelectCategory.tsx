@@ -14,7 +14,6 @@ import { AppScrollView } from "components/scroll"
 import {
   Text,
   a,
-  px,
   type DsTextProps,
   type DsTextStyle,
   type TextSizeOrPx,
@@ -28,7 +27,7 @@ import styles from "./styles"
 /** A tab's title unless the caller says otherwise: 11, semibold, centred, leading 14. */
 const CATEGORY_TEXT = {
   size: 11,
-  leading: px(14),
+  leading: "tight",
   weight: "semibold",
   align: "center",
 } as const satisfies TextType

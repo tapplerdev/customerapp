@@ -4,9 +4,9 @@ import { DmInput, DmView } from "@tappler/shared/src/components/UI"
 import React, { useCallback, useRef, useState } from "react"
 import ErrorModal from "components/ErrorModal"
 import SearchIcon from "assets/icons/search-black.svg"
-import CloseIcon from "assets/icons/close.svg"
+import CloseIcon from "@tappler/shared/src/assets/icons/close.svg"
 import LocationIcon from "assets/icons/location.svg"
-import LocationRedIcon from "assets/icons/location-red.svg"
+import LocationRedIcon from "@tappler/shared/src/assets/icons/location-red.svg"
 import { useTranslation } from "react-i18next"
 import {
   ActivityIndicator,

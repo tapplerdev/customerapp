@@ -4,6 +4,7 @@ import { DmView } from "@tappler/shared/src/components/UI"
 
 import { PresetSectionType, PresetSectionItemType } from "types/cms"
 import PresetCard from "./PresetCard"
+import { railStyles } from "./styles"
 import { AppScrollView } from "components/scroll"
 import { Text, a as atoms } from "@tappler/shared/src/ds"
 
@@ -32,7 +33,7 @@ const PresetSection: React.FC<Props> = ({ section, isAr, onItemPress }) => {
           </Text>
         )}
         {!!description && (
-          <Text size={13} leading="legacy" style={atoms.mt_2}>
+          <Text size={13} leading="loose" style={atoms.mt_2}>
             {description}
           </Text>
         )}
@@ -40,8 +41,8 @@ const PresetSection: React.FC<Props> = ({ section, isAr, onItemPress }) => {
       <AppScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        style={atoms.mt_12}
-        contentContainerStyle={{ paddingHorizontal: 16 }}
+        style={railStyles.rail}
+        contentContainerStyle={railStyles.content}
       >
         {isDoubleStacked
           ? // Render each group as a vertical column (top + bottom card)

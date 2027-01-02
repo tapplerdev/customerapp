@@ -15,7 +15,6 @@ export default {
   blue1: "#4084F5",
   blue2: "#4084F566",
   // Drawn by a class or a DmText style, named by nothing yet: provisional names.
-  redAlpha10: "rgba(204, 0, 0, 0.1)", // bg-red/10, CalendarTimePicker
   whiteAlpha65: "rgba(255,255,255,0.65)", // style color, OfferUpdateCard's struck price
   whiteAlpha90: "rgba(255,255,255,0.9)", // style color, OfferUpdateCard's connector text
 }

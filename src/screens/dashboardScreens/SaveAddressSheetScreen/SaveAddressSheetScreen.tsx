@@ -4,9 +4,10 @@ import { useTranslation } from "react-i18next"
 import { DmView } from "@tappler/shared/src/components/UI"
 import { RootStackScreenProps } from "navigation/types"
 
-import LocationRedIcon from "assets/icons/location-red.svg"
+import LocationRedIcon from "@tappler/shared/src/assets/icons/location-red.svg"
 import styles from "./styles"
-import { Text, Button, a } from "@tappler/shared/src/ds"
+import ModalButtons from "@tappler/shared/src/components/ModalButtons"
+import { Text, a } from "@tappler/shared/src/ds"
 
 type Props = RootStackScreenProps<"SaveAddressSheetScreen">
 
@@ -51,52 +52,35 @@ const SaveAddressSheetScreen: React.FC<Props> = ({ route, navigation }) => {
     <DmView style={[styles.container, a.p_24]}>
       <DmView style={[a.flex_row, a.items_center]}>
         <LocationRedIcon width={20} height={20} />
-        <Text size={16} weight="semibold" leading="legacy" style={a.mx_8}>
+        <Text size={16} weight="semibold" leading="tight" style={a.mx_8}>
           {t("save_this_address")}
         </Text>
       </DmView>
 
-      <Text size={13} leading="legacy" color="tertiary" style={a.mt_6}>
+      <Text size={13} leading="loose" color="tertiary" style={a.mt_6}>
         {t("save_address_descr")}
       </Text>
 
       <DmView
         style={[a.mt_16, a.px_14, a.py_12, styles.box, styles.addressPreviewBg]}
       >
-        <Text size={13} weight="medium" leading="legacy">
+        <Text size={13} weight="medium" leading="loose">
           {address?.address}
         </Text>
         {(address?.city || address?.governorate) && (
-          <Text size={12} leading="legacy" color="tertiary" style={styles.text}>
+          <Text size={12} leading="tight" color="tertiary" style={styles.text}>
             {[address.city, address.governorate].filter(Boolean).join(", ")}
           </Text>
         )}
       </DmView>
 
-      <DmView style={[a.flex_row, a.mt_20]}>
-        <DmView style={[a.flex_1, a.mr_10]}>
-          <Button
-            title={t("no_thanks")}
-            onPress={() => navigation.goBack()}
-            size="md"
-            shape="r10"
-            variant="white"
-            label="sm"
-            labelLeading="legacy"
-          />
-        </DmView>
-        <DmView style={a.flex_1}>
-          <Button
-            title={t("save")}
-            onPress={handleSave}
-            size="md"
-            shape="r10"
-            label="sm"
-            labelWeight="semibold"
-            labelLeading="legacy"
-          />
-        </DmView>
-      </DmView>
+      <ModalButtons
+        secondary={{
+          title: t("no_thanks"),
+          onPress: () => navigation.goBack(),
+        }}
+        primary={{ title: t("save"), onPress: handleSave }}
+      />
     </DmView>
   )
 }

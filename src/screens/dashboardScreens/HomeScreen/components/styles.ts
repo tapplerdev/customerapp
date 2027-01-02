@@ -6,15 +6,27 @@ export default StyleSheet.create({
     zIndex: 10,
   },
   textWrap: {
-    top: -8,
-    right: -8,
+    top: -10,
+    right: -12,
     backgroundColor: colors.red,
     borderTopLeftRadius: 9999,
     borderTopRightRadius: 9999,
     borderBottomRightRadius: 9999,
     borderBottomLeftRadius: 9999,
-    width: 20,
     height: 20,
+  },
+})
+
+// A rail of cards: 12 under its title, 16 in from both edges, and 16 of room
+// above and below for the cards' shadows, taken back by the margins.
+export const railStyles = StyleSheet.create({
+  rail: {
+    marginTop: 12 - 16,
+    marginBottom: -16,
+  },
+  content: {
+    paddingHorizontal: 16,
+    paddingVertical: 16,
   },
 })
 

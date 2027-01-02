@@ -1,6 +1,6 @@
 import { StyleSheet } from "react-native"
 
-import { borderColors, color, corners } from "@tappler/shared/src/ds"
+import { borderColors, color, corners, radius } from "@tappler/shared/src/ds"
 
 export default StyleSheet.create({
   // A white card, 12 round, as the app's other reason cards are.
@@ -9,11 +9,11 @@ export default StyleSheet.create({
     ...corners(12),
   },
   note: {
-    ...borderColors(color.border.default),
-    ...corners(4),
+    ...borderColors(color.divider),
+    ...corners(radius.r5),
     fontSize: 13,
-    lineHeight: 22,
-    minHeight: 70,
+    lineHeight: 18,
+    minHeight: 64,
     textAlignVertical: "top",
   },
 })

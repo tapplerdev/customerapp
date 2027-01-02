@@ -1,16 +1,17 @@
 import React, { useEffect, useRef, useState } from "react"
-import { Animated, Dimensions, TouchableOpacity } from "react-native"
+import { Animated, TouchableOpacity } from "react-native"
 import { DmView } from "@tappler/shared/src/components/UI"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { PanGestureHandler, State } from "react-native-gesture-handler"
 import FastImage from "react-native-fast-image"
 
+import InitialsTile from "components/InitialsTile/InitialsTile"
 import { messageBannerEventBus } from "events/messageBannerEventBus"
 import { navigateFromRef, navigationRef } from "navigation/navigationRef"
 import { setActiveChat } from "services/chatCache"
 import { useTypedSelector } from "store"
 import { ChatPreviewType } from "types/chat"
-import { Text, a } from "@tappler/shared/src/ds"
+import { Text, a, shadow, useLayout } from "@tappler/shared/src/ds"
 import styles from "./styles"
 
 const DURATION = 5000
@@ -96,6 +97,7 @@ export const destinationFor = (
  */
 const InAppMessageBanner: React.FC = () => {
   const insets = useSafeAreaInsets()
+  const { width: windowWidth, gutter } = useLayout()
   const translateY = useRef(new Animated.Value(-200)).current
   // React 19 made useRef's argument required — an argument-less call is now
   // TS2554. Passing undefined explicitly is the documented equivalent.
@@ -289,27 +291,15 @@ const InAppMessageBanner: React.FC = () => {
         style={{
           position: "absolute",
           top: 0,
-          left: 16,
-          right: 16,
-          width: Dimensions.get("window").width - 32,
+          left: gutter,
+          right: gutter,
+          width: windowWidth - 2 * gutter,
           zIndex: 9999,
           transform: [{ translateY }],
         }}
       >
         <TouchableOpacity activeOpacity={0.9} onPress={handlePress}>
-          <DmView
-            style={[
-              styles.boxWrap,
-              a.overflow_hidden,
-              {
-                shadowColor: "#000",
-                shadowOffset: { width: 0, height: 3 },
-                shadowOpacity: 0.18,
-                shadowRadius: 8,
-                elevation: 6,
-              },
-            ]}
-          >
+          <DmView style={[styles.boxWrap, a.overflow_hidden, shadow.card]}>
             <DmView style={[a.flex_row, a.items_center, a.p_14]}>
               {photo ? (
                 <DmView style={[styles.imageWrap, a.overflow_hidden, a.mr_12]}>
@@ -317,6 +307,15 @@ const InAppMessageBanner: React.FC = () => {
                     source={{ uri: photo }}
                     style={{ width: 40, height: 40 }}
                     resizeMode={FastImage.resizeMode.cover}
+                  />
+                </DmView>
+              ) : banner.kind === "message" ? (
+                <DmView style={a.mr_12}>
+                  <InitialsTile
+                    name={banner.title}
+                    tintSeed={banner.chatPreview.chat.pro?.id}
+                    size={40}
+                    corner={20}
                   />
                 </DmView>
               ) : (
@@ -331,7 +330,7 @@ const InAppMessageBanner: React.FC = () => {
                   <Text
                     size={16}
                     weight="semibold"
-                    leading="legacy"
+                    leading="tight"
                     color="inverse"
                   >
                     {(banner.title || "Tappler").charAt(0)}
@@ -344,13 +343,12 @@ const InAppMessageBanner: React.FC = () => {
                     a.flex_row,
                     a.items_center,
                     a.justify_between,
-                    a.mb_2,
+                    a.mb_4,
                   ]}
                 >
                   <Text
                     size={15}
                     weight="semibold"
-                    leading="legacy"
                     style={a.flex_1}
                     numberOfLines={1}
                   >
@@ -361,19 +359,14 @@ const InAppMessageBanner: React.FC = () => {
                   </Text>
                   <Text
                     size={11}
-                    leading="legacy"
+                    leading="tight"
                     color="tertiary"
                     style={a.ml_8}
                   >
                     now
                   </Text>
                 </DmView>
-                <Text
-                  size={13}
-                  leading="legacy"
-                  color="secondary"
-                  numberOfLines={2}
-                >
+                <Text size={13} color="secondary" numberOfLines={2}>
                   {banner.body}
                 </Text>
               </DmView>

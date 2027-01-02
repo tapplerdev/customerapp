@@ -1,22 +1,17 @@
 import React, { useCallback, useState } from "react"
-import { TextInput } from "react-native"
-import { DmView } from "@tappler/shared/src/components/UI"
+import { DmInput, DmView } from "@tappler/shared/src/components/UI"
 import { useTranslation } from "react-i18next"
 import { SafeAreaView } from "react-native-safe-area-context"
 
-import ChevronLeftIcon from "assets/icons/chevron-left.svg"
 import { RootStackScreenProps } from "navigation/types"
 import { useCreateCustomerAddressMutation } from "services/api"
-import colors from "@tappler/shared/src/styles/colors"
-import { takeFontStyles } from "@tappler/shared/src/helpers/helpers"
 import { AppKeyboardAwareScrollView } from "components/scroll"
-import { Divider, Text, Button, a, px } from "@tappler/shared/src/ds"
+import { Text, Button, a, color, GUTTER } from "@tappler/shared/src/ds"
+import { ScreenHeader } from "@tappler/shared/src/ds/ScreenHeader"
+import { useBottomSpace } from "@tappler/shared/src/hooks/useBottomSpace"
 import styles from "./styles"
 
-const disabledLookSubtleInverse = {
-  surface: "subtle",
-  label: "inverse",
-} as const
+const MAX_LENGTH = 1000
 
 type Props = RootStackScreenProps<"AddNewAddressScreen">
 
@@ -30,6 +25,7 @@ const PLACE_TYPES = [
 const AddNewAddressScreen: React.FC<Props> = ({ route, navigation }) => {
   const { t, i18n } = useTranslation()
   const isAr = i18n.language === "ar"
+  const bottom = useBottomSpace()
   const params = route.params
 
   const [createAddress] = useCreateCustomerAddressMutation()
@@ -91,25 +87,7 @@ const AddNewAddressScreen: React.FC<Props> = ({ route, navigation }) => {
 
   return (
     <SafeAreaView edges={["top"]} style={[a.flex_1, styles.safeArea]}>
-      {/* Header */}
-      <DmView style={[a.flex_row, a.items_center, a.px_16, a.py_12]}>
-        <DmView
-          onPress={onGoBack}
-          style={[styles.iconWrap, a.items_center, a.justify_center]}
-        >
-          <ChevronLeftIcon
-            color={colors.red}
-            style={isAr ? { transform: [{ rotate: "180deg" }] } : undefined}
-          />
-        </DmView>
-        <DmView style={[a.flex_1, a.items_center]}>
-          <Text size={16} weight="semibold" leading="legacy">
-            {t("add_new_address")}
-          </Text>
-        </DmView>
-        <DmView style={styles.box} />
-      </DmView>
-      <Divider color={colors.grey19} />
+      <ScreenHeader title={t("add_new_address")} onBack={onGoBack} />
 
       {/*
         KeyboardAwareScrollView, not a plain ScrollView, and flexGrow is exactly
@@ -125,112 +103,68 @@ const AddNewAddressScreen: React.FC<Props> = ({ route, navigation }) => {
       <AppKeyboardAwareScrollView
         contentContainerStyle={{
           flexGrow: 1,
-          paddingHorizontal: 24,
-          paddingTop: 24,
+          paddingHorizontal: GUTTER,
+          paddingTop: 20,
         }}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
         {/* Place Nick Name */}
-        <DmView style={a.mb_20}>
-          <DmView style={a.flex_row}>
-            <Text size={11} weight="bold" leading="legacy" style={a.mb_6}>
-              {t("place_nick_name")}
-            </Text>
-          </DmView>
-          <TextInput
-            value={nickname}
-            onChangeText={setNickname}
-            placeholder={t("place_nick_name_placeholder")}
-            placeholderTextColor={colors.grey15}
-            style={[
-              styles.input,
-              a.pb_8,
-              takeFontStyles("font-custom400 leading-[20px]", i18n.language),
-              {
-                textAlign: isAr ? "right" : "left",
-                writingDirection: isAr ? "rtl" : "ltr",
-              },
-            ]}
-          />
-        </DmView>
+        <DmInput
+          value={nickname}
+          onChangeText={setNickname}
+          placeholder={t("place_nick_name")}
+          staticPlaceholder={t("place_nick_name_placeholder")}
+          placeholderTextColor={color.text.placeholder}
+          isTextAnimAlways
+          maxLength={MAX_LENGTH}
+          autoCapitalize="sentences"
+          containerStyle={a.mb_10}
+        />
 
         {/* Address */}
-        <DmView style={a.mb_20}>
-          <DmView style={a.flex_row}>
-            <Text size={11} weight="bold" leading="legacy" style={a.mb_6}>
-              {t("address")}
-            </Text>
-          </DmView>
-          <TextInput
-            value={address}
-            onChangeText={setAddress}
-            placeholder={t("address_placeholder")}
-            placeholderTextColor={colors.grey15}
-            style={[
-              styles.input,
-              a.pb_8,
-              takeFontStyles("font-custom400 leading-[20px]", i18n.language),
-              {
-                textAlign: isAr ? "right" : "left",
-                writingDirection: isAr ? "rtl" : "ltr",
-              },
-            ]}
-          />
-        </DmView>
+        <DmInput
+          value={address}
+          onChangeText={setAddress}
+          placeholder={t("address")}
+          staticPlaceholder={t("address_placeholder")}
+          placeholderTextColor={color.text.placeholder}
+          isTextAnimAlways
+          maxLength={MAX_LENGTH}
+          autoCapitalize="sentences"
+          containerStyle={a.mb_10}
+        />
 
         {/* City */}
-        <DmView style={a.mb_20}>
-          <DmView style={a.flex_row}>
-            <Text size={11} weight="bold" leading="legacy" style={a.mb_6}>
-              {t("city")}
-            </Text>
-          </DmView>
-          <TextInput
-            value={city}
-            onChangeText={setCity}
-            placeholder={t("city_placeholder")}
-            placeholderTextColor={colors.grey15}
-            style={[
-              styles.input,
-              a.pb_8,
-              takeFontStyles("font-custom400 leading-[20px]", i18n.language),
-              {
-                textAlign: isAr ? "right" : "left",
-                writingDirection: isAr ? "rtl" : "ltr",
-              },
-            ]}
-          />
-        </DmView>
+        <DmInput
+          value={city}
+          onChangeText={setCity}
+          placeholder={t("city")}
+          staticPlaceholder={t("city_placeholder")}
+          placeholderTextColor={color.text.placeholder}
+          isTextAnimAlways
+          maxLength={MAX_LENGTH}
+          autoCapitalize="sentences"
+          containerStyle={a.mb_10}
+        />
 
         {/* Governorate */}
-        <DmView style={a.mb_20}>
-          <DmView style={a.flex_row}>
-            <Text size={11} weight="bold" leading="legacy" style={a.mb_6}>
-              {t("governorate")}
-            </Text>
-          </DmView>
-          <TextInput
-            value={governorate}
-            onChangeText={setGovernorate}
-            placeholder={t("governorate")}
-            placeholderTextColor={colors.grey15}
-            style={[
-              styles.input,
-              a.pb_8,
-              takeFontStyles("font-custom400 leading-[20px]", i18n.language),
-              {
-                textAlign: isAr ? "right" : "left",
-                writingDirection: isAr ? "rtl" : "ltr",
-              },
-            ]}
-          />
-        </DmView>
+        <DmInput
+          value={governorate}
+          onChangeText={setGovernorate}
+          placeholder={t("governorate")}
+          staticPlaceholder={t("governorate")}
+          placeholderTextColor={color.text.placeholder}
+          isTextAnimAlways
+          maxLength={MAX_LENGTH}
+          autoCapitalize="sentences"
+          containerStyle={a.mb_20}
+        />
 
         {/* Place Type */}
         <DmView style={a.mb_20}>
           <DmView style={a.flex_row}>
-            <Text size={11} weight="bold" leading="legacy" style={a.mb_6}>
+            <Text size={11} weight="bold" leading="tight" style={a.mb_6}>
               {t("place_type")}
             </Text>
           </DmView>
@@ -244,9 +178,8 @@ const AddNewAddressScreen: React.FC<Props> = ({ route, navigation }) => {
                     a.mr_10,
                     a.mb_8,
                     a.px_16,
-                    a.py_8,
+                    a.py_10,
                     styles.container,
-                    a.border_1,
                     isSelected
                       ? styles.containerSelected
                       : styles.containerNotSelected,
@@ -256,8 +189,8 @@ const AddNewAddressScreen: React.FC<Props> = ({ route, navigation }) => {
                   <Text
                     size={13}
                     weight="medium"
-                    leading="legacy"
-                    color={isSelected ? "inverse" : "primary"}
+                    leading="loose"
+                    color={isSelected ? "primary" : "secondary"}
                   >
                     {isAr ? pt.labelAr : pt.labelEn}
                   </Text>
@@ -269,21 +202,14 @@ const AddNewAddressScreen: React.FC<Props> = ({ route, navigation }) => {
 
         {/* Spacer + Add Address Button */}
         <DmView style={a.flex_1} />
-        <DmView style={[a.px_16, a.pb_40]}>
+        {/* Pinned: it ends at the bottom inset (the bottom-inset standard). */}
+        <DmView style={{ paddingBottom: bottom.footer }}>
           <Button
             onPress={handleAddAddress}
-            size="sm"
+            size="lg"
+            shape="r5"
             label="sm"
             labelWeight="semibold"
-            labelLeading={px(21)}
-            disabledLook={
-              isFilled
-                ? isLoading
-                  ? undefined
-                  : disabledLookSubtleInverse
-                : disabledLookSubtleInverse
-            }
-            loadingSurface={isFilled ? "brand" : undefined}
             style={a.w_full}
             title={t("add_address")}
             disabled={!isFilled}

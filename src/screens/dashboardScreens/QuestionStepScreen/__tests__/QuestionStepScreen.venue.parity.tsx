@@ -88,7 +88,6 @@ describe.each(PARITY_MATRIX)(
         ...screenState("data"),
         lang: env.language,
         platform: env.platform,
-        navigation: "none",
         props,
       } as RenderScreenOptions)
     type Session = Awaited<ReturnType<typeof open>>

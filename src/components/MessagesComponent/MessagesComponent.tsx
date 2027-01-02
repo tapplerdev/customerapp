@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useRef } from "react"
-import { Animated, Dimensions, I18nManager } from "react-native"
+import { Animated, I18nManager } from "react-native"
 import { DmView } from "@tappler/shared/src/components/UI"
 import { useTranslation } from "react-i18next"
 import { Swipeable } from "react-native-gesture-handler"
@@ -8,16 +8,15 @@ import { format, isToday, isYesterday } from "date-fns"
 
 import { ChatPreviewType } from "types/chat"
 
-import LocationIcon from "assets/icons/location-red.svg"
+import LocationIcon from "@tappler/shared/src/assets/icons/location-red.svg"
 import DocumentIcon from "assets/icons/my-documents.svg"
 import { parseOfferUpdate } from "components/OfferUpdateCard/OfferUpdateCard"
 import { formatMoney } from "@tappler/shared/src/helpers/money"
 import { formatDay, localizeDateString } from "helpers/digits"
 
-import styles from "./styles"
-import { Text, a } from "@tappler/shared/src/ds"
-
-const SCREEN_WIDTH = Dimensions.get("window").width
+import styles, { AVATAR_SIZE } from "./styles"
+import InitialsTile from "components/InitialsTile/InitialsTile"
+import { Divider, Text, a, color, useLayout } from "@tappler/shared/src/ds"
 
 interface Props {
   item: ChatPreviewType
@@ -28,6 +27,7 @@ interface Props {
 const MessagesComponent: React.FC<Props> = React.memo(
   ({ item, onPress, onArchive }) => {
     const { t, i18n } = useTranslation()
+    const { width } = useLayout()
     const isAr = i18n.language === "ar"
     const swipeableRef = useRef<Swipeable>(null)
     const heightAnim = useRef(new Animated.Value(1)).current
@@ -54,6 +54,7 @@ const MessagesComponent: React.FC<Props> = React.memo(
     const hasLocation = !!lastMsg?.location
     const hasImages = imageFiles.length > 0
     const hasDocs = docFiles.length > 0
+    const isUnread = notReadMessages > 0
 
     const formatTime = useCallback(
       (dateStr?: string) => {
@@ -73,7 +74,7 @@ const MessagesComponent: React.FC<Props> = React.memo(
 
     const handleArchive = useCallback(() => {
       swipeableRef.current?.close()
-      const direction = I18nManager.isRTL ? SCREEN_WIDTH : -SCREEN_WIDTH
+      const direction = I18nManager.isRTL ? width : -width
       Animated.timing(translateAnim, {
         toValue: direction,
         duration: 250,
@@ -87,19 +88,14 @@ const MessagesComponent: React.FC<Props> = React.memo(
           onArchive?.(chat.id)
         })
       })
-    }, [chat.id, onArchive, translateAnim, heightAnim])
+    }, [chat.id, onArchive, translateAnim, heightAnim, width])
 
     const renderArchiveAction = () => (
       <DmView
         onPress={handleArchive}
-        style={[
-          styles.container,
-          a.justify_center,
-          a.items_center,
-          styles.archiveAction,
-        ]}
+        style={[styles.container, a.justify_center, a.items_center, { width }]}
       >
-        <Text size={13} weight="semibold" leading="legacy" color="inverse">
+        <Text size={13} weight="semibold" leading="loose" color="inverse">
           {t("archive")}
         </Text>
       </DmView>
@@ -107,86 +103,56 @@ const MessagesComponent: React.FC<Props> = React.memo(
 
     const content = (
       <DmView onPress={onPress} style={styles.box}>
-        <DmView style={[styles.boxWrap, a.pt_10]}>
-          <DmView style={[a.flex_row, a.items_start]}>
+        <DmView style={[a.px_16, a.py_12]}>
+          <DmView style={[a.flex_row, a.items_center]}>
             {/* Avatar */}
             {proPhoto ? (
-              <DmView style={[styles.imageWrap, a.overflow_hidden, a.mr_10]}>
-                <FastImage
-                  source={{ uri: proPhoto }}
-                  style={styles.avatar}
-                  resizeMode={FastImage.resizeMode.cover}
-                />
-              </DmView>
+              <FastImage
+                source={{ uri: proPhoto }}
+                style={styles.avatar}
+                resizeMode={FastImage.resizeMode.cover}
+              />
             ) : (
-              <DmView
-                style={[
-                  styles.textWrap,
-                  a.items_center,
-                  a.justify_center,
-                  a.mr_10,
-                ]}
-              >
+              <InitialsTile
+                name={proName}
+                tintSeed={chat.pro?.id}
+                size={AVATAR_SIZE}
+                corner={AVATAR_SIZE / 2}
+              />
+            )}
+            <DmView style={[a.flex_1, styles.body]}>
+              {/* Name + time */}
+              <DmView style={[a.flex_row, a.items_center]}>
                 <Text
                   size={16}
-                  weight="semibold"
-                  leading="legacy"
-                  color="inverse"
-                >
-                  {proName.charAt(0)}
-                </Text>
-              </DmView>
-            )}
-            <DmView style={a.flex_1}>
-              {/* Name + time */}
-              <DmView style={[a.flex_row, a.items_center, a.justify_between]}>
-                <Text
-                  size={15}
-                  weight="semibold"
-                  leading="legacy"
+                  weight={isUnread ? "semibold" : "medium"}
+                  leading="tight"
                   style={a.flex_1}
                   numberOfLines={1}
                 >
                   {proName}
                 </Text>
                 <Text
-                  size={11}
-                  leading="legacy"
-                  color="tertiary"
-                  style={styles.text}
+                  size={12}
+                  weight={isUnread ? "semibold" : "regular"}
+                  leading="tight"
+                  color={isUnread ? "brand" : "tertiary"}
+                  style={styles.time}
                 >
                   {formatTime(lastMessage?.createdAt || chat.createdAt)}
                 </Text>
               </DmView>
-              {/* Service name + unread badge */}
-              <DmView
-                style={[a.flex_row, a.items_center, a.justify_between, a.mt_2]}
+              {/* Service name */}
+              <Text
+                size={13}
+                leading="tight"
+                color="secondary"
+                style={a.mt_4}
+                numberOfLines={1}
               >
-                <Text
-                  size={13}
-                  weight="medium"
-                  leading="legacy"
-                  style={a.flex_1}
-                  numberOfLines={1}
-                >
-                  {serviceName}
-                </Text>
-                {notReadMessages > 0 && (
-                  <DmView
-                    style={[styles.textWrap2, a.items_center, a.justify_center]}
-                  >
-                    <Text
-                      size={13}
-                      weight="bold"
-                      leading="legacy"
-                      color="inverse"
-                    >
-                      {notReadMessages > 99 ? "99+" : notReadMessages}
-                    </Text>
-                  </DmView>
-                )}
-              </DmView>
-              {/* Last message preview with media indicators */}
+                {serviceName}
+              </Text>
+              {/* Last message preview with media indicators + unread badge */}
               <DmView style={[a.mt_4, a.flex_row, a.items_center]}>
                 {hasImages && (
                   <DmView style={[a.flex_row, a.items_center, a.mr_4]}>
@@ -206,18 +172,23 @@ const MessagesComponent: React.FC<Props> = React.memo(
                 )}
                 {!lastMsg?.text && hasLocation && (
                   <DmView style={styles.iconWrap}>
-                    <LocationIcon width={10} height={13} fill="#000" />
+                    <LocationIcon width={10} height={13} />
                   </DmView>
                 )}
                 {!lastMsg?.text && hasDocs && !hasImages && (
                   <DmView style={styles.iconWrap}>
-                    <DocumentIcon width={10} height={13} fill="#000" />
+                    <DocumentIcon
+                      width={10}
+                      height={13}
+                      fill={color.text.primary}
+                    />
                   </DmView>
                 )}
                 <Text
-                  size={11}
-                  leading="legacy"
-                  color="tertiary"
+                  size={13}
+                  weight={isUnread ? "medium" : "regular"}
+                  leading="tight"
+                  color={isUnread ? "primary" : "secondary"}
                   style={a.flex_1}
                   numberOfLines={1}
                 >
@@ -250,20 +221,34 @@ const MessagesComponent: React.FC<Props> = React.memo(
                           : ""}
                   {!lastMsg && (
                     <Text
-                      size={11}
-                      leading="legacy"
-                      color="tertiary"
+                      size={13}
+                      leading="tight"
+                      color="secondary"
                       style={styles.italic}
                     >
                       {t("waiting_for_pro_response")}
                     </Text>
                   )}
                 </Text>
+                {isUnread && (
+                  <DmView
+                    style={[styles.count, a.items_center, a.justify_center]}
+                  >
+                    <Text
+                      size={11}
+                      weight="bold"
+                      leading="tight"
+                      color="inverse"
+                    >
+                      {notReadMessages > 99 ? "99+" : notReadMessages}
+                    </Text>
+                  </DmView>
+                )}
               </DmView>
             </DmView>
           </DmView>
         </DmView>
-        <DmView style={[styles.box2, a.border_b_1]} />
+        <Divider color={color.border.strong} style={styles.divider} />
       </DmView>
     )
 

@@ -35,7 +35,7 @@ import {
  * load draws the same tree, so it has no row), the kit's job with one pro to
  * review, three (a photo, a company's, none) beside a reviewed one and one
  * only selected, and nothing left to review. Presses: each pro opens the
- * review form with its own id, the X goes back.
+ * review form with its own id, the back arrow goes back.
  *
  * A food order is reviewable once it is delivered and not before: the daily
  * reminder and an old push can open this screen for an order that has not
@@ -180,12 +180,12 @@ describe("ReviewProSelectionScreen: presses", () => {
   )
 
   it.each(PARITY_MATRIX)(
-    "the X goes back [$language $platform]",
+    "the back arrow goes back [$language $platform]",
     async (env) => {
       const session = await openScreen(load, options({ state: "x" }, env))
       try {
         await session.act(() => {
-          pressIcon(session.root, { icon: "svg:close" })
+          pressIcon(session.root, { icon: "svg:chevron-left" })
         })
         expect(session.navigation.actions.map((action) => action.type)).toEqual(
           ["GO_BACK"]

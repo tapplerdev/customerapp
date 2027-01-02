@@ -8,9 +8,12 @@ export default StyleSheet.create({
   safeArea: {
     backgroundColor: colors.white,
   },
+  titleRow: {
+    minHeight: 56,
+  },
   row: {
-    paddingLeft: 15,
-    paddingRight: 15,
+    paddingLeft: 16,
+    paddingRight: 16,
     borderTopColor: colors.grey4,
     borderRightColor: colors.grey4,
     borderBottomColor: colors.grey4,
@@ -22,9 +25,7 @@ export default StyleSheet.create({
 })
 
 export const messagesSkeletonStyles = StyleSheet.create({
-  boxWrap: {
-    paddingLeft: 15,
-    paddingRight: 15,
-    paddingBottom: 13,
+  body: {
+    marginStart: 12,
   },
 })

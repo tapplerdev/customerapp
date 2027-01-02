@@ -19,11 +19,11 @@ export default StyleSheet.create({
     marginStart: 6,
   },
   text: {
-    marginTop: 3,
+    marginTop: 4,
   },
   totalWrap: {
-    paddingTop: 5,
-    paddingBottom: 5,
+    paddingTop: 6,
+    paddingBottom: 6,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     borderBottomRightRadius: 20,

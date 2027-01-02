@@ -32,13 +32,18 @@ const BlockedChatNote: React.FC<Props> = ({ name }) => {
     <Animated.View
       entering={BLOCK_ENTERING}
       exiting={BLOCK_EXITING}
-      style={[a.items_center, a.py_8]}
+      style={[a.items_center, a.px_20, a.py_8]}
     >
       <DmView
         style={[a.flex_row, a.items_center, a.px_12, a.py_6, styles.pill]}
       >
         <BlockIcon width={12} height={12} fill={color.text.secondary} />
-        <Text size={12} color="secondary" style={a.ml_6}>
+        <Text
+          size={12}
+          leading="tight"
+          color="secondary"
+          style={[a.ml_6, styles.name]}
+        >
           {t("you_blocked_name", { name })}
         </Text>
       </DmView>

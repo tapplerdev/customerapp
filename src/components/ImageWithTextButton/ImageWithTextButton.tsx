@@ -1,7 +1,7 @@
 import React from "react"
 import type { StyleProp, ViewStyle } from "react-native"
 import { DmView } from "@tappler/shared/src/components/UI"
-import { type NoShorthands } from "@tappler/shared/src/ds"
+import { type NoShorthands, color } from "@tappler/shared/src/ds"
 import SvgUriContainer from "components/SvgUriContainer/SvgUriContainer"
 import styles from "./styles"
 
@@ -29,7 +29,7 @@ const ImageWithTextButton: React.FC<ImageWithTextButtonProps> = ({
         style={[
           isSelected ? styles.boxSelected : styles.boxNotSelected,
           styles.borderBase,
-          { borderColor: isSelected ? "#CC0000" : "#D9D9D9" },
+          { borderColor: isSelected ? color.brand.primary : "#D9D9D9" },
         ]}
       >
         {imageUrl ? (

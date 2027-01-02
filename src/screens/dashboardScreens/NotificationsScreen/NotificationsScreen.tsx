@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react"
-import { ActivityIndicator, RefreshControl } from "react-native"
+import { RefreshControl } from "react-native"
 import Animated, { FadeIn } from "react-native-reanimated"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { useTranslation } from "react-i18next"
@@ -17,11 +17,15 @@ import {
 import { NotificationsItemType } from "types/notification"
 import { RootStackScreenProps } from "navigation/types"
 
-import ChevronLeftIcon from "assets/icons/chevron-left.svg"
 import NotificationItem from "./components/NotificationItem"
 import NotificationsSkeleton from "./NotificationsSkeleton"
 import { AppFlatList } from "components/scroll"
-import { Divider, Text, a } from "@tappler/shared/src/ds"
+import { LoadingDots, Text, a } from "@tappler/shared/src/ds"
+import {
+  ScreenHeader,
+  ScreenHeaderAction,
+} from "@tappler/shared/src/ds/ScreenHeader"
+import { useBottomSpace } from "@tappler/shared/src/hooks/useBottomSpace"
 import styles from "./styles"
 
 const PER_PAGE = 20
@@ -32,8 +36,8 @@ const EXCLUDE_PREFIX = "system.messages"
 type Props = RootStackScreenProps<"NotificationsScreen">
 
 const NotificationsScreen: React.FC<Props> = ({ navigation }) => {
-  const { t, i18n } = useTranslation()
-  const isAr = i18n.language === "ar"
+  const { t } = useTranslation()
+  const bottom = useBottomSpace()
   const isFocused = useIsFocused()
 
   const { data, refetch, isLoading, isFetching } = useGetNotificationsQuery({
@@ -145,30 +149,28 @@ const NotificationsScreen: React.FC<Props> = ({ navigation }) => {
   const renderFooter = useCallback(() => {
     if (!isLoadingMore) return null
     return (
-      <DmView style={a.py_20}>
-        <ActivityIndicator size="small" color={colors.red} />
+      <DmView
+        accessible
+        accessibilityRole="progressbar"
+        style={[a.mt_12, a.items_center]}
+      >
+        <LoadingDots color="brand" />
       </DmView>
     )
   }, [isLoadingMore])
 
   const renderEmpty = useCallback(
     () => (
-      <DmView style={[a.flex_1, a.items_center, a.justify_center, a.px_40]}>
-        <Text
-          size={16}
-          weight="semibold"
-          leading="legacy"
-          color="tertiary"
-          align="center"
-        >
+      <DmView style={[a.flex_1, a.items_center, a.justify_center, a.px_24]}>
+        <Text size={14} weight="bold" align="center">
           {t("no_notifications_yet")}
         </Text>
         <Text
-          size={12}
-          leading="legacy"
-          color="tertiary"
+          size={13}
+          leading="normal"
+          color="secondary"
           align="center"
-          style={a.mt_8}
+          style={a.mt_6}
         >
           {t("no_notifications_yet_descr")}
         </Text>
@@ -179,54 +181,22 @@ const NotificationsScreen: React.FC<Props> = ({ navigation }) => {
 
   return (
     <SafeAreaView edges={["top"]} style={[a.flex_1, styles.safeArea]}>
-      {/* Header — title absolutely centered so the uneven side slots
-          (chevron vs "mark all read") can't shift it */}
-      <DmView
-        style={[
-          a.flex_row,
-          a.items_center,
-          a.justify_between,
-          a.px_16,
-          a.py_12,
-        ]}
-      >
-        <DmView
-          onPress={() => navigation.goBack()}
-          style={[styles.iconWrap, a.items_center, a.justify_center]}
-        >
-          <ChevronLeftIcon
-            color={colors.red}
-            style={isAr ? { transform: [{ rotate: "180deg" }] } : undefined}
-          />
-        </DmView>
-        <DmView
-          style={[a.absolute, styles.notificationsWrap, a.items_center]}
-          pointerEvents="none"
-        >
-          <Text size={16} weight="semibold" leading="legacy">
-            {t("notifications")}
-          </Text>
-        </DmView>
-        {unreadCount > 0 ? (
-          <DmView
-            onPress={handleMarkAll}
-            style={[a.py_4, styles.markAllReadWrap]}
-          >
-            <Text
-              size={11}
-              weight="semibold"
-              leading="legacy"
-              color="brand"
-              style={{ opacity: isMarkingAll ? 0.4 : 1 }}
+      <ScreenHeader
+        title={t("notifications")}
+        right={
+          unreadCount > 0 ? (
+            <ScreenHeaderAction
+              onPress={handleMarkAll}
+              label={t("mark_all_read")}
+              disabled={isMarkingAll}
             >
-              {t("mark_all_read")}
-            </Text>
-          </DmView>
-        ) : (
-          <Divider color={colors.grey19} />
-        )}
-      </DmView>
-      <Divider color={colors.grey19} />
+              <Text size={13} weight="semibold" leading="tight" color="brand">
+                {t("mark_all_read")}
+              </Text>
+            </ScreenHeaderAction>
+          ) : undefined
+        }
+      />
 
       {isLoading ? (
         <NotificationsSkeleton />
@@ -245,14 +215,9 @@ const NotificationsScreen: React.FC<Props> = ({ navigation }) => {
             contentContainerStyle={
               allNotifications.length === 0
                 ? { flex: 1 }
-                : { paddingBottom: 20 }
+                : { paddingBottom: bottom.scrollEnd }
             }
             showsVerticalScrollIndicator={false}
-            // Opts back OUT of the app-wide alwaysBounceVertical:false default
-            // (components/scroll). Pull-to-refresh works by pulling PAST the
-            // top, so with the bounce suppressed an empty or near-empty notification list
-            // would have nothing to pull and no way to refresh at all.
-            alwaysBounceVertical
             refreshControl={
               <RefreshControl
                 refreshing={isPullRefreshing}

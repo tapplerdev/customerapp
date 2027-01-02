@@ -14,7 +14,8 @@ import BusinessIcon from "assets/icons/business.svg"
 import MailIcon from "assets/icons/mail.svg"
 
 import styles from "./styles"
-import { Text, Button, a, px } from "@tappler/shared/src/ds"
+import { Text, a, px } from "@tappler/shared/src/ds"
+import PairButton from "@tappler/shared/src/components/ModalButtons/PairButton"
 import RatingSummary from "@tappler/shared/src/components/RatingSummary"
 import OffersBox from "@tappler/shared/src/components/OffersBox"
 import { useFailedIcons } from "@tappler/shared/src/hooks/useFailedIcons"
@@ -133,7 +134,7 @@ const ProCardBase: React.FC<ProCardBaseProps> = ({
 
         {/* Info */}
         <DmView style={[a.flex_1, a.ml_10]}>
-          <Text size={14} weight="bold" leading="tight">
+          <Text size={14} weight="semibold" leading="tight">
             {displayName}
           </Text>
 
@@ -188,11 +189,12 @@ const ProCardBase: React.FC<ProCardBaseProps> = ({
                     { borderColor: colors.red },
                   ]}
                 >
-                  <Text size={12} weight="medium" leading="legacy">
+                  {/* The pill's radius rounds a 15 line in both languages. */}
+                  <Text size={12} weight="medium" leading={{ fixed: px(15) }}>
                     {t("offer_amount")}
                   </Text>
                 </DmView>
-                <Text size={14} weight="bold" leading="legacy">
+                <Text size={14} weight="bold" leading="loose">
                   {offerAmount
                     ? `${formatMoney(offerAmount)} ${t("EGP")}`
                     : t("no_offer_yet")}
@@ -213,7 +215,7 @@ const ProCardBase: React.FC<ProCardBaseProps> = ({
                     <Text
                       size={9}
                       weight="bold"
-                      leading="legacy"
+                      leading="tight"
                       color="inverse"
                     >
                       {unreadCount}
@@ -273,7 +275,7 @@ const ProCardBase: React.FC<ProCardBaseProps> = ({
                   <Text
                     size={10}
                     weight="semibold"
-                    leading="legacy"
+                    leading="normal"
                     color="tertiary"
                   >
                     {isAr
@@ -304,34 +306,20 @@ const ProCardBase: React.FC<ProCardBaseProps> = ({
         )}
       </OffersBox>
 
-      {/* SELECT ME / PASS buttons */}
+      {/* Select me / Pass buttons */}
       {showSelectPassButtons && !isRejected && (
-        <DmView style={[a.mt_12, a.flex_row, a.items_center]}>
-          <DmView style={[a.flex_1, a.mr_8, styles.buttonShadow]}>
-            <Button
-              title={t("select_me").toUpperCase()}
-              onPress={onSelect}
-              size={px(38)}
-              shape="r10"
-              variant="bordered"
-              label={12}
-              labelWeight="semibold"
-              labelLeading="legacy"
-              labelColor="primary"
-            />
-          </DmView>
-          <DmView style={[a.flex_1, styles.buttonShadow]}>
-            <Button
-              title={t("pass").toUpperCase()}
-              onPress={onPass}
-              size={px(38)}
-              shape="r10"
-              variant="bordered"
-              label={12}
-              labelWeight="semibold"
-              labelLeading="legacy"
-            />
-          </DmView>
+        <DmView style={[a.mt_12, a.flex_row, styles.selectPassRow]}>
+          <PairButton
+            title={t("select_me")}
+            onPress={onSelect}
+            style={a.flex_1}
+          />
+          <PairButton
+            title={t("pass")}
+            onPress={onPass}
+            variant="white"
+            style={a.flex_1}
+          />
         </DmView>
       )}
 
@@ -341,7 +329,7 @@ const ProCardBase: React.FC<ProCardBaseProps> = ({
           <Text
             size={11}
             weight="medium"
-            leading="legacy"
+            leading="tight"
             color="tertiary"
             style={styles.italic}
           >

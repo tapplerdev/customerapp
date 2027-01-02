@@ -5,9 +5,8 @@ import { useTranslation } from "react-i18next"
 import { DmView } from "@tappler/shared/src/components/UI"
 import { localizeDateString } from "helpers/digits"
 import { NotificationsItemType } from "types/notification"
-import { Divider, Text, a } from "@tappler/shared/src/ds"
+import { Text, a } from "@tappler/shared/src/ds"
 import styles from "./styles"
-import colors from "@tappler/shared/src/styles/colors"
 
 interface Props {
   item: NotificationsItemType
@@ -15,7 +14,7 @@ interface Props {
 }
 
 // Mirrors proapp's NotificationsComponent: date / title / body rows,
-// bold while unread, regular once read.
+// bold while unread.
 const NotificationItem: React.FC<Props> = ({ item, onPress }) => {
   const { t, i18n } = useTranslation()
   const isAr = i18n.language === "ar"
@@ -30,31 +29,31 @@ const NotificationItem: React.FC<Props> = ({ item, onPress }) => {
   }
 
   return (
-    <DmView onPress={() => onPress(item)}>
-      <DmView style={[a.px_16, a.py_18]}>
-        <Text size={12} weight={isUnread ? "bold" : "regular"} leading="tight">
-          {formatDate(item.createdAt)}
-        </Text>
-        <Text
-          size={13}
-          weight={isUnread ? "bold" : "regular"}
-          leading="tight"
-          style={styles.text}
-          numberOfLines={1}
-        >
-          {item.title}
-        </Text>
-        <Text
-          size={12}
-          weight={isUnread ? "bold" : "regular"}
-          leading="tight"
-          style={styles.text}
-          numberOfLines={1}
-        >
-          {item.body}
-        </Text>
-      </DmView>
-      <Divider color={colors.grey19} />
+    <DmView
+      onPress={() => onPress(item)}
+      style={[a.px_16, a.py_22, a.border_b_1, styles.container]}
+    >
+      <Text size={12} weight={isUnread ? "bold" : "regular"} leading="tight">
+        {formatDate(item.createdAt)}
+      </Text>
+      <Text
+        size={13}
+        weight={isUnread ? "bold" : "semibold"}
+        leading="tight"
+        style={styles.text}
+        numberOfLines={1}
+      >
+        {item.title}
+      </Text>
+      <Text
+        size={12}
+        weight={isUnread ? "bold" : "regular"}
+        leading="tight"
+        style={styles.text}
+        numberOfLines={1}
+      >
+        {item.body}
+      </Text>
     </DmView>
   )
 }

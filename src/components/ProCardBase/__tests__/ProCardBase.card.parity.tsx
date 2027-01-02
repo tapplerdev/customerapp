@@ -373,12 +373,12 @@ if (harvesting()) {
       })
       try {
         await session.act(() => {
-          pressTitled(session.root, copy(env, "select_me").toUpperCase())
+          pressTitled(session.root, copy(env, "select_me"))
         })
         expect(onSelect).toHaveBeenCalledTimes(1)
         expect(onPass).not.toHaveBeenCalled()
         await session.act(() => {
-          pressTitled(session.root, copy(env, "pass").toUpperCase())
+          pressTitled(session.root, copy(env, "pass"))
         })
         expect(onPass).toHaveBeenCalledTimes(1)
         expect(onSelect).toHaveBeenCalledTimes(1)

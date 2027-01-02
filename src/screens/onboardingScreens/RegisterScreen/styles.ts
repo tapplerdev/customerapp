@@ -1,4 +1,5 @@
 import { StyleSheet } from "react-native"
+import { GUTTER } from "@tappler/shared/src/ds"
 import colors from "@tappler/shared/src/styles/colors"
 
 export default StyleSheet.create({
@@ -6,40 +7,12 @@ export default StyleSheet.create({
   safeArea: {
     backgroundColor: colors.white,
   },
-  iconWrap: {
-    width: 32,
-    height: 32,
-  },
-  box: {
-    width: 32,
-  },
   box3: {
-    paddingLeft: 19,
-    paddingRight: 19,
-  },
-  box6: {
-    width: 22,
-    height: 22,
-    borderTopLeftRadius: 9999,
-    borderTopRightRadius: 9999,
-    borderBottomRightRadius: 9999,
-    borderBottomLeftRadius: 9999,
-    borderTopColor: colors.grey1,
-    borderRightColor: colors.grey1,
-    borderBottomColor: colors.grey1,
-    borderLeftColor: colors.grey1,
-  },
-  box7: {
-    width: 12,
-    height: 12,
-    borderTopLeftRadius: 9999,
-    borderTopRightRadius: 9999,
-    borderBottomRightRadius: 9999,
-    borderBottomLeftRadius: 9999,
-    backgroundColor: colors.red,
+    paddingLeft: GUTTER,
+    paddingRight: GUTTER,
   },
   buttonWrap: {
-    paddingLeft: 53,
-    paddingRight: 53,
+    paddingLeft: 34,
+    paddingRight: 34,
   },
 })

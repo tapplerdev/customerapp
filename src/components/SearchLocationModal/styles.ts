@@ -10,21 +10,13 @@ export default StyleSheet.create({
   list: {
     backgroundColor: colors.white,
   },
-  row: {
-    backgroundColor: colors.white,
-    borderTopLeftRadius: 9999,
-    borderTopRightRadius: 9999,
-    borderBottomRightRadius: 9999,
-    borderBottomLeftRadius: 9999,
+  field: {
+    backgroundColor: colors.grey26,
+    borderTopLeftRadius: 22,
+    borderTopRightRadius: 22,
+    borderBottomRightRadius: 22,
+    borderBottomLeftRadius: 22,
     height: 44,
-  },
-  row2: {
-    backgroundColor: colors.white,
-    borderTopLeftRadius: 9999,
-    borderTopRightRadius: 9999,
-    borderBottomRightRadius: 9999,
-    borderBottomLeftRadius: 9999,
-    height: 40,
   },
   container: {
     borderBottomWidth: RULE_WEIGHT,

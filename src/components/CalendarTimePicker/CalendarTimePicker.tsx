@@ -185,11 +185,9 @@ const CalendarTimePicker: React.FC<Props> = ({
 
       {/* Time slots */}
       <DmView style={[a.mt_16, { paddingHorizontal: inset }]}>
-        <Text size={14} weight="semibold" leading="legacy" style={a.mb_10}>
+        <Text size={14} weight="semibold" leading="loose" style={a.mb_10}>
           {t("select_time")}
         </Text>
-        {/* NativeWind's gap-[8] drew -8 left and top on the row and 8 left and
-            top on each window; styles.gapRow / gapChild draw the same. */}
         <DmView style={[a.flex_row, a.flex_wrap, styles.gapRow]}>
           {TIME_SLOTS.map((slot, index) => {
             const isSelected = selectedSlotIndex === index
@@ -199,23 +197,21 @@ const CalendarTimePicker: React.FC<Props> = ({
               <DmView
                 key={index}
                 style={[
-                  a.px_14,
+                  a.px_16,
                   a.py_10,
                   styles.container,
-                  a.border_1,
                   isSelected
                     ? styles.containerSelected
                     : styles.containerNotSelected,
                   tooEarly ? { opacity: 0.35 } : undefined,
-                  styles.gapChild,
                 ]}
                 onPress={tooEarly ? undefined : () => handleSlotPress(index)}
               >
                 <Text
-                  size={12}
+                  size={13}
                   weight="medium"
-                  leading="legacy"
-                  color={isSelected ? "brand" : "primary"}
+                  leading="loose"
+                  color={isSelected ? "primary" : "secondary"}
                 >
                   {slot.label}
                 </Text>
@@ -228,10 +224,9 @@ const CalendarTimePicker: React.FC<Props> = ({
           <DmView
             style={[
               a.mt_16,
-              a.px_14,
-              a.py_12,
+              a.px_16,
+              a.py_10,
               styles.container,
-              a.border_1,
               isAnyTime
                 ? styles.containerSelected
                 : styles.containerNotSelected,
@@ -241,8 +236,8 @@ const CalendarTimePicker: React.FC<Props> = ({
             <Text
               size={13}
               weight="medium"
-              leading="legacy"
-              color={isAnyTime ? "brand" : "primary"}
+              leading="loose"
+              color={isAnyTime ? "primary" : "secondary"}
             >
               {t("any_time")}
             </Text>

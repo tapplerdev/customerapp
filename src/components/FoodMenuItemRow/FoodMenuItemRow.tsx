@@ -10,7 +10,7 @@ import { useTranslation } from "react-i18next"
 import colors from "@tappler/shared/src/styles/colors"
 import PlusIcon from "assets/icons/plus.svg"
 import TrashRedIcon from "assets/icons/trash-red.svg"
-import { Text, Button, a, px } from "@tappler/shared/src/ds"
+import { Text, Button, a, px, useLayout } from "@tappler/shared/src/ds"
 
 interface Props {
   item: FoodMenuItemType
@@ -33,6 +33,8 @@ const FoodMenuItemRow: React.FC<Props> = ({
   onQuickRemove,
 }) => {
   const { t } = useTranslation()
+  const { width } = useLayout()
+  const imageSize = width / 3.23
   const outOfStock = item.inStock === false
   const hasPrice = Number(item.price) > 0
 
@@ -101,10 +103,18 @@ const FoodMenuItemRow: React.FC<Props> = ({
             </DmView>
           </DmView>
         </DmView>
-        <DmView style={[styles.box, a.items_center, a.justify_end, styles.img]}>
+        <DmView
+          style={[
+            styles.box,
+            a.items_center,
+            a.justify_end,
+            styles.img,
+            { width: imageSize, height: imageSize },
+          ]}
+        >
           <CachedImage
             uri={item.photo || undefined}
-            style={styles.img}
+            style={[styles.img, { width: imageSize, height: imageSize }]}
             resizeMode="cover"
             withSkeleton
           />

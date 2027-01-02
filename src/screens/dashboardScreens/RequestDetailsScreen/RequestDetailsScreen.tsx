@@ -13,10 +13,11 @@ import {
 import { formatJobSchedule } from "helpers/jobSchedule"
 import { formatMoney } from "store/cart/slice"
 import { HIT_SLOP_DEFAULT } from "@tappler/shared/src/styles/helpersStyles"
+import { useBottomSpace } from "@tappler/shared/src/hooks/useBottomSpace"
 import colors from "@tappler/shared/src/styles/colors"
 import LoadingOverlay from "components/LoadingOverlay/LoadingOverlay"
 
-import CloseIcon from "assets/icons/close.svg"
+import CloseIcon from "@tappler/shared/src/assets/icons/close.svg"
 import { AppScrollView } from "components/scroll"
 import { Divider, Text, a, px } from "@tappler/shared/src/ds"
 import { venueName, venuePoint } from "utils/fixedLocation"
@@ -29,6 +30,7 @@ const RequestDetailsScreen: React.FC<Props> = ({ route, navigation }) => {
   const { jobId } = route.params
   const { t, i18n } = useTranslation()
   const isAr = i18n.language === "ar"
+  const bottom = useBottomSpace()
 
   const { data: job, isLoading } = useGetCustomerJobDetailsQuery(jobId)
 
@@ -154,7 +156,7 @@ const RequestDetailsScreen: React.FC<Props> = ({ route, navigation }) => {
   }
 
   return (
-    <SafeAreaView style={[a.flex_1, styles.safeArea]}>
+    <SafeAreaView edges={["top"]} style={[a.flex_1, styles.safeArea]}>
       {/* Header */}
       <DmView style={[a.flex_row, a.items_center, a.px_16, a.py_12]}>
         <DmView
@@ -165,10 +167,10 @@ const RequestDetailsScreen: React.FC<Props> = ({ route, navigation }) => {
           <CloseIcon width={14} height={14} fill={colors.red} />
         </DmView>
         <DmView style={[a.flex_1, a.items_center]}>
-          <Text size={16} weight="semibold" leading="legacy">
+          <Text size={16} weight="semibold" leading="tight">
             {categoryName}
           </Text>
-          <Text size={11} leading="legacy" color="tertiary">
+          <Text size={11} leading="tight" color="tertiary">
             {t("request_id")}: {jobId}
           </Text>
         </DmView>
@@ -176,7 +178,7 @@ const RequestDetailsScreen: React.FC<Props> = ({ route, navigation }) => {
       </DmView>
 
       <AppScrollView
-        contentContainerStyle={{ flexGrow: 1 }}
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: bottom.scrollEnd }}
         showsVerticalScrollIndicator={false}
       >
         {/* Pin on delivery, district outline on pickup — the same rule the

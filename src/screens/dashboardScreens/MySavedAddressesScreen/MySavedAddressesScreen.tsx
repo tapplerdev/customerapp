@@ -9,10 +9,11 @@ import { PickedAddressInfo, RootStackScreenProps } from "navigation/types"
 import { useGetCustomerMeQuery } from "services/api"
 import colors from "@tappler/shared/src/styles/colors"
 
-import ChevronLeftIcon from "assets/icons/chevron-left.svg"
 import ChevronRightIcon from "assets/icons/chevron-right.svg"
 import { AppScrollView } from "components/scroll"
 import { Divider, Text, a, px } from "@tappler/shared/src/ds"
+import { ScreenHeader } from "@tappler/shared/src/ds/ScreenHeader"
+import { useBottomSpace } from "@tappler/shared/src/hooks/useBottomSpace"
 import styles from "./styles"
 
 type Props = RootStackScreenProps<"MySavedAddressesScreen">
@@ -23,6 +24,7 @@ const MySavedAddressesScreen: React.FC<Props> = ({ route, navigation }) => {
   const selectionOpenerKey = route.params?.openerKey
   const { t, i18n } = useTranslation()
   const isAr = i18n.language === "ar"
+  const bottom = useBottomSpace()
 
   const { data: customerData } = useGetCustomerMeQuery()
   const savedAddresses = customerData?.addresses || []
@@ -57,34 +59,16 @@ const MySavedAddressesScreen: React.FC<Props> = ({ route, navigation }) => {
     navigation.navigate("PickAddressScreen", { openerKey: route.key })
   }, [navigation, route.key])
 
-  const onGoBack = useCallback(() => {
-    navigation.goBack()
-  }, [navigation])
-
   return (
     <SafeAreaView edges={["top"]} style={[a.flex_1, styles.safeArea]}>
-      {/* Header */}
-      <DmView style={[a.flex_row, a.items_center, a.px_16, a.py_12]}>
-        <DmView
-          onPress={onGoBack}
-          style={[styles.iconWrap, a.items_center, a.justify_center]}
-        >
-          <ChevronLeftIcon
-            color={colors.red}
-            style={isAr ? { transform: [{ rotate: "180deg" }] } : undefined}
-          />
-        </DmView>
-        <DmView style={[a.flex_1, a.items_center]}>
-          <Text size={16} weight="semibold" leading="legacy">
-            {t("my_saved_addresses")}
-          </Text>
-        </DmView>
-        <DmView style={styles.box} />
-      </DmView>
-      <Divider color={colors.grey19} />
+      <ScreenHeader title={t("my_saved_addresses")} />
 
       <AppScrollView
-        contentContainerStyle={{ paddingTop: 4, flexGrow: 1 }}
+        contentContainerStyle={{
+          paddingTop: 4,
+          flexGrow: 1,
+          paddingBottom: bottom.scrollEnd,
+        }}
         showsVerticalScrollIndicator={false}
       >
         {/* Saved Address Cards */}
@@ -125,7 +109,7 @@ const MySavedAddressesScreen: React.FC<Props> = ({ route, navigation }) => {
           >
             <DmView style={[a.flex_row, a.items_center, a.px_16, a.py_10]}>
               <DmView style={a.flex_1}>
-                <Text size={13} weight="bold" leading="legacy" style={a.mb_2}>
+                <Text size={13} weight="bold" leading="loose" style={a.mb_2}>
                   {item.name}
                 </Text>
                 <Text size={12} leading={px(18)}>
@@ -141,17 +125,21 @@ const MySavedAddressesScreen: React.FC<Props> = ({ route, navigation }) => {
               <DmView
                 style={isAr ? { transform: [{ rotate: "180deg" }] } : undefined}
               >
-                <ChevronRightIcon width={18} height={18} color={colors.red} />
+                <ChevronRightIcon
+                  width={18}
+                  height={18}
+                  color={colors.grey20}
+                />
               </DmView>
             </DmView>
-            <Divider color={colors.grey19} style={[{ marginStart: 16 }]} />
+            <Divider color={colors.grey19} style={{ marginEnd: 16 }} />
           </DmView>
         ))}
 
         {/* Empty state */}
         {savedAddresses.length === 0 && (
           <DmView style={[a.items_center, a.mt_40]}>
-            <Text size={13} leading="legacy" color="tertiary">
+            <Text size={13} leading="loose" color="tertiary">
               {t("no_saved_addresses")}
             </Text>
           </DmView>
@@ -165,13 +153,13 @@ const MySavedAddressesScreen: React.FC<Props> = ({ route, navigation }) => {
           <Text
             size={16}
             weight="bold"
-            leading="legacy"
+            leading="tight"
             color="brand"
             style={{ marginEnd: 6 }}
           >
             +
           </Text>
-          <Text size={13} weight="bold" leading="legacy">
+          <Text size={13} weight="bold" leading="loose">
             {t("add_new_address")}
           </Text>
         </DmView>

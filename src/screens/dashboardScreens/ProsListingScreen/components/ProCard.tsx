@@ -10,7 +10,7 @@ import { ProType } from "types/pro"
 import RateComponent from "components/RateComponent/RateComponent"
 import SvgUriContainer from "components/SvgUriContainer/SvgUriContainer"
 
-import LocationIcon from "assets/icons/location-red.svg"
+import LocationIcon from "@tappler/shared/src/assets/icons/location-red.svg"
 import DeliveryTruckIcon from "assets/icons/delivery-truck.svg"
 import PickupBagIcon from "assets/icons/pickup-bag.svg"
 import IndividualIcon from "assets/icons/individual.svg"
@@ -19,7 +19,7 @@ import MessagesRedIcon from "assets/icons/messages-red.svg"
 import ReplyIcon from "assets/icons/reply.svg"
 
 import styles from "./styles"
-import { Text, a } from "@tappler/shared/src/ds"
+import { Text, a, color } from "@tappler/shared/src/ds"
 import RatingSummary from "@tappler/shared/src/components/RatingSummary"
 import OffersBox from "@tappler/shared/src/components/OffersBox"
 import { useFailedIcons } from "@tappler/shared/src/hooks/useFailedIcons"
@@ -173,7 +173,7 @@ const ProCard: React.FC<Props> = ({
         {/* Info */}
         <DmView style={[a.flex_1, a.ml_10]}>
           {/* Name */}
-          <Text size={14} weight="bold" leading="tight">
+          <Text size={14} weight="semibold" leading="tight">
             {displayName}
           </Text>
 
@@ -328,7 +328,7 @@ const ProCard: React.FC<Props> = ({
                   <Text
                     size={10}
                     weight="semibold"
-                    leading="legacy"
+                    leading="normal"
                     color="tertiary"
                   >
                     {isAr
@@ -362,13 +362,7 @@ const ProCard: React.FC<Props> = ({
       {/* Buttons: Chat + Select */}
       <DmView style={[a.mt_12, a.flex_row, a.items_center]}>
         <DmView
-          style={[
-            styles.iconWrap,
-            a.items_center,
-            a.justify_center,
-            styles.buttonShadow,
-            { flex: 1 },
-          ]}
+          style={[styles.button, a.items_center, a.justify_center, { flex: 1 }]}
           onPress={() => onMessage?.(pro)}
         >
           <MessagesRedIcon width={18} height={18} />
@@ -377,15 +371,14 @@ const ProCard: React.FC<Props> = ({
           <DmView
             style={[
               a.ml_8,
-              styles.iconWrap,
+              styles.button,
               a.items_center,
               a.justify_center,
-              styles.buttonShadow,
               { flex: 2, borderColor: colors.red, backgroundColor: colors.red },
             ]}
             onPress={() => onViewMenu?.(pro)}
           >
-            <Text size={13} weight="semibold" leading="legacy" color="inverse">
+            <Text size={14} weight="semibold" leading="tight" color="inverse">
               {t("food_menu")}
             </Text>
           </DmView>
@@ -393,22 +386,21 @@ const ProCard: React.FC<Props> = ({
           <DmView
             style={[
               a.ml_8,
-              styles.iconWrap,
+              styles.button,
               a.items_center,
               a.justify_center,
-              styles.buttonShadow,
               {
                 flex: 2,
-                borderColor: isSelected ? colors.red : "#CC0000",
+                borderColor: color.brand.primary,
                 backgroundColor: isSelected ? colors.red : "#FFEBEBB2",
               },
             ]}
             onPress={() => onSelect(pro)}
           >
             <Text
-              size={13}
-              weight="medium"
-              leading="legacy"
+              size={14}
+              weight="semibold"
+              leading="tight"
               color={isSelected ? "inverse" : "primary"}
             >
               {isSelected ? t("selected") : t("select_me")}

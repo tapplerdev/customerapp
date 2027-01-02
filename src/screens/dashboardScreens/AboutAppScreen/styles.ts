@@ -5,11 +5,10 @@ export default StyleSheet.create({
   safeArea: {
     backgroundColor: colors.white,
   },
-  iconWrap: {
-    width: 32,
-    height: 32,
+  row: {
+    height: 50,
   },
-  box: {
-    width: 32,
+  separator: {
+    marginEnd: 16,
   },
 })

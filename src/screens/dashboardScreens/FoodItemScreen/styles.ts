@@ -1,15 +1,10 @@
 import { StyleSheet } from "react-native"
 import colors from "@tappler/shared/src/styles/colors"
-import { RULE_WEIGHT } from "@tappler/shared/src/ds"
+import { GUTTER, RULE_WEIGHT } from "@tappler/shared/src/ds"
 
 const styles = StyleSheet.create({
   closeButton: {
     zIndex: 10,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.15,
-    shadowRadius: 3,
-    elevation: 3,
   },
   photo: {
     height: 286,
@@ -20,21 +15,14 @@ const styles = StyleSheet.create({
     width: "100%",
     height: "100%",
   },
-  footerShadow: {
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: -1 },
-    shadowOpacity: 0.08,
-    shadowRadius: 4,
-    elevation: 8,
-  },
   container: {
     marginTop: 16.5,
   },
   textWrap: {
-    paddingTop: 3,
-    paddingBottom: 3,
-    paddingLeft: 15,
-    paddingRight: 15,
+    paddingTop: 4,
+    paddingBottom: 4,
+    paddingLeft: 16,
+    paddingRight: 16,
     borderTopLeftRadius: 14,
     borderTopRightRadius: 14,
     borderBottomRightRadius: 14,
@@ -47,16 +35,16 @@ const styles = StyleSheet.create({
   eGPChoice: {
     textDecorationLine: "line-through",
   },
-  // The struck full price beside the discounted one (the 17 has no atom).
+  // The struck full price beside the discounted one.
   eGPStruck: {
-    marginLeft: 17,
+    marginLeft: 18,
     textDecorationLine: "line-through",
   },
   safeArea: {
     backgroundColor: colors.white,
   },
   iconWrap: {
-    left: 18,
+    left: GUTTER,
     width: 28,
     height: 28,
     borderTopLeftRadius: 9999,
@@ -66,8 +54,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
   },
   row: {
-    paddingTop: 9,
-    paddingBottom: 9,
+    paddingTop: 10,
+    paddingBottom: 10,
     borderTopColor: colors.grey35,
     borderBottomColor: colors.grey35,
     borderTopWidth: RULE_WEIGHT,
@@ -77,7 +65,7 @@ const styles = StyleSheet.create({
     alignSelf: "auto",
   },
   itemPreparedOnOrderOnly: {
-    marginLeft: 7,
+    marginLeft: 8,
   },
   iconWrap2: {
     width: 23,
@@ -103,7 +91,7 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: 9999,
   },
   button2: {
-    marginTop: 23,
+    marginTop: 24,
   },
 })
 

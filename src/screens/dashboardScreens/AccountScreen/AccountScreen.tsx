@@ -106,7 +106,7 @@ const AccountScreen: React.FC = () => {
             <Text
               size={20}
               weight="semibold"
-              leading="legacy"
+              leading="tight"
               align="center"
               style={a.mt_24}
             >
@@ -114,7 +114,7 @@ const AccountScreen: React.FC = () => {
             </Text>
             <Text
               size={13}
-              leading="legacy"
+              leading="loose"
               color="tertiary"
               align="center"
               style={a.mt_8}
@@ -124,12 +124,18 @@ const AccountScreen: React.FC = () => {
 
             <DmView style={[a.w_full, a.mt_28, a.px_16]}>
               <Button
-                size="md"
+                size="lg"
+                shape="r5"
+                label="sm"
+                labelWeight="semibold"
                 title={t("create_account")}
                 onPress={() => navigation.navigate("RegisterScreen")}
               />
               <Button
-                size="md"
+                size="lg"
+                shape="r5"
+                label="sm"
+                labelWeight="semibold"
                 variant="white"
                 style={a.mt_12}
                 title={t("log_In")}
@@ -175,7 +181,7 @@ const AccountScreen: React.FC = () => {
             <DmView onPress={() => {}}>
               <Text
                 size={12}
-                leading="legacy"
+                leading="tight"
                 align="center"
                 style={styles.offeringServices}
               >
@@ -186,7 +192,7 @@ const AccountScreen: React.FC = () => {
               <TapplerLogoIcon width={100} height={24} />
               <Text
                 size={10}
-                leading="legacy"
+                leading="normal"
                 align="center"
                 style={[a.mt_4, styles.offeringServices]}
               >
@@ -238,7 +244,6 @@ const AccountScreen: React.FC = () => {
             </Text>
           </DmView>
         </DmView>
-        <Divider color={colors.grey19} />
 
         {/* Menu Items */}
         <DmView>
@@ -310,7 +315,7 @@ const AccountScreen: React.FC = () => {
           <DmView onPress={() => {}}>
             <Text
               size={12}
-              leading="legacy"
+              leading="tight"
               align="center"
               style={styles.offeringServices}
             >
@@ -321,7 +326,7 @@ const AccountScreen: React.FC = () => {
             <TapplerLogoIcon width={100} height={24} />
             <Text
               size={10}
-              leading="legacy"
+              leading="normal"
               align="center"
               style={[a.mt_4, styles.offeringServices]}
             >

@@ -467,7 +467,7 @@ const CASES: Case[] = [
     state:
       "scrolled halfway into the header, #522 profile hero, pill as tall as Featured, #525 offers, #525 equal slots",
     options: withPro(FULL),
-    steps: [scrollTo(260), wait(300)],
+    steps: [scrollTo(200), wait(300)],
   },
   {
     state:

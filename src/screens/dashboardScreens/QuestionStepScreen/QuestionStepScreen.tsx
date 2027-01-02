@@ -1,18 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import {
-  Animated,
-  Dimensions,
-  Easing,
-  Keyboard,
-  StyleSheet,
-} from "react-native"
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
+import { Animated, Easing, Keyboard, StyleSheet } from "react-native"
+import { SafeAreaView } from "react-native-safe-area-context"
 import { useTranslation } from "react-i18next"
 
 import { DmChecbox, DmView } from "@tappler/shared/src/components/UI"
 import { QuestionFlowParams } from "navigation/types"
-import { HIT_SLOP_DEFAULT } from "@tappler/shared/src/styles/helpersStyles"
-import colors from "@tappler/shared/src/styles/colors"
 import { FixedLocationType, ServiceQuestionType } from "types/cms"
 import { QuestionAnswerType } from "types/job"
 import QuestionComponent from "components/QuestionComponent/QuestionComponent"
@@ -27,10 +19,21 @@ import {
   venueName,
 } from "utils/fixedLocation"
 
-import ChevronLeftIcon from "assets/icons/chevron-left.svg"
-import CloseIcon from "assets/icons/close.svg"
+import CloseIcon from "@tappler/shared/src/assets/icons/close.svg"
 import { AppScrollView } from "components/scroll"
-import { Text, Button, a as atoms, px } from "@tappler/shared/src/ds"
+import SheetFooter from "components/SheetFooter/SheetFooter"
+import {
+  Text,
+  a as atoms,
+  color,
+  px,
+  shadow,
+  useLayout,
+} from "@tappler/shared/src/ds"
+import {
+  ScreenHeader,
+  ScreenHeaderAction,
+} from "@tappler/shared/src/ds/ScreenHeader"
 import dsStyles from "./styles"
 
 // Maps place-of-service values to their i18n label keys (same as AllQuestionsScreen)
@@ -86,8 +89,9 @@ const StepCard: React.FC<{
 }> = ({ animateIn, covered, popping, onPopped, children }) => {
   const { i18n } = useTranslation()
   const isAr = i18n.language === "ar"
+  const { width } = useLayout()
   // Where "off-screen" is for an incoming card: right edge in LTR, left in RTL
-  const offscreenX = (isAr ? -1 : 1) * Dimensions.get("window").width
+  const offscreenX = (isAr ? -1 : 1) * width
   const translateX = useRef(
     new Animated.Value(animateIn ? offscreenX : 0)
   ).current
@@ -162,8 +166,6 @@ const StepCard: React.FC<{
       style={[
         StyleSheet.absoluteFill,
         styles.stepCard,
-        // Edge shadow on the leading side, like a pushed UIKit page
-        { shadowOffset: { width: isAr ? 6 : -6, height: 0 } },
         { transform: [{ translateX }] },
       ]}
     >
@@ -173,7 +175,7 @@ const StepCard: React.FC<{
         pointerEvents="none"
         style={[
           StyleSheet.absoluteFill,
-          { backgroundColor: "#000", opacity: dim },
+          { backgroundColor: color.text.primary, opacity: dim },
         ]}
       />
     </Animated.View>
@@ -185,7 +187,6 @@ const StepView: React.FC<{ stepIndex: number }> = ({ stepIndex }) => {
   const ctx = React.useContext(SharedStateContext)!
   const { t, i18n } = useTranslation()
   const isAr = i18n.language === "ar"
-  const insets = useSafeAreaInsets()
   const keyboardInset = useKeyboardInset()
 
   const currentStep = ctx.steps[stepIndex]
@@ -249,7 +250,7 @@ const StepView: React.FC<{ stepIndex: number }> = ({ stepIndex }) => {
   })()
 
   const renderPlaceOfServiceStep = () => (
-    <DmView style={atoms.px_14}>
+    <DmView style={atoms.px_16}>
       <Text
         size={22}
         weight="bold"
@@ -274,7 +275,7 @@ const StepView: React.FC<{ stepIndex: number }> = ({ stepIndex }) => {
   )
 
   const renderFixedLocationStep = () => (
-    <DmView style={atoms.px_14}>
+    <DmView style={atoms.px_16}>
       <Text
         size={22}
         weight="bold"
@@ -314,38 +315,16 @@ const StepView: React.FC<{ stepIndex: number }> = ({ stepIndex }) => {
       ]}
     >
       {/* Header */}
-      <DmView
-        style={[
-          atoms.flex_row,
-          atoms.items_center,
-          atoms.px_16,
-          atoms.pt_12,
-          atoms.pb_8,
-        ]}
-      >
-        <DmView
-          style={[dsStyles.iconWrap, atoms.items_center, atoms.justify_center]}
-          hitSlop={HIT_SLOP_DEFAULT}
-          onPress={handleBack}
-        >
-          <ChevronLeftIcon
-            color={colors.red}
-            style={isAr ? { transform: [{ rotate: "180deg" }] } : undefined}
-          />
-        </DmView>
-        <DmView style={[atoms.flex_1, atoms.items_center]}>
-          <Text size={16} weight="semibold" leading="legacy">
-            {ctx.categoryName}
-          </Text>
-        </DmView>
-        <DmView
-          style={[dsStyles.iconWrap, atoms.items_center, atoms.justify_center]}
-          hitSlop={HIT_SLOP_DEFAULT}
-          onPress={ctx.onDone}
-        >
-          <CloseIcon width={16} height={16} color={colors.red} />
-        </DmView>
-      </DmView>
+      <ScreenHeader
+        title={ctx.categoryName}
+        onBack={handleBack}
+        style={atoms.pb_8}
+        right={
+          <ScreenHeaderAction label={t("close")} onPress={ctx.onDone}>
+            <CloseIcon />
+          </ScreenHeaderAction>
+        }
+      />
 
       {/* Progress bar */}
       <DmView style={dsStyles.boxWrap}>
@@ -381,23 +360,12 @@ const StepView: React.FC<{ stepIndex: number }> = ({ stepIndex }) => {
       </AppScrollView>
 
       {/* Bottom button */}
-      <DmView
-        style={[
-          atoms.px_16,
-          dsStyles.buttonWrap,
-          styles.buttonShadow,
-          { paddingBottom: insets.bottom + 16 },
-        ]}
-      >
-        <Button
-          title={isLastStep ? t("done") : t("next")}
-          onPress={handleNext}
-          disabled={!isCurrentAnswered}
-          size={px(52)}
-          shape="r10"
-          labelWeight="semibold"
-        />
-      </DmView>
+      <SheetFooter
+        isOnGutter
+        title={isLastStep ? t("done") : t("next")}
+        onPress={handleNext}
+        disabled={!isCurrentAnswered}
+      />
     </SafeAreaView>
   )
 }
@@ -720,22 +688,11 @@ const QuestionFlowContent: React.FC<ContentProps> = ({
 }
 
 const styles = StyleSheet.create({
-  buttonShadow: {
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: -3 },
-    shadowOpacity: 0.08,
-    shadowRadius: 4,
-    elevation: 5,
-  },
   // Each stacked step is an opaque card floating over the previous one
-  // (even shadow glow — works for both slide directions)
+  // (an even card shadow works for both slide directions)
   stepCard: {
-    backgroundColor: "#FFFFFF",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.12,
-    shadowRadius: 10,
-    elevation: 8,
+    backgroundColor: color.surface.screen,
+    ...shadow.card,
   },
 })
 

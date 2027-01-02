@@ -30,11 +30,12 @@ import LottieView from "lottie-react-native"
 const AnimatedLottieView = RNAnimated.createAnimatedComponent(LottieView)
 import leaveReviewAnimation from "assets/animations/leave-review.json"
 import LeaveReviewModal from "components/LeaveReviewModal/LeaveReviewModal"
+import LoadFailed from "components/LoadFailed/LoadFailed"
 import { foodOrderEnd, isReviewableJobPro } from "utils/foodOrderState"
 import TalabatiSkeleton from "./TalabatiSkeleton"
 import styles from "./styles"
 import { AppFlatList } from "components/scroll"
-import { Divider, RULE_WEIGHT, Text, Button, a } from "@tappler/shared/src/ds"
+import { RULE_WEIGHT, Text, Button, a, color } from "@tappler/shared/src/ds"
 
 const TalabatiScreen: React.FC = () => {
   const { t, i18n } = useTranslation()
@@ -135,23 +136,24 @@ const TalabatiScreen: React.FC = () => {
 
   const getStatusColor = (job: JobType) => {
     const foodState = foodOrderState(job)
-    if (foodState === "expired" || foodState === "closed") return "#707070"
+    if (foodState === "expired" || foodState === "closed")
+      return color.text.secondary
     if (foodState) return colors.red
     switch (job.status) {
       case "declined":
       case "cancelledByPro":
         return colors.red
       case "active":
-        return "#00BC3A"
+        return color.status.success
       case "completed":
-        return "#00BC3A"
+        return color.status.success
       case "cancelled":
         return colors.red
       case "cancelledByTappler":
       case "ended":
-        return "#707070"
+        return color.text.secondary
       default:
-        return "#707070"
+        return color.text.secondary
     }
   }
 
@@ -258,121 +260,123 @@ const TalabatiScreen: React.FC = () => {
       const pendingReview = hasPendingReview(item)
 
       return (
-        <DmView style={[a.px_16, a.py_14]} onPress={() => handleJobPress(item)}>
-          {/* Service name */}
-          <Text size={15} weight="bold" leading="legacy">
-            {getCategoryName(item)}
-          </Text>
+        <DmView onPress={() => handleJobPress(item)}>
+          <DmView style={[a.px_16, a.py_12]}>
+            {/* Service name */}
+            <Text size={16} weight="semibold" leading="tight">
+              {getCategoryName(item)}
+            </Text>
 
-          {/* Status */}
-          <DmView style={styles.rowContainer}>
-            <Text size={12} leading="legacy">
+            {/* Status */}
+            <Text size={13} weight="medium" leading="tight" style={a.mt_6}>
               {t("status")}:{" "}
               <Text
-                size={12}
+                size={13}
                 weight="medium"
-                leading="legacy"
+                leading="tight"
                 style={{ color: getStatusColor(item) }}
               >
                 {getStatusLabel(item)}
               </Text>
             </Text>
-          </DmView>
 
-          {/* Area */}
-          {!!area && (
-            <DmView style={styles.rowContainer}>
-              <Text size={12} leading="legacy">
+            {/* Area */}
+            {!!area && (
+              <Text size={13} weight="medium" leading="tight" style={a.mt_6}>
                 {t("area")}: {area}
               </Text>
-            </DmView>
-          )}
+            )}
 
-          {/* Posted date + Offers badge */}
-          <DmView style={styles.postedRow}>
-            <Text size={12} leading="legacy">
-              {t("posted")}:{" "}
-              {format(new Date(item.requestedOn), "dd MMMM yyyy h:mma")}
-            </Text>
-            {offersCount > 0 && (
-              <DmView
-                style={[
-                  a.flex_row,
-                  a.items_center,
-                  styles.row,
-                  styles.offersBadge,
-                ]}
-              >
-                <Text
-                  size={11}
-                  weight="semibold"
-                  leading="legacy"
-                  style={styles.offers}
-                >
-                  {t("offers")}
-                </Text>
+            {/* Posted date + Offers badge */}
+            <DmView style={[a.mt_6, a.flex_row, a.items_center]}>
+              <Text size={13} weight="medium" leading="tight">
+                {t("posted")}:{" "}
+                {format(new Date(item.requestedOn), "dd MMMM yyyy h:mma")}
+              </Text>
+              {offersCount > 0 && (
                 <DmView
-                  style={[styles.textWrap, a.items_center, a.justify_center]}
+                  style={[
+                    a.flex_row,
+                    a.items_center,
+                    a.pl_8,
+                    a.pr_4,
+                    a.py_4,
+                    styles.row,
+                    styles.offersBadge,
+                  ]}
                 >
                   <Text
-                    size={10}
-                    weight="bold"
-                    leading="legacy"
-                    color="inverse"
+                    size={11}
+                    weight="semibold"
+                    leading="tight"
+                    style={styles.offers}
                   >
-                    {offersCount}
+                    {t("offers")}
                   </Text>
+                  <DmView
+                    style={[styles.textWrap, a.items_center, a.justify_center]}
+                  >
+                    <Text
+                      size={10}
+                      weight="bold"
+                      leading="tight"
+                      color="inverse"
+                    >
+                      {offersCount}
+                    </Text>
+                  </DmView>
+                </DmView>
+              )}
+            </DmView>
+
+            {/* Leave Review button */}
+            {pendingReview && (
+              <DmView style={[a.mt_10, a.flex_row, a.items_center]}>
+                <DmView
+                  style={[
+                    a.flex_row,
+                    a.items_center,
+                    styles.row2,
+                    a.overflow_hidden,
+                    {
+                      borderWidth: RULE_WEIGHT,
+                      borderColor: color.text.primary,
+                    },
+                  ]}
+                  onPress={() => handleLeaveReview(item)}
+                >
+                  <DmView
+                    style={[
+                      a.px_10,
+                      styles.leaveReviewWrap,
+                      { backgroundColor: "#FFEBEBB2" },
+                    ]}
+                  >
+                    <Text size={11} weight="semibold" leading="tight">
+                      {t("leave_review")}
+                    </Text>
+                  </DmView>
+                  <DmView
+                    style={[
+                      a.px_8,
+                      styles.leaveReviewWrap,
+                      a.overflow_hidden,
+                      a.items_center,
+                      a.justify_center,
+                      { width: 32, height: 26 },
+                    ]}
+                  >
+                    <AnimatedLottieView
+                      source={leaveReviewAnimation}
+                      progress={starProgress}
+                      style={{ width: 60, height: 60 }}
+                    />
+                  </DmView>
                 </DmView>
               </DmView>
             )}
           </DmView>
-
-          {/* Leave Review button */}
-          {pendingReview && (
-            <DmView style={[a.mt_10, a.flex_row, a.items_center]}>
-              <DmView
-                style={[
-                  a.flex_row,
-                  a.items_center,
-                  styles.row2,
-                  a.overflow_hidden,
-                  { borderWidth: RULE_WEIGHT, borderColor: "#000" },
-                ]}
-                onPress={() => handleLeaveReview(item)}
-              >
-                <DmView
-                  style={[
-                    a.px_10,
-                    styles.leaveReviewWrap,
-                    { backgroundColor: "#FFEBEBB2" },
-                  ]}
-                >
-                  <Text size={11} weight="semibold" leading="legacy">
-                    {t("leave_review")}
-                  </Text>
-                </DmView>
-                <DmView
-                  style={[
-                    a.px_8,
-                    styles.leaveReviewWrap,
-                    a.overflow_hidden,
-                    a.items_center,
-                    a.justify_center,
-                    { width: 32, height: 26 },
-                  ]}
-                >
-                  <AnimatedLottieView
-                    source={leaveReviewAnimation}
-                    progress={starProgress}
-                    style={{ width: 60, height: 60 }}
-                  />
-                </DmView>
-              </DmView>
-            </DmView>
-          )}
-
-          {/* Inset separator */}
-          <DmView style={[a.mt_14, styles.box]} />
+          <DmView style={styles.box} />
         </DmView>
       )
     },
@@ -380,32 +384,32 @@ const TalabatiScreen: React.FC = () => {
   )
 
   return (
-    <SafeAreaView style={[a.flex_1, styles.safeArea]}>
+    // Top only: the tab bar under the list pays the bottom inset.
+    <SafeAreaView edges={["top"]} style={[a.flex_1, styles.safeArea]}>
       {/* Header */}
-      <DmView style={[a.px_16, a.py_14]}>
-        <Text size={18} weight="semibold" leading="legacy" align="center">
+      <DmView style={[a.px_16, a.justify_center, styles.titleRow]}>
+        <Text
+          size={30}
+          weight="bold"
+          leading="tight"
+          accessibilityRole="header"
+          maxFontSizeMultiplier={1.3}
+        >
           {t("talabati")}
         </Text>
       </DmView>
-      <Divider color={colors.grey19} />
 
       {!isAuth ? (
-        <DmView style={[a.flex_1, a.items_center, a.justify_center, a.px_40]}>
-          <Text
-            size={16}
-            weight="semibold"
-            leading="legacy"
-            color="tertiary"
-            align="center"
-          >
+        <DmView style={[a.flex_1, a.items_center, a.justify_center, a.px_24]}>
+          <Text size={14} weight="bold" align="center">
             {t("login_to_view_requests")}
           </Text>
           <Text
-            size={12}
-            leading="legacy"
-            color="tertiary"
+            size={13}
+            leading="normal"
+            color="secondary"
             align="center"
-            style={a.mt_8}
+            style={a.mt_6}
           >
             {t("login_to_view_requests_descr")}
           </Text>
@@ -413,9 +417,10 @@ const TalabatiScreen: React.FC = () => {
             <Button
               title={t("log_In")}
               onPress={() => navigation.navigate("SignInEmailScreen")}
-              label={14}
+              size="lg"
+              shape="r5"
+              label="sm"
               labelWeight="semibold"
-              labelLeading="legacy"
             />
           </DmView>
         </DmView>
@@ -423,53 +428,23 @@ const TalabatiScreen: React.FC = () => {
         <TalabatiSkeleton />
       ) : isError && !data ? (
         // Fetch failed with nothing cached — a timeout is not "no requests"
-        <DmView style={[a.flex_1, a.items_center, a.justify_center, a.px_40]}>
-          <Text
-            size={16}
-            weight="semibold"
-            leading="legacy"
-            color="tertiary"
-            align="center"
-          >
-            {t("requests_load_error")}
-          </Text>
-          <Text
-            size={12}
-            leading="legacy"
-            color="tertiary"
-            align="center"
-            style={a.mt_8}
-          >
-            {t("requests_load_error_descr")}
-          </Text>
-          <DmView style={[a.mt_20, a.px_20, a.w_full]}>
-            <Button
-              title={t("try_again")}
-              onPress={refetch}
-              isLoading={isFetching}
-              label={14}
-              labelWeight="semibold"
-              labelLeading="legacy"
-            />
-          </DmView>
-        </DmView>
+        <LoadFailed
+          title={t("requests_load_error")}
+          descr={t("requests_load_error_descr")}
+          isTrying={isFetching}
+          onTryAgain={refetch}
+        />
       ) : jobs.length === 0 ? (
-        <DmView style={[a.flex_1, a.items_center, a.justify_center, a.px_40]}>
-          <Text
-            size={16}
-            weight="semibold"
-            leading="legacy"
-            color="tertiary"
-            align="center"
-          >
+        <DmView style={[a.flex_1, a.items_center, a.justify_center, a.px_24]}>
+          <Text size={14} weight="bold" align="center">
             {t("no_requests_yet")}
           </Text>
           <Text
-            size={12}
-            leading="legacy"
-            color="tertiary"
+            size={13}
+            leading="normal"
+            color="secondary"
             align="center"
-            style={a.mt_8}
+            style={a.mt_6}
           >
             {t("no_requests_yet_descr")}
           </Text>
@@ -482,12 +457,6 @@ const TalabatiScreen: React.FC = () => {
             keyExtractor={(item) => String(item.id)}
             contentContainerStyle={{ paddingBottom: 20 }}
             showsVerticalScrollIndicator={false}
-            // Opts back OUT of the app-wide alwaysBounceVertical:false default
-            // (components/scroll). Pull-to-refresh works by pulling PAST the
-            // top, so with the bounce suppressed a customer with only one or two orders —
-            // a list short enough to fit the screen — would have nothing to pull
-            // and no way to refresh at all.
-            alwaysBounceVertical
             viewabilityConfig={viewabilityConfig}
             onViewableItemsChanged={onViewableItemsChanged}
             refreshControl={
