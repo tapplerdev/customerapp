@@ -1,6 +1,6 @@
 /* eslint-disable global-require, @typescript-eslint/no-var-requires --
    the kit loads each render's modules in the render's registry. */
-import { describe, expect, it } from "@jest/globals"
+import { describe, expect, it, jest } from "@jest/globals"
 
 import {
   BOTTOM_GAP_INSETS,
@@ -17,7 +17,7 @@ import {
 import { pressContaining } from "testing/pressContaining"
 import { guestState, screenState } from "testing/screenKit/states"
 import { DATA } from "testing/screenKit/fixtures/api"
-import { ROUTE_PARAMS } from "testing/screenKit/fixtures/routes"
+import { ADDRESS, ROUTE_PARAMS } from "testing/screenKit/fixtures/routes"
 import {
   CATEGORY,
   PRO_COMPANY,
@@ -634,6 +634,68 @@ describe("RequestSummaryScreen: an earlier request answered for a changed one", 
           payload: { name: "RequestSuccessScreen" },
         })
       } finally {
+        session.unmount()
+      }
+    }
+  )
+})
+
+describe("RequestSummaryScreen: what a Send prints", () => {
+  const NOTES = "The key is under the mat"
+  const REFUSAL = "Mona's request at 12 Tahrir Street was refused"
+
+  it.each(
+    rowsByPlatform(
+      [
+        {
+          outcome: "the request goes",
+          createJob: { data: { id: 8001 } },
+          devOnly: [] as string[],
+        },
+        {
+          outcome: "the server refuses it",
+          createJob: {
+            error: { status: 400, data: { message: REFUSAL } },
+          },
+          devOnly: ["[API]"],
+        },
+      ],
+      PARITY_MATRIX
+    )
+  )(
+    "nothing of the request or its answer when $outcome [$env.language $env.platform]",
+    async ({ createJob, devOnly, env }) => {
+      const session = await openScreen(
+        load,
+        options(
+          {
+            state: "quiet",
+            params: params({ notes: NOTES }),
+            api: { createJob },
+          },
+          env
+        )
+      )
+      const log = jest.spyOn(console, "log").mockImplementation(() => undefined)
+      try {
+        await session.act(() => {
+          send(env)(session.root, env)
+        })
+        const [sent] = session
+          .requests()
+          .filter((request) => request.endpoint === "createJob")
+        expect(JSON.stringify(sent.args)).toContain(NOTES)
+        expect(JSON.stringify(sent.args)).toContain(ADDRESS.address)
+
+        const printed = log.mock.calls
+          .map((line) => line.map(String).join(" "))
+          .filter((line) => !devOnly.some((tag) => line.startsWith(tag)))
+          .join("\n")
+        expect(printed).not.toContain(REFUSAL)
+        expect(printed).not.toContain(NOTES)
+        expect(printed).not.toContain(ADDRESS.address)
+      } finally {
+        log.mockRestore()
         session.unmount()
       }
     }

@@ -33,7 +33,11 @@ class MockSocket {
 
   removeAllListeners = jest.fn()
 
-  onAny = jest.fn()
+  anyHandlers: Handler[] = []
+
+  onAny = jest.fn((handler: Handler) => {
+    this.anyHandlers.push(handler)
+  })
 
   io = {
     on: (event: string, handler: Handler) => {
@@ -60,6 +64,11 @@ class MockSocket {
 
   fire(event: string, ...args: unknown[]) {
     ;(this.handlers.get(event) ?? []).forEach((handler) => handler(...args))
+  }
+
+  receive(event: string, ...args: unknown[]) {
+    this.anyHandlers.forEach((handler) => handler(event, ...args))
+    this.fire(event, ...args)
   }
 
   /** What the auth callback hands socket.io for this attempt. */
@@ -218,5 +227,60 @@ describe("WebSocketService", () => {
     expect(mockSockets).toHaveLength(2)
     expect(first.removeAllListeners).toHaveBeenCalled()
     expect(first.disconnect).toHaveBeenCalled()
+  })
+
+  describe("what the server sends", () => {
+    const PRIVATE = "Meet me at 12 Tahrir Street"
+    const payload = () => ({
+      title: "Mona",
+      body: PRIVATE,
+      data: { address: PRIVATE },
+    })
+    const printed = () =>
+      jest
+        .mocked(console.log)
+        .mock.calls.map((line) => JSON.stringify(line))
+        .join("\n")
+
+    it.each([
+      {
+        event: "notification",
+        channel: "notification",
+        heard: payload(),
+      },
+      {
+        event: "system.notification",
+        channel: "notification",
+        heard: { ...payload(), event: "system.notification" },
+      },
+      {
+        event: "custom.orders.offer",
+        channel: "notification",
+        heard: { ...payload(), event: "custom.orders.offer" },
+      },
+      {
+        event: "message.created",
+        channel: "event",
+        heard: { eventName: "message.created", args: [payload()] },
+      },
+    ])(
+      "$event reaches its listeners and is not printed",
+      ({ event, channel, heard }) => {
+        WebSocketService.connect({ token: "t", userId: 1 })
+        const listener = jest.fn()
+        WebSocketService.on(channel, listener)
+        try {
+          jest.mocked(console.log).mockClear()
+
+          mockSockets[0].receive(event, payload())
+
+          expect(listener).toHaveBeenCalledWith(heard)
+          expect(printed()).not.toContain(PRIVATE)
+          expect(printed()).not.toContain("Mona")
+        } finally {
+          WebSocketService.off(channel, listener)
+        }
+      }
+    )
   })
 })

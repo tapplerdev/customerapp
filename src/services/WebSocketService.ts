@@ -144,9 +144,7 @@ class WebSocketServiceClass extends EventEmitter {
       fullWebSocketUrl: `${protocol}://${baseUrl.replace(/^https?:\/\//, "")}/socket`,
       note: "Backend uses custom path /socket (not default /socket.io/)",
       userType: config.userType,
-      userId: config.userId,
       hasToken: !!config.token,
-      tokenPrefix: config.token?.substring(0, 10) + "...",
     })
 
     try {
@@ -399,83 +397,20 @@ class WebSocketServiceClass extends EventEmitter {
     // Listen for notification events from backend
     // Backend emits to room "<userType>:<userId>" (e.g., "pro:123")
     this.socket.on("notification", (payload) => {
-      console.log(
-        "📬 [WebSocketService] ========== RAW NOTIFICATION RECEIVED =========="
-      )
-      console.log(
-        "📬 [WebSocketService] Full payload:",
-        JSON.stringify(payload, null, 2)
-      )
-      console.log("📬 [WebSocketService] Summary:", {
-        type: payload.type || payload.event,
-        title: payload.title,
-        body: payload.body,
-        data: payload.data,
-        timestamp: Date.now(),
-      })
-      console.log(
-        "📬 [WebSocketService] ===================================================="
-      )
-
       this.emit("notification", payload)
     })
 
     // Listen for system notifications (alternative event name)
     this.socket.on("system.notification", (payload) => {
-      console.log(
-        "📬 [WebSocketService] ========== SYSTEM NOTIFICATION RECEIVED =========="
-      )
-      console.log(
-        "📬 [WebSocketService] Full payload:",
-        JSON.stringify(payload, null, 2)
-      )
-      console.log("📬 [WebSocketService] Summary:", {
-        type: payload.type || payload.event,
-        title: payload.title,
-        body: payload.body,
-        data: payload.data,
-      })
-      console.log(
-        "📬 [WebSocketService] ===================================================="
-      )
-
       this.emit("notification", payload)
     })
 
     // Generic event listener for any other events backend might send
     this.socket.onAny((eventName, ...args) => {
-      console.log(
-        "📡 [WebSocketService] ========== ANY EVENT RECEIVED =========="
-      )
-      console.log("📡 [WebSocketService] Event name:", eventName)
-      console.log("📡 [WebSocketService] Args count:", args.length)
-      console.log(
-        "📡 [WebSocketService] All args:",
-        JSON.stringify(args, null, 2)
-      )
-      console.log(
-        "📡 [WebSocketService] ===================================================="
-      )
-
       // Backend emits custom events like 'custom.screenName.pro.service.screenName'
       // We need to treat ALL backend events as notifications
       if (eventName.startsWith("custom.") || eventName.startsWith("system.")) {
         const payload = args[0]
-
-        console.log(
-          "📬 [WebSocketService] ========== CONVERTING TO NOTIFICATION =========="
-        )
-        console.log("📬 [WebSocketService] Event type:", eventName)
-        console.log(
-          "📬 [WebSocketService] Payload:",
-          JSON.stringify(payload, null, 2)
-        )
-        console.log("📬 [WebSocketService] Title:", payload?.title)
-        console.log("📬 [WebSocketService] Body:", payload?.body)
-        console.log("📬 [WebSocketService] Data:", payload?.data)
-        console.log(
-          "📬 [WebSocketService] ===================================================="
-        )
 
         // Add event type to payload if not present
         if (payload && !payload.event) {
