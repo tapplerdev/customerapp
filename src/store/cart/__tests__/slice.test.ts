@@ -12,6 +12,8 @@ import reducer, {
   setCartItemQuantity,
   setOrderNotes,
   selectDraft,
+  clearAllCarts,
+  setBrowsingAddress,
   setSubmitKey,
   type CartState,
 } from "store/cart/slice"
@@ -154,5 +156,29 @@ describe("the order's Idempotency-Key on the draft", () => {
 
   it("goes with the draft on clearCart", () => {
     expect(reducer(keyed(), clearCart(7)).carts).toEqual({})
+  })
+})
+
+describe("signing out", () => {
+  it("empties every basket and the address", () => {
+    const signedIn = [
+      addCartItem({
+        context: { ...context, proId: 8, proName: "Bakery" },
+        item: line(3),
+      }),
+      setBrowsingAddress({
+        address: "12 Tahrir Street",
+        city: "Dokki",
+        governorate: "Giza",
+        coords: { lat: 30.0444, lon: 31.2357 },
+      }),
+    ].reduce(reducer, withBasket())
+    expect(Object.keys(signedIn.carts)).toEqual(["7", "8"])
+    expect(signedIn.address?.city).toBe("Dokki")
+
+    expect(reducer(signedIn, clearAllCarts())).toEqual({
+      carts: {},
+      address: null,
+    })
   })
 })

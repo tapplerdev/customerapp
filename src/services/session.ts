@@ -5,6 +5,7 @@ import { api } from "services/api"
 import { PushNotifications } from "services/PushNotificationService"
 import { store } from "store"
 import { logout } from "store/auth/slice"
+import { clearAllCarts } from "store/cart/slice"
 
 /*
  * Sign-out, in the order that leaves a signed-out phone quiet. Same shape as
@@ -114,6 +115,7 @@ export const signOut = async (): Promise<void> => {
   } finally {
     if (store.getState().auth.user?.id === startedAs) {
       dispatch(logout())
+      dispatch(clearAllCarts())
       dispatch(api.util.resetApiState())
     }
     signingOut = false
