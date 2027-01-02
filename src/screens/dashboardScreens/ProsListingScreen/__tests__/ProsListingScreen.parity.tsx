@@ -687,10 +687,7 @@ describe.each(PARITY_MATRIX)(
             .filter((request) => request.endpoint === "getServiceById").length
         const before = asked()
         await act(session, () =>
-          require("testing/screenKit").pressTitled(
-            session.root,
-            copy(env, "try_again")
-          )
+          pressText(session.root, copy(env, "try_again"))
         )
         expect(asked()).toBeGreaterThan(before)
       } finally {

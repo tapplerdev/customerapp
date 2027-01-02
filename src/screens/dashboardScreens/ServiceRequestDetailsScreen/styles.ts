@@ -8,10 +8,6 @@ export default StyleSheet.create({
   safeArea: {
     backgroundColor: colors.white,
   },
-  iconWrap: {
-    width: 32,
-    height: 32,
-  },
   boxWrap: {
     height: 3,
     backgroundColor: colors.grey5,
@@ -19,12 +15,5 @@ export default StyleSheet.create({
   box: {
     height: 3,
     backgroundColor: colors.red,
-  },
-  buttonWrap: {
-    paddingTop: 18,
-    backgroundColor: colors.white,
-  },
-  mainModalTitle: {
-    marginTop: 18,
   },
 })

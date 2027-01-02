@@ -9,6 +9,7 @@ import { RootStackScreenProps } from "navigation/types"
 import { useGetServicesQuery } from "services/api"
 import { ServiceCategoryType, ServiceType } from "types/cms"
 import SkeletonLoader from "components/SkeletonLoader/SkeletonLoader"
+import { useBottomSpace } from "@tappler/shared/src/hooks/useBottomSpace"
 import { useAfterTransition } from "@tappler/shared/src/hooks/useAfterTransition"
 import { HIT_SLOP_DEFAULT } from "@tappler/shared/src/styles/helpersStyles"
 import { takeFontStyles } from "@tappler/shared/src/helpers/helpers"
@@ -18,7 +19,7 @@ import SearchIcon from "assets/icons/search-red.svg"
 import CloseIcon from "@tappler/shared/src/assets/icons/close.svg"
 import { useServiceAddressFlow } from "hooks/useServiceAddressFlow"
 import { AppFlatList } from "components/scroll"
-import { Divider, Text, a, shadow, textStyle } from "@tappler/shared/src/ds"
+import { Text, a, color, textStyle } from "@tappler/shared/src/ds"
 import styles from "./styles"
 
 type Props = RootStackScreenProps<"CategoriesScreen">
@@ -26,6 +27,7 @@ type Props = RootStackScreenProps<"CategoriesScreen">
 const CategoriesScreen: React.FC<Props> = ({ navigation }) => {
   const { t, i18n } = useTranslation()
   const isAr = i18n.language === "ar"
+  const bottom = useBottomSpace()
   const fontStyles = takeFontStyles("font-custom400", i18n.language)
   const [searchText, setSearchText] = useState("")
   const [debouncedSearch, setDebouncedSearch] = useState("")
@@ -207,22 +209,20 @@ const CategoriesScreen: React.FC<Props> = ({ navigation }) => {
             a.ml_8,
             styles.row2,
             a.px_14,
-            shadow.raised,
-            { borderWidth: 1, borderColor: "#E0E0E0" },
           ]}
         >
-          <SearchIcon width={14} height={14} />
+          <SearchIcon width={18} height={18} />
           <TextInput
             value={searchText}
             onChangeText={handleSearchChange}
             placeholder={t("search_for_a_service")}
-            placeholderTextColor={colors.grey3}
+            placeholderTextColor={color.text.placeholder}
             style={[
               fontStyles,
               {
                 flex: 1,
                 marginHorizontal: 8,
-                fontSize: 14,
+                fontSize: 15,
                 color: colors.black,
                 textAlign: isAr ? "right" : "left",
                 padding: 0,
@@ -243,7 +243,6 @@ const CategoriesScreen: React.FC<Props> = ({ navigation }) => {
           )}
         </DmView>
       </DmView>
-      <Divider color={colors.grey4} />
 
       {/* Content: skeleton while loading/searching, results fade in per query */}
       {showSkeleton ? (
@@ -267,7 +266,7 @@ const CategoriesScreen: React.FC<Props> = ({ navigation }) => {
             }
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ paddingBottom: 20 }}
+            contentContainerStyle={{ paddingBottom: bottom.scrollEnd }}
             getItemLayout={(_, index) => ({
               length: rowLength,
               offset: rowLength * index,

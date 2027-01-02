@@ -10,7 +10,9 @@ import Carousel, { ICarouselInstance } from "react-native-reanimated-carousel"
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import { useTranslation } from "react-i18next"
 import Animated, {
+  Extrapolation,
   interpolate,
+  useAnimatedProps,
   useAnimatedStyle,
   useSharedValue,
 } from "react-native-reanimated"
@@ -73,6 +75,9 @@ const thumbnailUri = (media: ProWorkPhotoType) =>
   isVideoMedia(media) ? media.posterUrl || null : workPhotoTileUri(media)
 
 type Props = RootStackScreenProps<"ProProfileScreen">
+
+const HEADER_SHOWN_AT = 220
+const HEADER_FADE = 60
 
 const ProProfileScreen: React.FC<Props> = ({ route, navigation }) => {
   const {
@@ -188,16 +193,24 @@ const ProProfileScreen: React.FC<Props> = ({ route, navigation }) => {
   const scrollHandler = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const y = event.nativeEvent.contentOffset.y
     scrollY.value = y
-    const pastPhoto = y > 240
+    const pastPhoto = y > HEADER_SHOWN_AT - HEADER_FADE / 2
     if (pastPhoto !== scrolledPastPhoto) setScrolledPastPhoto(pastPhoto)
   }
 
-  const animatedStyle = useAnimatedStyle(() => {
-    const heightPercent = interpolate(scrollY.value, [240, 280], [0, 1])
-    return {
-      maxHeight: heightPercent <= 0 ? 0 : heightPercent * 160,
-    }
-  })
+  const animatedStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(
+      scrollY.value,
+      [HEADER_SHOWN_AT - HEADER_FADE, HEADER_SHOWN_AT],
+      [0, 1],
+      Extrapolation.CLAMP
+    ),
+  }))
+  const animatedProps = useAnimatedProps(() => ({
+    pointerEvents:
+      scrollY.value < HEADER_SHOWN_AT - HEADER_FADE / 2
+        ? ("none" as const)
+        : ("auto" as const),
+  }))
 
   const renderSocialIcon = (type: string) => {
     switch (type) {
@@ -238,10 +251,10 @@ const ProProfileScreen: React.FC<Props> = ({ route, navigation }) => {
           a.absolute,
           a.w_full,
           styles.animated,
-          a.overflow_hidden,
           styles.headerZIndex,
           animatedStyle,
         ]}
+        animatedProps={animatedProps}
       >
         <Animated.View
           style={[a.pb_12, a.px_16, { paddingTop: (insets.top || 35) + 4 }]}

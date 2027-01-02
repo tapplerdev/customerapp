@@ -30,12 +30,12 @@ export default StyleSheet.create({
     marginStart: -8,
   },
   row2: {
-    height: 42,
-    backgroundColor: colors.white,
-    borderTopLeftRadius: 9999,
-    borderTopRightRadius: 9999,
-    borderBottomRightRadius: 9999,
-    borderBottomLeftRadius: 9999,
+    height: 44,
+    backgroundColor: colors.grey26,
+    borderTopLeftRadius: 22,
+    borderTopRightRadius: 22,
+    borderBottomRightRadius: 22,
+    borderBottomLeftRadius: 22,
   },
   noResultsFoundWrap: {
     paddingTop: 80,

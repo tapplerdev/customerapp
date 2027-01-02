@@ -22,7 +22,7 @@ import LocationRedIcon from "@tappler/shared/src/assets/icons/location-red.svg"
 import CloseIcon from "@tappler/shared/src/assets/icons/close.svg"
 import SkeletonLoader from "components/SkeletonLoader/SkeletonLoader"
 import { AppFlatList } from "components/scroll"
-import { RULE_WEIGHT, Text, a, shadow } from "@tappler/shared/src/ds"
+import { RULE_WEIGHT, Text, a, color, shadow } from "@tappler/shared/src/ds"
 import styles from "./styles"
 
 type FlatCategory = ServiceCategoryType & {
@@ -260,23 +260,22 @@ const SearchLocationModal: React.FC<SearchLocationModalProps> = ({
             a.mb_8,
             a.flex_row,
             a.items_center,
-            styles.row,
+            styles.field,
             a.px_14,
-            modalStyles.inputBorder,
           ]}
         >
-          <SearchIcon width={16} height={16} />
+          <SearchIcon width={18} height={18} />
           <TextInput
             ref={inputRef}
             value={searchText}
             onChangeText={setSearchText}
             placeholder={t("search_for_service")}
-            placeholderTextColor={colors.grey3}
+            placeholderTextColor={color.text.placeholder}
             selectTextOnFocus
             style={{
               flex: 1,
               marginLeft: 8,
-              fontSize: 14,
+              fontSize: 15,
               color: colors.black,
               textAlign: isAr ? "right" : "left",
             }}
@@ -295,18 +294,11 @@ const SearchLocationModal: React.FC<SearchLocationModalProps> = ({
         {/* Location field */}
         <DmView
           onPress={handleLocationPress}
-          style={[
-            a.mx_20,
-            a.flex_row,
-            a.items_center,
-            styles.row2,
-            a.px_14,
-            modalStyles.inputBorder,
-          ]}
+          style={[a.mx_20, a.flex_row, a.items_center, styles.field, a.px_14]}
         >
-          <LocationRedIcon width={16} height={16} />
+          <LocationRedIcon width={18} height={18} />
           <Text
-            size={13}
+            size={15}
             leading="tight"
             style={[a.ml_8, a.flex_1]}
             numberOfLines={1}
@@ -409,8 +401,8 @@ const modalStyles = StyleSheet.create({
    * draws below only. The comment on this style used to just say "bottom shadow",
    * which is what it does on exactly one of the two platforms.
    *
-   * 0.7 / grey19 is the divider the rest of the app uses (see ProsListingScreen's
-   * header rule), so Android gets the same separation with nothing above it.
+   * grey19 is the divider the rest of the app uses, so Android gets the same
+   * separation with nothing above it.
    */
   inputsContainer: Platform.select({
     ios: { ...shadow.raised },
@@ -419,11 +411,6 @@ const modalStyles = StyleSheet.create({
       borderBottomColor: colors.grey19,
     },
   }),
-  inputBorder: {
-    borderWidth: 1,
-    borderColor: "#E0E0E0",
-    ...shadow.raised,
-  },
 })
 
 export default SearchLocationModal

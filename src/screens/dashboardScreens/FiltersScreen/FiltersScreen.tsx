@@ -3,7 +3,7 @@ import { TextInput } from "react-native"
 import type { ScrollView } from "react-native"
 import Slider from "@react-native-community/slider"
 import RangeSlider from "components/RangeSlider/RangeSlider"
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
+import { SafeAreaView } from "react-native-safe-area-context"
 import { useTranslation } from "react-i18next"
 
 import { DmView } from "@tappler/shared/src/components/UI"
@@ -15,10 +15,11 @@ import NativeSheet from "@tappler/shared/src/components/NativeSheet/NativeSheet"
 import { useFullSheetHeight } from "@tappler/shared/src/components/NativeSheet/useFullSheetHeight"
 import { useKeyboardInset } from "@tappler/shared/src/hooks/useKeyboardInset"
 
-import CloseIcon from "@tappler/shared/src/assets/icons/close.svg"
 import TickIcon from "assets/icons/tick.svg"
 import { AppScrollView } from "components/scroll"
-import { Text, Button, a, color, px, shadow } from "@tappler/shared/src/ds"
+import SheetFooter from "components/SheetFooter/SheetFooter"
+import SheetTopBar from "components/SheetTopBar/SheetTopBar"
+import { Text, a, color, px } from "@tappler/shared/src/ds"
 import dsStyles from "./styles"
 
 export type FilterValues = {
@@ -49,7 +50,6 @@ const FiltersContent: React.FC<ContentProps> = ({
   onApply,
   onClose,
 }) => {
-  const insets = useSafeAreaInsets()
   const keyboardInset = useKeyboardInset()
   const { t, i18n } = useTranslation()
   const isAr = i18n.language === "ar"
@@ -251,9 +251,9 @@ const FiltersContent: React.FC<ContentProps> = ({
         a.flex_row,
         a.items_center,
         {
-          backgroundColor: isSelected ? color.surface.sunken : colors.white,
-          borderWidth: isSelected ? 1.5 : 1,
-          borderColor: isSelected ? colors.black : "#E0E0E0",
+          backgroundColor: colors.white,
+          borderWidth: isSelected ? 2 : 1,
+          borderColor: isSelected ? colors.black : color.border.default,
         },
       ]}
     >
@@ -266,10 +266,10 @@ const FiltersContent: React.FC<ContentProps> = ({
         />
       )}
       <Text
-        size={12}
+        size={13}
         weight={isSelected ? "bold" : "regular"}
         leading="tight"
-        style={{ color: isSelected ? colors.black : colors.grey }}
+        color={isSelected ? "primary" : "secondary"}
       >
         {label}
       </Text>
@@ -314,68 +314,52 @@ const FiltersContent: React.FC<ContentProps> = ({
       style={[a.flex_1, dsStyles.safeArea, { paddingBottom: keyboardInset }]}
     >
       {/* Header */}
-      <DmView style={[a.items_center, a.pt_12, a.pb_10, a.px_16]}>
-        <DmView
-          style={[a.flex_row, a.items_center, a.justify_center, a.w_full]}
-        >
-          <DmView style={a.flex_1}>
+      <SheetTopBar
+        title={t("filters")}
+        onClose={handleClose}
+        badge={
+          activeCount > 0 && (
             <DmView
-              onPress={handleClose}
-              style={[dsStyles.iconWrap, a.items_center, a.justify_center]}
-              hitSlop={HIT_SLOP_DEFAULT}
+              style={[
+                a.ml_6,
+                dsStyles.textWrap,
+                a.items_center,
+                a.justify_center,
+              ]}
             >
-              <CloseIcon width={14} height={14} color={colors.black} />
-            </DmView>
-          </DmView>
-          <DmView style={[a.flex_row, a.items_center]}>
-            <Text size={15} weight="semibold" leading="tight">
-              {t("filters")}
-            </Text>
-            {activeCount > 0 && (
-              <DmView
-                style={[
-                  a.ml_6,
-                  dsStyles.textWrap,
-                  a.items_center,
-                  a.justify_center,
-                ]}
+              <Text
+                size={10}
+                weight="bold"
+                leading="normal"
+                style={{ color: colors.white }}
               >
-                <Text
-                  size={10}
-                  weight="bold"
-                  leading="normal"
-                  style={{ color: colors.white }}
-                >
-                  {activeCount}
-                </Text>
-              </DmView>
-            )}
-          </DmView>
-          <DmView style={[a.flex_1, a.items_end]}>
-            <DmView onPress={handleResetAll} hitSlop={HIT_SLOP_DEFAULT}>
-              <Text size={13} weight="semibold" leading="tight" color="brand">
-                {t("reset_all")}
+                {activeCount}
               </Text>
             </DmView>
+          )
+        }
+        action={
+          <DmView onPress={handleResetAll} hitSlop={HIT_SLOP_DEFAULT}>
+            <Text size={13} weight="semibold" leading="tight" color="brand">
+              {t("reset_all")}
+            </Text>
           </DmView>
-        </DmView>
-      </DmView>
-
-      <DmView style={dsStyles.box} />
+        }
+      />
 
       <AppScrollView
         ref={scrollRef}
         style={a.flex_1}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingTop: 16, paddingBottom: 16 }}
+        contentContainerStyle={[a.pt_4, a.pb_16]}
         keyboardShouldPersistTaps="handled"
         bounces={false}
       >
         {/* Food: fulfillment mode (moved here from the results header) */}
         {isFoodCategory && (
           <>
-            <DmView style={[a.px_16, a.mb_18]}>
-              <Text size={15} weight="bold" leading="tight" style={a.mb_10}>
+            <DmView style={[a.px_20, a.py_16]}>
+              <Text size={14} weight="bold" style={a.mb_12}>
                 {t("fulfillment")}
               </Text>
               <DmView style={a.flex_row}>
@@ -389,15 +373,15 @@ const FiltersContent: React.FC<ContentProps> = ({
                 )}
               </DmView>
             </DmView>
-            <DmView style={[a.mx_16, dsStyles.box, a.mb_18]} />
+            <DmView style={[a.mx_20, dsStyles.box]} />
           </>
         )}
 
         {/* Locked context: filters answered upfront (read-only here; they drive the cascade below) */}
         {upfrontSelections?.map((sel, idx) => (
           <React.Fragment key={`upfront-${idx}`}>
-            <DmView style={[a.px_16, a.mb_18]}>
-              <Text size={15} weight="bold" leading="tight" style={a.mb_10}>
+            <DmView style={[a.px_20, a.py_16]}>
+              <Text size={14} weight="bold" style={a.mb_12}>
                 {isAr && sel.questionTextAr
                   ? sel.questionTextAr
                   : sel.questionText}
@@ -421,12 +405,12 @@ const FiltersContent: React.FC<ContentProps> = ({
                       {
                         backgroundColor: color.surface.sunken,
                         borderWidth: 1,
-                        borderColor: "#E0E0E0",
+                        borderColor: color.border.default,
                       },
                     ]}
                   >
                     <Text
-                      size={12}
+                      size={13}
                       weight="semibold"
                       leading="tight"
                       style={{ color: colors.grey }}
@@ -437,7 +421,7 @@ const FiltersContent: React.FC<ContentProps> = ({
                 ))}
               </DmView>
             </DmView>
-            <DmView style={[a.mx_16, dsStyles.box, a.mb_18]} />
+            <DmView style={[a.mx_20, dsStyles.box]} />
           </React.Fragment>
         ))}
 
@@ -455,8 +439,8 @@ const FiltersContent: React.FC<ContentProps> = ({
               boundMax > boundMin
             return (
               <React.Fragment key={question.id}>
-                <DmView style={[a.px_16, a.mb_18]}>
-                  <Text size={15} weight="bold" leading="tight" style={a.mb_10}>
+                <DmView style={[a.px_20, a.py_16]}>
+                  <Text size={14} weight="bold" style={a.mb_12}>
                     {filterTitle(question)}
                   </Text>
                   <DmView style={[a.flex_row, a.items_center]}>
@@ -466,7 +450,7 @@ const FiltersContent: React.FC<ContentProps> = ({
                         a.px_14,
                         {
                           borderWidth: 1,
-                          borderColor: "#E0E0E0",
+                          borderColor: color.border.default,
                           borderRadius: 10,
                         },
                       ]}
@@ -504,7 +488,7 @@ const FiltersContent: React.FC<ContentProps> = ({
                         a.px_14,
                         {
                           borderWidth: 1,
-                          borderColor: "#E0E0E0",
+                          borderColor: color.border.default,
                           borderRadius: 10,
                         },
                       ]}
@@ -545,7 +529,7 @@ const FiltersContent: React.FC<ContentProps> = ({
                     </DmView>
                   )}
                 </DmView>
-                <DmView style={[a.mx_16, dsStyles.box, a.mb_18]} />
+                <DmView style={[a.mx_20, dsStyles.box]} />
               </React.Fragment>
             )
           }
@@ -556,8 +540,8 @@ const FiltersContent: React.FC<ContentProps> = ({
           if (!visibleOptions?.length) return null
           return (
             <React.Fragment key={question.id}>
-              <DmView style={[a.px_16, a.mb_18]}>
-                <Text size={15} weight="bold" leading="tight" style={a.mb_10}>
+              <DmView style={[a.px_20, a.py_16]}>
+                <Text size={14} weight="bold" style={a.mb_12}>
                   {filterTitle(question)}
                 </Text>
                 <AppScrollView
@@ -580,14 +564,14 @@ const FiltersContent: React.FC<ContentProps> = ({
                   )}
                 </AppScrollView>
               </DmView>
-              <DmView style={[a.mx_16, dsStyles.box, a.mb_18]} />
+              <DmView style={[a.mx_20, dsStyles.box]} />
             </React.Fragment>
           )
         })}
 
         {/* Pro Type */}
-        <DmView style={[a.px_16, a.mb_18]}>
-          <Text size={15} weight="bold" leading="tight" style={a.mb_10}>
+        <DmView style={[a.px_20, a.py_16]}>
+          <Text size={14} weight="bold" style={a.mb_12}>
             {t("pro_type")}
           </Text>
           <AppScrollView horizontal showsHorizontalScrollIndicator={false}>
@@ -603,14 +587,14 @@ const FiltersContent: React.FC<ContentProps> = ({
           </AppScrollView>
         </DmView>
 
-        <DmView style={[a.mx_16, dsStyles.box, a.mb_18]} />
+        <DmView style={[a.mx_20, dsStyles.box]} />
 
         {/* Distance — only shown for location-based service types
             (pro-to-customer, customer-to-pro, delivery); hidden for online/fixed */}
         {isPhysical && (
           <>
-            <DmView style={[a.px_16, a.mb_18]}>
-              <Text size={15} weight="bold" leading="tight" style={a.mb_10}>
+            <DmView style={[a.px_20, a.py_16]}>
+              <Text size={14} weight="bold" style={a.mb_12}>
                 {t("distance_km")}
               </Text>
               <Slider
@@ -634,7 +618,7 @@ const FiltersContent: React.FC<ContentProps> = ({
                     alignSelf: "flex-start",
                     minWidth: 120,
                     borderWidth: 1,
-                    borderColor: "#E0E0E0",
+                    borderColor: color.border.default,
                     borderRadius: 10,
                   },
                 ]}
@@ -665,13 +649,13 @@ const FiltersContent: React.FC<ContentProps> = ({
                 </Text>
               </DmView>
             </DmView>
-            <DmView style={[a.mx_16, dsStyles.box, a.mb_18]} />
+            <DmView style={[a.mx_20, dsStyles.box]} />
           </>
         )}
 
         {/* Minimum Rating */}
-        <DmView style={[a.px_16, a.mb_18]}>
-          <Text size={15} weight="bold" leading="tight" style={a.mb_10}>
+        <DmView style={[a.px_20, a.py_16]}>
+          <Text size={14} weight="bold" style={a.mb_12}>
             {t("minimum_rating")}
           </Text>
           <AppScrollView horizontal showsHorizontalScrollIndicator={false}>
@@ -688,11 +672,11 @@ const FiltersContent: React.FC<ContentProps> = ({
           </AppScrollView>
         </DmView>
 
-        <DmView style={[a.mx_16, dsStyles.box, a.mb_18]} />
+        <DmView style={[a.mx_20, dsStyles.box]} />
 
         {/* Payment Method */}
-        <DmView style={[a.px_16, a.mb_18]}>
-          <Text size={15} weight="bold" leading="tight" style={a.mb_10}>
+        <DmView style={[a.px_20, a.py_16]}>
+          <Text size={14} weight="bold" style={a.mb_12}>
             {t("payment_method")}
           </Text>
           <AppScrollView horizontal showsHorizontalScrollIndicator={false}>
@@ -707,25 +691,7 @@ const FiltersContent: React.FC<ContentProps> = ({
       </AppScrollView>
 
       {/* Bottom button */}
-      <DmView
-        style={[
-          a.px_16,
-          a.pt_14,
-          dsStyles.safeArea,
-          shadow.bar,
-          { paddingBottom: insets.bottom + 12 },
-        ]}
-      >
-        <Button
-          title={t("show_results")}
-          onPress={handleShowResults}
-          size={px(46)}
-          shape="r10"
-          label={14}
-          labelWeight="semibold"
-          labelLeading="normal"
-        />
-      </DmView>
+      <SheetFooter title={t("show_results")} onPress={handleShowResults} />
     </SafeAreaView>
   )
 }

@@ -1,12 +1,10 @@
 import { StyleSheet } from "react-native"
-import { shadow } from "@tappler/shared/src/ds"
 import colors from "@tappler/shared/src/styles/colors"
 
 export default StyleSheet.create({
   inputBorder: {
     borderWidth: 1,
-    borderRadius: 10,
-    ...shadow.raised,
+    borderRadius: 4,
   },
   containerNotHideBorders: {
     borderBottomWidth: 1,

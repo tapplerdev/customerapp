@@ -7,11 +7,9 @@ import { DmView } from "@tappler/shared/src/components/UI"
 import { RootStackScreenProps } from "navigation/types"
 import { useGetCustomerJobByIdQuery } from "services/api"
 import { isReviewableJobPro } from "utils/foodOrderState"
-import { HIT_SLOP_DEFAULT } from "@tappler/shared/src/styles/helpersStyles"
-import colors from "@tappler/shared/src/styles/colors"
 
-import CloseIcon from "@tappler/shared/src/assets/icons/close.svg"
 import { Text, a, px } from "@tappler/shared/src/ds"
+import { ScreenHeader } from "@tappler/shared/src/ds/ScreenHeader"
 import styles from "./styles"
 
 type Props = RootStackScreenProps<"ReviewProSelectionScreen">
@@ -55,26 +53,15 @@ const ReviewProSelectionScreen: React.FC<Props> = ({ route, navigation }) => {
   }
 
   return (
-    <SafeAreaView style={[a.flex_1, styles.safeArea]}>
+    <SafeAreaView
+      style={[a.flex_1, styles.safeArea]}
+      edges={["top", "left", "right"]}
+    >
       {/* Header */}
-      <DmView style={[a.flex_row, a.items_center, a.px_16, a.py_12]}>
-        <DmView
-          style={[styles.iconWrap, a.items_center, a.justify_center]}
-          hitSlop={HIT_SLOP_DEFAULT}
-          onPress={() => navigation.goBack()}
-        >
-          <CloseIcon width={14} height={14} fill={colors.red} />
-        </DmView>
-        <DmView style={[a.flex_1, a.items_center]}>
-          <Text size={16} weight="semibold" leading="tight">
-            {categoryName}
-          </Text>
-          <Text size={11} leading="tight" color="tertiary">
-            {t("request_id")}: {jobId}
-          </Text>
-        </DmView>
-        <DmView style={styles.box} />
-      </DmView>
+      <ScreenHeader
+        title={categoryName}
+        subtitle={`${t("request_id")}: ${jobId}`}
+      />
 
       {/* Title */}
       <DmView style={[a.px_16, a.mt_20]}>

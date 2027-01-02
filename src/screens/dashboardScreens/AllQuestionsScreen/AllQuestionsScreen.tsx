@@ -1,12 +1,10 @@
 import React, { useEffect, useMemo, useState, useRef } from "react"
 import type { ScrollView } from "react-native"
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
+import { SafeAreaView } from "react-native-safe-area-context"
 import { useTranslation } from "react-i18next"
 
 import { DmView } from "@tappler/shared/src/components/UI"
 import { AllQuestionsParams } from "navigation/types"
-import { HIT_SLOP_DEFAULT } from "@tappler/shared/src/styles/helpersStyles"
-import colors from "@tappler/shared/src/styles/colors"
 import { QuestionAnswerType } from "types/job"
 import QuestionComponent from "components/QuestionComponent/QuestionComponent"
 import {
@@ -19,9 +17,12 @@ import NativeSheet from "@tappler/shared/src/components/NativeSheet/NativeSheet"
 import { useFullSheetHeight } from "@tappler/shared/src/components/NativeSheet/useFullSheetHeight"
 import { useKeyboardInset } from "@tappler/shared/src/hooks/useKeyboardInset"
 
-import CloseIcon from "@tappler/shared/src/assets/icons/close.svg"
+import CheckedIcon from "@tappler/shared/src/assets/icons/circle-checkbox-checked.svg"
+import UncheckedIcon from "@tappler/shared/src/assets/icons/circle-checkbox.svg"
 import { AppScrollView } from "components/scroll"
-import { Text, Button, a as atoms, px, shadow } from "@tappler/shared/src/ds"
+import SheetFooter from "components/SheetFooter/SheetFooter"
+import SheetTopBar from "components/SheetTopBar/SheetTopBar"
+import { Text, a as atoms } from "@tappler/shared/src/ds"
 import dsStyles from "./styles"
 
 const PLACE_OF_SERVICE_LABELS: Record<string, string> = {
@@ -53,7 +54,6 @@ const AllQuestionsContent: React.FC<ContentProps> = ({
   onClose,
   registerCommit,
 }) => {
-  const insets = useSafeAreaInsets()
   const keyboardInset = useKeyboardInset()
   const { t, i18n } = useTranslation()
   const isAr = i18n.language === "ar"
@@ -199,36 +199,7 @@ const AllQuestionsContent: React.FC<ContentProps> = ({
       ]}
     >
       {/* Header */}
-      <DmView
-        style={[atoms.items_center, atoms.pt_16, atoms.pb_12, atoms.px_16]}
-      >
-        <DmView
-          style={[
-            atoms.flex_row,
-            atoms.items_center,
-            atoms.justify_center,
-            atoms.w_full,
-          ]}
-        >
-          <DmView style={atoms.flex_1} />
-          <Text size={16} weight="semibold">
-            {t("job_details")}
-          </Text>
-          <DmView style={[atoms.flex_1, atoms.items_end]}>
-            <DmView
-              onPress={handleClose}
-              style={[
-                dsStyles.iconWrap,
-                atoms.items_center,
-                atoms.justify_center,
-              ]}
-              hitSlop={HIT_SLOP_DEFAULT}
-            >
-              <CloseIcon width={16} height={16} color={colors.red} />
-            </DmView>
-          </DmView>
-        </DmView>
-      </DmView>
+      <SheetTopBar title={t("job_details")} onClose={handleClose} />
 
       {/* Scrollable content */}
       <AppScrollView
@@ -241,7 +212,7 @@ const AllQuestionsContent: React.FC<ContentProps> = ({
       >
         {/* Category name + subtitle */}
         <DmView style={[atoms.px_16, atoms.pt_20, atoms.pb_16]}>
-          <Text size={20} weight="bold" leading="tight">
+          <Text size={20} weight="semibold" leading="tight">
             {categoryName}
           </Text>
           <Text size={13} color="tertiary" style={atoms.mt_4}>
@@ -254,7 +225,12 @@ const AllQuestionsContent: React.FC<ContentProps> = ({
           <>
             <DmView style={[atoms.mx_16, dsStyles.box]} />
             <DmView style={[atoms.px_16, atoms.pt_20, atoms.pb_8]}>
-              <Text size={15} weight="bold" leading="tight" style={atoms.mb_14}>
+              <Text
+                size={16}
+                weight="semibold"
+                leading="tight"
+                style={atoms.mb_14}
+              >
                 {t("how_do_you_want_service")}
               </Text>
               {placeOfServiceOptions.map((option) => {
@@ -274,18 +250,11 @@ const AllQuestionsContent: React.FC<ContentProps> = ({
                     <Text size={13} leading="tight" style={atoms.flex_1}>
                       {t(labelKey)}
                     </Text>
-                    <DmView
-                      style={[
-                        dsStyles.box2,
-                        atoms.items_center,
-                        atoms.justify_center,
-                        isSelected
-                          ? dsStyles.boxSelected
-                          : dsStyles.boxNotSelected,
-                      ]}
-                    >
-                      {isSelected && <DmView style={dsStyles.box3} />}
-                    </DmView>
+                    {isSelected ? (
+                      <CheckedIcon width={22} height={22} />
+                    ) : (
+                      <UncheckedIcon width={22} height={22} />
+                    )}
                   </DmView>
                 )
               })}
@@ -298,7 +267,12 @@ const AllQuestionsContent: React.FC<ContentProps> = ({
           <>
             <DmView style={[atoms.mx_16, dsStyles.box]} />
             <DmView style={[atoms.px_16, atoms.pt_20, atoms.pb_8]}>
-              <Text size={15} weight="bold" leading="tight" style={atoms.mb_14}>
+              <Text
+                size={16}
+                weight="semibold"
+                leading="tight"
+                style={atoms.mb_14}
+              >
                 {t("where_do_you_need_service")}
               </Text>
               {venueCategory.fixedLocations.map((venue) => {
@@ -317,18 +291,11 @@ const AllQuestionsContent: React.FC<ContentProps> = ({
                     <Text size={13} leading="tight" style={atoms.flex_1}>
                       {venueName(venue, isAr)}
                     </Text>
-                    <DmView
-                      style={[
-                        dsStyles.box2,
-                        atoms.items_center,
-                        atoms.justify_center,
-                        isSelected
-                          ? dsStyles.boxSelected
-                          : dsStyles.boxNotSelected,
-                      ]}
-                    >
-                      {isSelected && <DmView style={dsStyles.box3} />}
-                    </DmView>
+                    {isSelected ? (
+                      <CheckedIcon width={22} height={22} />
+                    ) : (
+                      <UncheckedIcon width={22} height={22} />
+                    )}
                   </DmView>
                 )
               })}
@@ -364,22 +331,11 @@ const AllQuestionsContent: React.FC<ContentProps> = ({
       </AppScrollView>
 
       {/* Bottom button */}
-      <DmView
-        style={[
-          atoms.px_16,
-          dsStyles.buttonWrap,
-          shadow.bar,
-          { paddingBottom: insets.bottom + 16 },
-        ]}
-      >
-        <Button
-          title={t("see_matches")}
-          onPress={handleSeeMatches}
-          size={px(52)}
-          shape="r10"
-          labelWeight="semibold"
-        />
-      </DmView>
+      <SheetFooter
+        isOnGutter
+        title={t("see_matches")}
+        onPress={handleSeeMatches}
+      />
     </SafeAreaView>
   )
 }

@@ -15,10 +15,6 @@ export default StyleSheet.create({
   safeArea: {
     backgroundColor: colors.white,
   },
-  iconWrap: {
-    width: 32,
-    height: 32,
-  },
   textWrap: {
     width: 18,
     height: 18,

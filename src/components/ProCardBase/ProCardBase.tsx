@@ -14,7 +14,8 @@ import BusinessIcon from "assets/icons/business.svg"
 import MailIcon from "assets/icons/mail.svg"
 
 import styles from "./styles"
-import { Text, Button, a, px } from "@tappler/shared/src/ds"
+import { Text, a, px } from "@tappler/shared/src/ds"
+import PairButton from "@tappler/shared/src/components/ModalButtons/PairButton"
 import RatingSummary from "@tappler/shared/src/components/RatingSummary"
 import OffersBox from "@tappler/shared/src/components/OffersBox"
 import { useFailedIcons } from "@tappler/shared/src/hooks/useFailedIcons"
@@ -305,34 +306,20 @@ const ProCardBase: React.FC<ProCardBaseProps> = ({
         )}
       </OffersBox>
 
-      {/* SELECT ME / PASS buttons */}
+      {/* Select me / Pass buttons */}
       {showSelectPassButtons && !isRejected && (
-        <DmView style={[a.mt_12, a.flex_row, a.items_center]}>
-          <DmView style={[a.flex_1, a.mr_8, styles.buttonShadow]}>
-            <Button
-              title={t("select_me").toUpperCase()}
-              onPress={onSelect}
-              size={px(38)}
-              shape="r10"
-              variant="bordered"
-              label={12}
-              labelWeight="semibold"
-              labelLeading="tight"
-              labelColor="primary"
-            />
-          </DmView>
-          <DmView style={[a.flex_1, styles.buttonShadow]}>
-            <Button
-              title={t("pass").toUpperCase()}
-              onPress={onPass}
-              size={px(38)}
-              shape="r10"
-              variant="bordered"
-              label={12}
-              labelWeight="semibold"
-              labelLeading="tight"
-            />
-          </DmView>
+        <DmView style={[a.mt_12, a.flex_row, styles.selectPassRow]}>
+          <PairButton
+            title={t("select_me")}
+            onPress={onSelect}
+            style={a.flex_1}
+          />
+          <PairButton
+            title={t("pass")}
+            onPress={onPass}
+            variant="white"
+            style={a.flex_1}
+          />
         </DmView>
       )}
 

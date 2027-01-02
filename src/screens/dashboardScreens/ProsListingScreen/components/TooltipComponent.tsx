@@ -84,7 +84,7 @@ const TooltipComponent: React.FC<TooltipProps> = ({ handleStop }) => {
           title={t("got_it")}
           onPress={handleGotIt}
           size={px(34)}
-          shape="r10"
+          shape={px(3)}
         />
       </DmView>
     </DmView>

@@ -233,6 +233,9 @@ const FoodCartScreen: React.FC<Props> = ({ route, navigation }) => {
           <Button
             title={t("back")}
             size={px(41)}
+            shape="r5"
+            label="sm"
+            labelWeight="semibold"
             paddingX={40}
             style={a.mt_20}
             onPress={() => navigation.goBack()}
@@ -245,8 +248,8 @@ const FoodCartScreen: React.FC<Props> = ({ route, navigation }) => {
             contentContainerStyle={{ paddingBottom: 24 }}
           >
             <Text
-              size={22}
-              weight="bold"
+              size={20}
+              weight="semibold"
               leading="tight"
               style={[a.px_16, a.pt_20, a.pb_6]}
             >
@@ -282,12 +285,12 @@ const FoodCartScreen: React.FC<Props> = ({ route, navigation }) => {
           </AppScrollView>
 
           {/* Same pinned footer as the Filters sheet and the menu basket bar:
-              white container, shadow cast upward onto the content it covers.
-              The button keeps its own pill radius. */}
+              white container, shadow cast upward onto the content it
+              covers. */}
           <DmView
             style={[
               a.px_16,
-              a.pt_14,
+              a.pt_12,
               styles.safeArea,
               shadow.bar,
               { paddingBottom: insets.bottom + FOOTER_BAR_GAP },
@@ -296,6 +299,7 @@ const FoodCartScreen: React.FC<Props> = ({ route, navigation }) => {
             <Button
               title={t("continue")}
               size={px(48)}
+              shape="r10"
               label="md"
               labelWeight="semibold"
               onPress={() =>

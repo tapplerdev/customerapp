@@ -1,6 +1,6 @@
 import { StyleSheet } from "react-native"
 import colors from "@tappler/shared/src/styles/colors"
-import { RULE_WEIGHT, color } from "@tappler/shared/src/ds"
+import { RULE_WEIGHT, color, shadow } from "@tappler/shared/src/ds"
 
 /** The account type pill's and the Featured sticker's height (#522). */
 export const PILL_HEIGHT = 24
@@ -27,11 +27,7 @@ export default StyleSheet.create({
   },
   animated: {
     backgroundColor: colors.white,
-    borderBottomWidth: RULE_WEIGHT,
-    borderTopColor: colors.grey2,
-    borderRightColor: colors.grey2,
-    borderBottomColor: colors.grey2,
-    borderLeftColor: colors.grey2,
+    ...shadow.raised,
   },
   iconWrap: {
     width: 28,
@@ -80,7 +76,7 @@ export default StyleSheet.create({
     marginTop: 12,
   },
   box2: {
-    paddingTop: 16,
+    paddingTop: 20,
     borderTopColor: colors.grey53,
     borderRightColor: colors.grey53,
     borderBottomColor: colors.grey53,

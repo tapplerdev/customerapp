@@ -197,10 +197,9 @@ const CalendarTimePicker: React.FC<Props> = ({
               <DmView
                 key={index}
                 style={[
-                  a.px_14,
+                  a.px_16,
                   a.py_10,
                   styles.container,
-                  a.border_1,
                   isSelected
                     ? styles.containerSelected
                     : styles.containerNotSelected,
@@ -209,10 +208,10 @@ const CalendarTimePicker: React.FC<Props> = ({
                 onPress={tooEarly ? undefined : () => handleSlotPress(index)}
               >
                 <Text
-                  size={12}
+                  size={13}
                   weight="medium"
-                  leading="tight"
-                  color={isSelected ? "brand" : "primary"}
+                  leading="loose"
+                  color={isSelected ? "primary" : "secondary"}
                 >
                   {slot.label}
                 </Text>
@@ -225,10 +224,9 @@ const CalendarTimePicker: React.FC<Props> = ({
           <DmView
             style={[
               a.mt_16,
-              a.px_14,
-              a.py_12,
+              a.px_16,
+              a.py_10,
               styles.container,
-              a.border_1,
               isAnyTime
                 ? styles.containerSelected
                 : styles.containerNotSelected,
@@ -239,7 +237,7 @@ const CalendarTimePicker: React.FC<Props> = ({
               size={13}
               weight="medium"
               leading="loose"
-              color={isAnyTime ? "brand" : "primary"}
+              color={isAnyTime ? "primary" : "secondary"}
             >
               {t("any_time")}
             </Text>

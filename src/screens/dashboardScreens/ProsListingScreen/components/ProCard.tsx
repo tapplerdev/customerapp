@@ -362,13 +362,7 @@ const ProCard: React.FC<Props> = ({
       {/* Buttons: Chat + Select */}
       <DmView style={[a.mt_12, a.flex_row, a.items_center]}>
         <DmView
-          style={[
-            styles.iconWrap,
-            a.items_center,
-            a.justify_center,
-            styles.buttonShadow,
-            { flex: 1 },
-          ]}
+          style={[styles.button, a.items_center, a.justify_center, { flex: 1 }]}
           onPress={() => onMessage?.(pro)}
         >
           <MessagesRedIcon width={18} height={18} />
@@ -377,15 +371,14 @@ const ProCard: React.FC<Props> = ({
           <DmView
             style={[
               a.ml_8,
-              styles.iconWrap,
+              styles.button,
               a.items_center,
               a.justify_center,
-              styles.buttonShadow,
               { flex: 2, borderColor: colors.red, backgroundColor: colors.red },
             ]}
             onPress={() => onViewMenu?.(pro)}
           >
-            <Text size={13} weight="semibold" leading="loose" color="inverse">
+            <Text size={14} weight="semibold" leading="tight" color="inverse">
               {t("food_menu")}
             </Text>
           </DmView>
@@ -393,10 +386,9 @@ const ProCard: React.FC<Props> = ({
           <DmView
             style={[
               a.ml_8,
-              styles.iconWrap,
+              styles.button,
               a.items_center,
               a.justify_center,
-              styles.buttonShadow,
               {
                 flex: 2,
                 borderColor: color.brand.primary,
@@ -406,9 +398,9 @@ const ProCard: React.FC<Props> = ({
             onPress={() => onSelect(pro)}
           >
             <Text
-              size={13}
-              weight="medium"
-              leading="loose"
+              size={14}
+              weight="semibold"
+              leading="tight"
               color={isSelected ? "inverse" : "primary"}
             >
               {isSelected ? t("selected") : t("select_me")}

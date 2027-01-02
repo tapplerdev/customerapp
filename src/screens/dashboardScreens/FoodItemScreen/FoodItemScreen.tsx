@@ -301,6 +301,9 @@ const FoodItemScreen: React.FC<Props> = ({ route, navigation }) => {
         <Button
           title={t("back")}
           size={px(41)}
+          shape="r5"
+          label="sm"
+          labelWeight="semibold"
           paddingX={40}
           style={a.mt_20}
           onPress={() => navigation.goBack()}

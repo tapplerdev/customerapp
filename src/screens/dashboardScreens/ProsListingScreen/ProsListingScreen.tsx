@@ -32,6 +32,7 @@ import ProCard from "./components/ProCard"
 import TooltipComponent from "./components/TooltipComponent"
 import LoadingOverlay from "components/LoadingOverlay/LoadingOverlay"
 import { overscroll } from "components/scroll"
+import { useBottomSpace } from "@tappler/shared/src/hooks/useBottomSpace"
 import { useAfterTransition } from "@tappler/shared/src/hooks/useAfterTransition"
 import { useSearchImpressions } from "hooks/useSearchImpressions"
 import { questionFlowEventBus } from "events/questionFlowEventBus"
@@ -52,14 +53,14 @@ import JobDetailsIcon from "assets/icons/job-details.svg"
 import FilterSlidersIcon from "assets/icons/filter-sliders.svg"
 import ErrorModal from "components/ErrorModal"
 import { asksVenue, listingPlace, pickedVenue } from "utils/fixedLocation"
-import styles from "./styles"
+import styles, { CONTINUE_TOP } from "./styles"
 import {
-  Divider,
   Text,
   Button,
+  SCROLL_END_GAP,
   a as atoms,
   color,
-  px,
+  controls,
 } from "@tappler/shared/src/ds"
 
 type Props = RootStackScreenProps<"ProsListingScreen">
@@ -75,6 +76,7 @@ const ProsListingContent: React.FC<Props> = ({ route, navigation }) => {
   const isAr = i18n.language === "ar"
   const { dontShowBestDealTooltip } = useTypedSelector((store) => store.auth)
   const insets = useSafeAreaInsets()
+  const bottom = useBottomSpace()
 
   // Mutable local state — initialized from route params, updatable when customer changes service/address
   const [categoryId, setCategoryId] = useState(route.params.categoryId)
@@ -1269,7 +1271,6 @@ const ProsListingContent: React.FC<Props> = ({ route, navigation }) => {
             </DmView>
           </DmView>
         </DmView>
-        <Divider color={colors.grey19} />
 
         {/* Job details banner + matches heading */}
         <DmView style={[atoms.px_16, atoms.pt_14, atoms.pb_8, styles.row]}>
@@ -1297,7 +1298,7 @@ const ProsListingContent: React.FC<Props> = ({ route, navigation }) => {
             </DmView>
           )}
           {pros.length > 0 && (
-            <Text size={px(19)} weight="bold" leading={px(24)}>
+            <Text size={20} weight="semibold" leading="tight">
               {pros.length}{" "}
               {isFoodCategory
                 ? foodFulfillment === "pickup"
@@ -1321,24 +1322,18 @@ const ProsListingContent: React.FC<Props> = ({ route, navigation }) => {
               atoms.flex_1,
               atoms.items_center,
               atoms.justify_center,
-              atoms.px_40,
+              atoms.px_24,
             ]}
           >
-            <Text
-              size={16}
-              weight="semibold"
-              leading="tight"
-              color="tertiary"
-              align="center"
-            >
+            <Text size={14} weight="bold" align="center">
               {t("no_pros_found")}
             </Text>
             <Text
-              size={12}
-              leading="tight"
-              color="tertiary"
+              size={13}
+              leading="normal"
+              color="secondary"
               align="center"
-              style={atoms.mt_8}
+              style={atoms.mt_6}
             >
               {t("no_pros_found_descr")}
             </Text>
@@ -1355,7 +1350,14 @@ const ProsListingContent: React.FC<Props> = ({ route, navigation }) => {
             // item heights itself, so the old estimate is not just unnecessary, it
             // no longer type-checks. estimateProCardHeight existed only to feed it
             // and has been deleted with it.
-            contentContainerStyle={{ paddingTop: 12, paddingBottom: 90 }}
+            contentContainerStyle={{
+              paddingTop: 12,
+              paddingBottom:
+                CONTINUE_TOP +
+                controls.button.lg +
+                bottom.footer +
+                SCROLL_END_GAP,
+            }}
             showsVerticalScrollIndicator={false}
             // FlashList renders its own ScrollView, so the App* wrappers in
             // components/scroll cannot cover it. This is a plain prop because
@@ -1386,7 +1388,7 @@ const ProsListingContent: React.FC<Props> = ({ route, navigation }) => {
             position: "absolute",
             left: 16,
             right: 16,
-            bottom: 130,
+            bottom: CONTINUE_TOP + controls.button.lg + bottom.footer + 16,
             zIndex: 50,
             opacity: noticeAnim,
             transform: [
@@ -1419,6 +1421,7 @@ const ProsListingContent: React.FC<Props> = ({ route, navigation }) => {
           style={[
             styles.continueContainer,
             {
+              paddingBottom: bottom.footer,
               transform: [
                 {
                   translateY: slideAnim.interpolate({
@@ -1433,9 +1436,10 @@ const ProsListingContent: React.FC<Props> = ({ route, navigation }) => {
           <Button
             title={t("continue")}
             onPress={handleContinue}
-            label={14}
+            size="lg"
+            shape="r5"
+            label="sm"
             labelWeight="semibold"
-            labelLeading="normal"
           />
         </Animated.View>
       )}
@@ -1502,26 +1506,18 @@ const ProsListingContent: React.FC<Props> = ({ route, navigation }) => {
                 atoms.px_40,
               ]}
             >
-              <Text
-                size={16}
-                weight="semibold"
-                leading="tight"
-                color="tertiary"
-                align="center"
-              >
+              <Text size={14} weight="medium" color="secondary" align="center">
                 {t("an_error_occurred")}
               </Text>
-              <Button
-                title={t("try_again")}
+              <DmView
+                style={[atoms.mt_10, atoms.px_12, atoms.py_6]}
                 onPress={() => refetchService()}
-                size={px(41)}
-                shape="r5"
-                paddingX={40}
-                label="sm"
-                labelWeight="semibold"
-                labelLeading="normal"
-                style={atoms.mt_20}
-              />
+                accessibilityRole="button"
+              >
+                <Text size={14} weight="semibold" color="brand">
+                  {t("try_again")}
+                </Text>
+              </DmView>
             </DmView>
           ) : !serviceData ? (
             <LoadingOverlay />

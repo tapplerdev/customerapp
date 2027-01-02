@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next"
 import FastImage from "react-native-fast-image"
 import ImageCropPicker, { ImageOrVideo } from "react-native-image-crop-picker"
 import { requestGalleryPermission } from "@tappler/shared/src/hooks/permissionHooks"
+import { useBottomSpace } from "@tappler/shared/src/hooks/useBottomSpace"
 
 import { DmChecbox, DmView } from "@tappler/shared/src/components/UI"
 import { openPermissionAlert } from "utils/openPermissionAlert"
@@ -23,6 +24,7 @@ import colors from "@tappler/shared/src/styles/colors"
 import ChevronLeftIcon from "assets/icons/chevron-left.svg"
 import StarIcon from "assets/icons/star.svg"
 import CameraPlusIcon from "assets/icons/camera-plus.svg"
+import BigCheckIcon from "assets/icons/check-mark-big.svg"
 import CloseIcon from "@tappler/shared/src/assets/icons/close.svg"
 import styles from "./styles"
 import { AppKeyboardAwareScrollView } from "components/scroll"
@@ -42,6 +44,7 @@ const ReviewFormScreen: React.FC<Props> = ({ route, navigation }) => {
   const { jobId, proId } = route.params
   const { t, i18n } = useTranslation()
   const isAr = i18n.language === "ar"
+  const bottom = useBottomSpace()
 
   const { data: job } = useGetCustomerJobByIdQuery(jobId)
   const [createReview] = useCreateReviewMutation()
@@ -151,7 +154,10 @@ const ReviewFormScreen: React.FC<Props> = ({ route, navigation }) => {
   }
 
   return (
-    <SafeAreaView style={[a.flex_1, styles.safeArea]}>
+    <SafeAreaView
+      style={[a.flex_1, styles.safeArea]}
+      edges={["top", "left", "right"]}
+    >
       {/* Header */}
       <DmView style={[a.flex_row, a.items_center, a.px_16, a.py_12]}>
         <DmView
@@ -174,12 +180,12 @@ const ReviewFormScreen: React.FC<Props> = ({ route, navigation }) => {
         return key inserts a newline rather than dismissing. A plain ScrollView
         adds no keyboard contentInset on iOS — nothing in this app sets
         automaticallyAdjustKeyboardInsets — so with flexGrow:1 the content is
-        exactly the frame height and that 40px tail was the entire scroll range:
+        exactly the frame height and the bottom padding was the entire scroll range:
         the button stayed under the keys. Same fix as DeleteAccountScreen /
         AddNewAddressScreen / RegisterScreen.
       */}
       <AppKeyboardAwareScrollView
-        contentContainerStyle={{ flexGrow: 1, paddingBottom: 40 }}
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: bottom.footer }}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
@@ -356,17 +362,16 @@ const ReviewFormScreen: React.FC<Props> = ({ route, navigation }) => {
             )}
           </DmView>
 
-          {/* Submit button: a centred column 20 inside the fields on each
-              side. */}
-          <DmView style={[a.px_20, a.mt_30]}>
+          <DmView style={a.mt_30}>
             <Button
               title={t("submit_review")}
               onPress={handleSubmit}
               disabled={!isFormReady}
               isLoading={isLoading}
-              label={14}
+              size="lg"
+              shape="r5"
+              label="sm"
               labelWeight="semibold"
-              labelLeading="normal"
             />
           </DmView>
         </DmView>
@@ -395,6 +400,10 @@ const ReviewFormScreen: React.FC<Props> = ({ route, navigation }) => {
         descr={t("review_submitted_descr")}
         titleBtn={t("OK")}
         onPress={() => setSubmitted(false)}
+        Icon={<BigCheckIcon />}
+        titleStyle={a.mt_12}
+        descrType={{ size: 13, leading: "loose" }}
+        descrStyle={a.mt_4}
       />
     </SafeAreaView>
   )

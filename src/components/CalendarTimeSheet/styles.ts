@@ -5,8 +5,4 @@ export default StyleSheet.create({
   box: {
     backgroundColor: colors.white,
   },
-  iconWrap: {
-    width: 32,
-    height: 32,
-  },
 })

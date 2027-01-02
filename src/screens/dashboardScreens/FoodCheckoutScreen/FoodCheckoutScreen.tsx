@@ -481,7 +481,7 @@ const FoodCheckoutScreen: React.FC<Props> = ({ route, navigation }) => {
   }
 
   const sectionTitle = (label: string) => (
-    <Text size={15} weight="bold" leading="tight" style={a.mb_10}>
+    <Text size={16} weight="semibold" leading="tight" style={a.mb_10}>
       {label}
     </Text>
   )
@@ -842,12 +842,11 @@ const FoodCheckoutScreen: React.FC<Props> = ({ route, navigation }) => {
       </AppScrollView>
 
       {/* Same pinned white footer as the menu basket bar and the cart, with the
-          shadow cast upward onto the content it covers. The button keeps its
-          own pill radius. */}
+          shadow cast upward onto the content it covers. */}
       <DmView
         style={[
           a.px_16,
-          a.pt_14,
+          a.pt_12,
           styles.safeArea,
           shadow.bar,
           { paddingBottom: insets.bottom + FOOTER_BAR_GAP },
@@ -855,10 +854,10 @@ const FoodCheckoutScreen: React.FC<Props> = ({ route, navigation }) => {
       >
         <Button
           title={t("review_order")}
-          size="md"
-          label={14}
+          size={px(48)}
+          shape="r10"
+          label="md"
           labelWeight="semibold"
-          labelLeading="normal"
           disabled={!canSubmit}
           onPress={canSubmit ? handleReviewOrder : undefined}
         />

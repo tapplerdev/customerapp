@@ -1,12 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Animated, Easing, Keyboard, StyleSheet } from "react-native"
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
+import { SafeAreaView } from "react-native-safe-area-context"
 import { useTranslation } from "react-i18next"
 
 import { DmChecbox, DmView } from "@tappler/shared/src/components/UI"
 import { QuestionFlowParams } from "navigation/types"
-import { HIT_SLOP_DEFAULT } from "@tappler/shared/src/styles/helpersStyles"
-import colors from "@tappler/shared/src/styles/colors"
 import { FixedLocationType, ServiceQuestionType } from "types/cms"
 import { QuestionAnswerType } from "types/job"
 import QuestionComponent from "components/QuestionComponent/QuestionComponent"
@@ -23,16 +21,19 @@ import {
 
 import CloseIcon from "@tappler/shared/src/assets/icons/close.svg"
 import { AppScrollView } from "components/scroll"
+import SheetFooter from "components/SheetFooter/SheetFooter"
 import {
   Text,
-  Button,
   a as atoms,
   color,
   px,
   shadow,
   useLayout,
 } from "@tappler/shared/src/ds"
-import { ScreenHeader } from "@tappler/shared/src/ds/ScreenHeader"
+import {
+  ScreenHeader,
+  ScreenHeaderAction,
+} from "@tappler/shared/src/ds/ScreenHeader"
 import dsStyles from "./styles"
 
 // Maps place-of-service values to their i18n label keys (same as AllQuestionsScreen)
@@ -186,7 +187,6 @@ const StepView: React.FC<{ stepIndex: number }> = ({ stepIndex }) => {
   const ctx = React.useContext(SharedStateContext)!
   const { t, i18n } = useTranslation()
   const isAr = i18n.language === "ar"
-  const insets = useSafeAreaInsets()
   const keyboardInset = useKeyboardInset()
 
   const currentStep = ctx.steps[stepIndex]
@@ -320,17 +320,9 @@ const StepView: React.FC<{ stepIndex: number }> = ({ stepIndex }) => {
         onBack={handleBack}
         style={atoms.pb_8}
         right={
-          <DmView
-            style={[
-              dsStyles.iconWrap,
-              atoms.items_center,
-              atoms.justify_center,
-            ]}
-            hitSlop={HIT_SLOP_DEFAULT}
-            onPress={ctx.onDone}
-          >
-            <CloseIcon width={16} height={16} color={colors.red} />
-          </DmView>
+          <ScreenHeaderAction label={t("close")} onPress={ctx.onDone}>
+            <CloseIcon />
+          </ScreenHeaderAction>
         }
       />
 
@@ -368,23 +360,12 @@ const StepView: React.FC<{ stepIndex: number }> = ({ stepIndex }) => {
       </AppScrollView>
 
       {/* Bottom button */}
-      <DmView
-        style={[
-          atoms.px_16,
-          dsStyles.buttonWrap,
-          shadow.bar,
-          { paddingBottom: insets.bottom + 16 },
-        ]}
-      >
-        <Button
-          title={isLastStep ? t("done") : t("next")}
-          onPress={handleNext}
-          disabled={!isCurrentAnswered}
-          size={px(52)}
-          shape="r10"
-          labelWeight="semibold"
-        />
-      </DmView>
+      <SheetFooter
+        isOnGutter
+        title={isLastStep ? t("done") : t("next")}
+        onPress={handleNext}
+        disabled={!isCurrentAnswered}
+      />
     </SafeAreaView>
   )
 }

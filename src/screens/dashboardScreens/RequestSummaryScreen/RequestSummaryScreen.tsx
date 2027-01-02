@@ -1,6 +1,6 @@
 import React, { useState } from "react"
 import { Image, StyleSheet, View } from "react-native"
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
+import { SafeAreaView } from "react-native-safe-area-context"
 import { useTranslation } from "react-i18next"
 import MapView from "react-native-maps"
 import MapPinMarker from "@tappler/shared/src/components/MapPinMarker"
@@ -13,6 +13,7 @@ import { useCreateJobMutation, useGetServiceByIdQuery } from "services/api"
 import { useTypedSelector } from "store"
 import { HIT_SLOP_DEFAULT } from "@tappler/shared/src/styles/helpersStyles"
 import colors from "@tappler/shared/src/styles/colors"
+import ScreenFooter from "@tappler/shared/src/components/ScreenFooter"
 import ErrorModal from "components/ErrorModal"
 import { CreateJobRequest } from "types/job"
 import { uuidV4 } from "utils/uuid"
@@ -34,7 +35,7 @@ import StarIcon from "assets/icons/star.svg"
 import CheckMarkIcon from "@tappler/shared/src/assets/icons/check-mark.svg"
 import CloseIcon from "@tappler/shared/src/assets/icons/close.svg"
 import { AppScrollView } from "components/scroll"
-import { Text, Button, a, color, px, shadow } from "@tappler/shared/src/ds"
+import { Text, Button, a, color, px } from "@tappler/shared/src/ds"
 import { ScreenHeader } from "@tappler/shared/src/ds/ScreenHeader"
 import dsStyles from "./styles"
 
@@ -44,9 +45,7 @@ const PINK2 = color.brand.tintSoft
 const FG3 = color.text.tertiary
 const BG2 = color.surface.raised
 const BORDER1 = color.border.subtle
-// No token for these two: a divider between rows, and the dashed border of
-// the "not decided" tile.
-const BORDER_DIVIDER = "#EDEDED"
+// No token for this one: the dashed border of the "not decided" tile.
 const NOT_DECIDED_BORDER = "#D9D9D9"
 
 type Props = RootStackScreenProps<"RequestSummaryScreen">
@@ -71,7 +70,6 @@ const RequestSummaryScreen: React.FC<Props> = ({ route, navigation }) => {
 
   const { t, i18n } = useTranslation()
   const isAr = i18n.language === "ar"
-  const insets = useSafeAreaInsets()
 
   const [createJob] = useCreateJobMutation()
   const { data: serviceData, refetch: refetchService } =
@@ -373,10 +371,9 @@ const RequestSummaryScreen: React.FC<Props> = ({ route, navigation }) => {
         style={[
           a.flex_row,
           a.items_center,
-          a.px_12,
-          a.py_14,
+          a.p_14,
           !isLast
-            ? { borderBottomWidth: 1, borderBottomColor: BORDER_DIVIDER }
+            ? { borderBottomWidth: 1, borderBottomColor: color.divider }
             : undefined,
         ]}
       >
@@ -468,9 +465,10 @@ const RequestSummaryScreen: React.FC<Props> = ({ route, navigation }) => {
     <DmView style={[a.flex_row, a.items_center, a.justify_between, a.mb_8]}>
       <Text
         size={11}
-        weight="bold"
-        leading="tight"
-        style={[dsStyles.text, { color: FG3, textTransform: "uppercase" }]}
+        weight="semibold"
+        leading="normal"
+        color="tertiary"
+        style={[dsStyles.caps, isAr && dsStyles.capsAr]}
       >
         {label}
         {count !== undefined ? ` · ${count}` : ""}
@@ -500,24 +498,14 @@ const RequestSummaryScreen: React.FC<Props> = ({ route, navigation }) => {
   return (
     <SafeAreaView style={[a.flex_1, dsStyles.safeArea]} edges={["top"]}>
       {/* Header */}
-      <ScreenHeader
-        title={t("review_request")}
-        onBack={handleGoBack}
-        style={[dsStyles.row, { borderBottomColor: BORDER1 }]}
-      />
+      <ScreenHeader title={t("review_request")} onBack={handleGoBack} />
 
       <AppScrollView
         contentContainerStyle={{ paddingBottom: 20 }}
         showsVerticalScrollIndicator={false}
-        style={{ backgroundColor: BG2 }}
       >
         {/* Hero — Map with fade + service title */}
-        <DmView
-          style={[
-            dsStyles.safeArea,
-            { borderBottomWidth: 1, borderBottomColor: BORDER1 },
-          ]}
-        >
+        <DmView>
           <DmView style={dsStyles.box3} pointerEvents="none">
             <MapView
               style={a.flex_1}
@@ -547,27 +535,16 @@ const RequestSummaryScreen: React.FC<Props> = ({ route, navigation }) => {
                 a.flex_row,
                 a.items_center,
                 dsStyles.yourRequestRow,
-                a.px_10,
+                a.px_12,
                 a.self_start,
                 a.mb_8,
               ]}
             >
-              <Text
-                size={11}
-                weight="bold"
-                leading="tight"
-                color="inverse"
-                style={[dsStyles.text, { textTransform: "uppercase" }]}
-              >
+              <Text size={12} weight="medium" leading="tight" color="brand">
                 {t("your_request")}
               </Text>
             </DmView>
-            <Text
-              size={24}
-              weight="bold"
-              leading={{ fixed: px(28) }}
-              style={{ letterSpacing: -0.3 }}
-            >
+            <Text size={20} weight="semibold" leading="tight">
               {categoryName}
             </Text>
             <DmView style={[a.flex_row, a.items_center, a.mt_6]}>
@@ -677,7 +654,7 @@ const RequestSummaryScreen: React.FC<Props> = ({ route, navigation }) => {
                         idx < answeredQuestions.length - 1
                           ? {
                               borderBottomWidth: 1,
-                              borderBottomColor: BORDER_DIVIDER,
+                              borderBottomColor: color.divider,
                             }
                           : undefined,
                       ]}
@@ -701,18 +678,13 @@ const RequestSummaryScreen: React.FC<Props> = ({ route, navigation }) => {
                         </Text>
                       </DmView>
                       <DmView style={a.flex_1}>
-                        <Text
-                          size={12}
-                          weight="semibold"
-                          leading="tight"
-                          style={{ color: FG3 }}
-                        >
+                        <Text size={13} leading="normal" color="secondary">
                           {questionText}
                         </Text>
                         <Text
-                          size={14}
+                          size={13}
                           weight="semibold"
-                          leading="loose"
+                          leading="normal"
                           style={a.mt_4}
                         >
                           {displayValue}
@@ -747,23 +719,18 @@ const RequestSummaryScreen: React.FC<Props> = ({ route, navigation }) => {
       </AppScrollView>
 
       {/* Sticky footer */}
-      <DmView
-        style={[
-          dsStyles.buttonWrap,
-          a.pt_12,
-          styles.footerShadow,
-          { paddingBottom: insets.bottom + 16 },
-        ]}
-      >
+      <ScreenFooter>
         <Button
           title={t("send_request")}
           onPress={handleSubmit}
           isLoading={isLoading}
           disabled={prosState.length === 0}
-          size={px(50)}
-          labelWeight="bold"
+          size="lg"
+          shape="r5"
+          label="sm"
+          labelWeight="semibold"
         />
-      </DmView>
+      </ScreenFooter>
 
       <ErrorModal
         isVisible={isErrorVisible}
@@ -842,11 +809,6 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     height: 80,
-  },
-  footerShadow: {
-    ...shadow.bar,
-    borderTopWidth: 1,
-    borderTopColor: color.border.subtle,
   },
 })
 

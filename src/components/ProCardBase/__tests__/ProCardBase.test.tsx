@@ -155,9 +155,9 @@ describe("ProCardBase: the OFFERS box", () => {
         (n) => StyleSheet.flatten(n.props.style)?.marginHorizontal === -15
       )
     ).toHaveLength(0)
-    // SELECT ME / PASS are the card's foot again.
+    // Select me / Pass are the card's foot again.
     const foot = kids(card)[kids(card).length - 1]
-    expect(JSON.stringify(foot)).toContain("SELECT ME")
+    expect(JSON.stringify(foot)).toContain("Select me")
   })
 
   it("draws a lone promo line as the text offer under the OFFERS tab", () => {

@@ -1,7 +1,7 @@
 import { StyleSheet } from "react-native"
 import colors from "@tappler/shared/src/styles/colors"
 import { TRUST_STICKER_GAP } from "@tappler/shared/src/constants/trustSticker"
-import { RULE_WEIGHT, color, shadow } from "@tappler/shared/src/ds"
+import { RULE_WEIGHT, color, radius, shadow } from "@tappler/shared/src/ds"
 
 export default StyleSheet.create({
   cardShadow: {
@@ -10,19 +10,6 @@ export default StyleSheet.create({
   featuredBadgeBorder: {
     borderWidth: RULE_WEIGHT,
     borderColor: color.text.secondary,
-  },
-  /**
-   * Chat / Select-me. The wrapper carries the shadow, so it takes a
-   * background (a boxShadow follows its own box, and the chat button set none)
-   * and the buttons' corners (iconWrap's r10). Select-me paints its own fill
-   * over the white.
-   */
-  buttonShadow: {
-    borderWidth: RULE_WEIGHT,
-    borderColor: color.text.secondary,
-    backgroundColor: color.surface.screen,
-    borderRadius: 10,
-    ...shadow.raised,
   },
   profilePhoto: { width: 85, height: 85 },
   list: {
@@ -38,10 +25,10 @@ export default StyleSheet.create({
   box: {
     width: 85,
     height: 85,
-    borderTopLeftRadius: 2,
-    borderTopRightRadius: 2,
-    borderBottomRightRadius: 2,
-    borderBottomLeftRadius: 2,
+    borderTopLeftRadius: radius.r10,
+    borderTopRightRadius: radius.r10,
+    borderBottomRightRadius: radius.r10,
+    borderBottomLeftRadius: radius.r10,
     backgroundColor: colors.grey8,
   },
   boxWrap: {
@@ -80,12 +67,15 @@ export default StyleSheet.create({
   containerNotAccent: {
     backgroundColor: colors.grey16,
   },
-  iconWrap: {
-    height: 34,
-    borderTopLeftRadius: 10,
-    borderTopRightRadius: 10,
-    borderBottomRightRadius: 10,
-    borderBottomLeftRadius: 10,
+  button: {
+    height: 40,
+    borderTopLeftRadius: radius.r5,
+    borderTopRightRadius: radius.r5,
+    borderBottomRightRadius: radius.r5,
+    borderBottomLeftRadius: radius.r5,
+    borderWidth: RULE_WEIGHT,
+    borderColor: color.text.secondary,
+    backgroundColor: color.surface.screen,
   },
   // The trust stickers, from the start edge, 10pt apart, wrapping (#522).
   trustRow: {

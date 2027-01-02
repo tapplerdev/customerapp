@@ -386,7 +386,7 @@ const FoodOrderReviewScreen: React.FC<Props> = ({ route, navigation }) => {
       <DmView
         style={[
           a.px_16,
-          a.pt_14,
+          a.pt_12,
           styles.safeArea,
           shadow.bar,
           { paddingBottom: insets.bottom + FOOTER_BAR_GAP },
@@ -395,6 +395,7 @@ const FoodOrderReviewScreen: React.FC<Props> = ({ route, navigation }) => {
         <Button
           title={t("submit_order")}
           size={px(48)}
+          shape="r10"
           label="md"
           labelWeight="semibold"
           disabled={isSubmitting || !cart.items.length}

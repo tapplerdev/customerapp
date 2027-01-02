@@ -17,8 +17,4 @@ export default StyleSheet.create({
   safeArea: {
     backgroundColor: colors.white,
   },
-  box3: {
-    height: 1,
-    backgroundColor: colors.grey4,
-  },
 })

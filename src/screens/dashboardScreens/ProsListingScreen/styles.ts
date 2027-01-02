@@ -2,6 +2,8 @@ import { StyleSheet } from "react-native"
 import colors from "@tappler/shared/src/styles/colors"
 import { color, shadow } from "@tappler/shared/src/ds"
 
+export const CONTINUE_TOP = 12
+
 export default StyleSheet.create({
   root: { flex: 1 },
   screenBg: { backgroundColor: color.surface.screen },
@@ -16,8 +18,7 @@ export default StyleSheet.create({
     right: 0,
     bottom: 0,
     paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: 50,
+    paddingTop: CONTINUE_TOP,
     backgroundColor: color.surface.screen,
     ...shadow.bar,
   },
