@@ -50,7 +50,7 @@ interface Props {
 // ── Fade-in image tile ──
 const FadeInImageTile: React.FC<{
   uri: string
-  width: number | string
+  width: number
   height: number
   onPress?: () => void
 }> = ({ uri, width, height, onPress }) => {
@@ -358,7 +358,7 @@ const MessageComponent: React.FC<Props> = React.memo(
         return (
           <FadeInImageTile
             uri={imageFiles[0].url720 || imageFiles[0].url}
-            width="100%"
+            width={bubbleWidth}
             height={gridHeight}
             onPress={() => handleImagePress(0)}
           />
