@@ -178,7 +178,7 @@ const AddressSelectionModal: React.FC<Props> = ({
               </Text>
             </DmView>
             <DmView style={a.mr_18}>
-              <SearchIcon width={16} height={16} strokeWidth={2.5} />
+              <SearchIcon width={16} height={16} />
             </DmView>
           </DmView>
         </AppScrollView>

@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react"
+import { HIT_SLOP_DEFAULT } from "@tappler/shared/src/styles/helpersStyles"
 import { DmChecbox, DmInput, DmView } from "@tappler/shared/src/components/UI"
 import { useTranslation } from "react-i18next"
 import { SafeAreaView } from "react-native-safe-area-context"
@@ -89,17 +90,20 @@ const MyInformationScreen: React.FC<Props> = ({ navigation }) => {
         <DmInput
           value={user?.email || ""}
           placeholder={t("email_address")}
+          maxLength={MAX_LENGTH}
           editable={false}
           style={styles.locked}
-          containerStyle={a.mb_20}
-          IconRight={
-            <DmView onPress={() => navigation.navigate("UpdateEmailScreen")}>
-              <Text size={13} weight="semibold" leading="tight" color="brand">
-                {t("change")}
-              </Text>
-            </DmView>
-          }
         />
+        <DmView
+          onPress={() => navigation.navigate("UpdateEmailScreen")}
+          hitSlop={HIT_SLOP_DEFAULT}
+          accessibilityRole="button"
+          style={[a.self_end, a.mt_8, a.mb_20]}
+        >
+          <Text size={13} weight="semibold" leading="tight" color="brand">
+            {t("change")}
+          </Text>
+        </DmView>
 
         {/* Gender */}
         <DmView style={a.mb_28}>

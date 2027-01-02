@@ -19,7 +19,7 @@ import styles from "./styles"
 const BADGE_WIDTH: Record<number, number> = { 1: 20, 2: 23, 3: 24 }
 
 const HomeHeader: React.FC = () => {
-  const { i18n } = useTranslation()
+  const { t, i18n } = useTranslation()
   const isAr = i18n.language === "ar"
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>()
@@ -61,9 +61,13 @@ const HomeHeader: React.FC = () => {
       </DmView>
 
       <DmView style={[a.flex_row, a.items_center, styles.row]}>
-        {/* Bell + badge sized/offset exactly like proapp's BellAndGear */}
         {isAuth && (
-          <DmView onPress={handleNotifications}>
+          <DmView
+            onPress={handleNotifications}
+            hitSlop={{ top: 10, bottom: 10, left: 8, right: 8 }}
+            accessibilityRole="button"
+            accessibilityLabel={t("notifications")}
+          >
             <BellIcon width={21} height={24} fill={color.text.primary} />
             {!!unreaded && (
               <DmView

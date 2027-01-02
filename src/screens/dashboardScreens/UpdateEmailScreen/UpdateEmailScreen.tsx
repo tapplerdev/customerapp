@@ -100,6 +100,7 @@ const UpdateEmailScreen: React.FC<Props> = ({ navigation }) => {
         <DmInput
           value={currentEmail}
           placeholder={t("your_current_email_address")}
+          maxLength={MAX_LENGTH}
           editable={false}
           style={styles.locked}
           containerStyle={a.mb_10}

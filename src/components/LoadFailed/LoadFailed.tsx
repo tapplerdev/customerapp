@@ -6,8 +6,8 @@ import { LoadingDots, Text, a } from "@tappler/shared/src/ds"
 
 interface Props {
   title: string
-  descr: string
-  isTrying: boolean
+  descr?: string
+  isTrying?: boolean
   onTryAgain: () => void
 }
 
@@ -24,17 +24,23 @@ const LoadFailed: React.FC<Props> = ({
       <Text size={14} weight="medium" color="secondary" align="center">
         {title}
       </Text>
-      <Text
-        size={13}
-        leading="normal"
-        color="secondary"
-        align="center"
-        style={a.mt_6}
-      >
-        {descr}
-      </Text>
+      {!!descr && (
+        <Text
+          size={13}
+          leading="normal"
+          color="secondary"
+          align="center"
+          style={a.mt_6}
+        >
+          {descr}
+        </Text>
+      )}
       {isTrying ? (
-        <DmView style={[a.mt_10, a.py_6]}>
+        <DmView
+          accessible
+          accessibilityRole="progressbar"
+          style={[a.mt_10, a.py_6]}
+        >
           <LoadingDots color="brand" />
         </DmView>
       ) : (

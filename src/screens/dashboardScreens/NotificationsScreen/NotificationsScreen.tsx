@@ -149,7 +149,11 @@ const NotificationsScreen: React.FC<Props> = ({ navigation }) => {
   const renderFooter = useCallback(() => {
     if (!isLoadingMore) return null
     return (
-      <DmView style={[a.mt_12, a.items_center]}>
+      <DmView
+        accessible
+        accessibilityRole="progressbar"
+        style={[a.mt_12, a.items_center]}
+      >
         <LoadingDots color="brand" />
       </DmView>
     )

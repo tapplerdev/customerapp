@@ -1376,7 +1376,11 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
               }
               ListFooterComponent={
                 isLoadingMore ? (
-                  <DmView style={[a.py_12, a.items_center]}>
+                  <DmView
+                    accessible
+                    accessibilityRole="progressbar"
+                    style={[a.py_12, a.items_center]}
+                  >
                     <LoadingDots color="brand" />
                   </DmView>
                 ) : null

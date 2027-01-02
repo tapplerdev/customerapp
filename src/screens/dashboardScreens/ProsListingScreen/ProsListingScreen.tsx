@@ -30,6 +30,7 @@ import colors from "@tappler/shared/src/styles/colors"
 
 import ProCard from "./components/ProCard"
 import TooltipComponent from "./components/TooltipComponent"
+import LoadFailed from "components/LoadFailed/LoadFailed"
 import LoadingOverlay from "components/LoadingOverlay/LoadingOverlay"
 import { overscroll } from "components/scroll"
 import { useBottomSpace } from "@tappler/shared/src/hooks/useBottomSpace"
@@ -1497,27 +1498,11 @@ const ProsListingContent: React.FC<Props> = ({ route, navigation }) => {
           onStartShouldSetResponder={() => true}
         >
           {isServiceError ? (
-            <DmView
-              style={[
-                atoms.flex_1,
-                styles.row,
-                atoms.items_center,
-                atoms.justify_center,
-                atoms.px_40,
-              ]}
-            >
-              <Text size={14} weight="medium" color="secondary" align="center">
-                {t("an_error_occurred")}
-              </Text>
-              <DmView
-                style={[atoms.mt_10, atoms.px_12, atoms.py_6]}
-                onPress={() => refetchService()}
-                accessibilityRole="button"
-              >
-                <Text size={14} weight="semibold" color="brand">
-                  {t("try_again")}
-                </Text>
-              </DmView>
+            <DmView style={[atoms.flex_1, styles.row]}>
+              <LoadFailed
+                title={t("an_error_occurred")}
+                onTryAgain={() => refetchService()}
+              />
             </DmView>
           ) : !serviceData ? (
             <LoadingOverlay />
