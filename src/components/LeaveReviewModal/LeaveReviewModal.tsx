@@ -3,9 +3,11 @@ import { useTranslation } from "react-i18next"
 
 import { DmView } from "@tappler/shared/src/components/UI"
 import NativeActionSheet from "components/NativeActionSheet/NativeActionSheet"
+import SheetCloseButton from "components/SheetCloseButton/SheetCloseButton"
 
 import LeaveReviewIcon from "assets/icons/leave-review.svg"
-import { Text, Button, a, px } from "@tappler/shared/src/ds"
+import { Text, Button, a } from "@tappler/shared/src/ds"
+import { useBottomSpace } from "@tappler/shared/src/hooks/useBottomSpace"
 import styles from "./styles"
 
 interface Props {
@@ -22,14 +24,15 @@ const LeaveReviewModal: React.FC<Props> = ({
   categoryName,
 }) => {
   const { t } = useTranslation()
+  const bottom = useBottomSpace()
 
   const content = (
-    <DmView style={[styles.box, a.px_24, a.pt_16, a.pb_40]}>
+    <DmView
+      style={[styles.box, a.px_24, a.pt_16, { paddingBottom: bottom.sheetEnd }]}
+    >
       {/* Close */}
-      <DmView onPress={onClose} style={[a.mb_16, a.self_start]}>
-        <Text size={20} weight="semibold" leading="tight">
-          ✕
-        </Text>
+      <DmView style={[a.items_start, a.mb_8]}>
+        <SheetCloseButton onClose={onClose} />
       </DmView>
 
       {/* Review icon */}
@@ -39,18 +42,13 @@ const LeaveReviewModal: React.FC<Props> = ({
 
       {/* Title */}
       <DmView style={[a.items_center, a.mb_24]}>
-        <Text
-          size={18}
-          weight="semibold"
-          leading={{ fixed: px(31) }}
-          align="center"
-        >
+        <Text size={18} weight="semibold" leading="tight" align="center">
           {t("how_was_your_service_for")}
         </Text>
         <Text
           size={18}
           weight="semibold"
-          leading={{ fixed: px(31) }}
+          leading="tight"
           color="brand"
           align="center"
           style={a.mt_4}
@@ -60,15 +58,14 @@ const LeaveReviewModal: React.FC<Props> = ({
       </DmView>
 
       {/* Leave Review button */}
-      <DmView style={a.px_40}>
-        <Button
-          title={t("leave_review")}
-          onPress={onLeaveReview}
-          label={14}
-          labelWeight="semibold"
-          labelLeading="loose"
-        />
-      </DmView>
+      <Button
+        title={t("leave_review")}
+        onPress={onLeaveReview}
+        size="lg"
+        shape="r5"
+        label="sm"
+        labelWeight="semibold"
+      />
     </DmView>
   )
 

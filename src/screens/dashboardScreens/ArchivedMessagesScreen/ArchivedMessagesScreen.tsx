@@ -8,19 +8,21 @@ import { ChatPreviewType } from "types/chat"
 import { isArchivedChatVisible } from "helpers/chatVisibility"
 import { useGetChatsQuery } from "services/api"
 import { useTypedSelector } from "store"
+import LoadFailed from "components/LoadFailed/LoadFailed"
 import MessagesComponent from "components/MessagesComponent/MessagesComponent"
 import MessagesSkeleton from "screens/dashboardScreens/MessagesScreen/MessagesSkeleton"
 
-import colors from "@tappler/shared/src/styles/colors"
 import { AppFlatList } from "components/scroll"
-import { Divider, Text, Button, a } from "@tappler/shared/src/ds"
+import { Text, a } from "@tappler/shared/src/ds"
 import { ScreenHeader } from "@tappler/shared/src/ds/ScreenHeader"
+import { useBottomSpace } from "@tappler/shared/src/hooks/useBottomSpace"
 import styles from "./styles"
 
 type Props = RootStackScreenProps<"ArchivedMessagesScreen">
 
 const ArchivedMessagesScreen: React.FC<Props> = ({ navigation }) => {
   const { t } = useTranslation()
+  const bottom = useBottomSpace()
 
   const { isAuth } = useTypedSelector((store) => store.auth)
   // The chats the backend lists as archived for this customer, newest
@@ -57,12 +59,7 @@ const ArchivedMessagesScreen: React.FC<Props> = ({ navigation }) => {
       <DmView
         style={[a.flex_1, a.items_center, a.justify_center, styles.container]}
       >
-        <Text
-          size={14}
-          leading="loose"
-          color="tertiary"
-          style={{ textAlign: "center" }}
-        >
+        <Text size={14} weight="bold" align="center" style={a.px_24}>
           {t("no_archived_messages")}
         </Text>
       </DmView>
@@ -73,43 +70,18 @@ const ArchivedMessagesScreen: React.FC<Props> = ({ navigation }) => {
   return (
     <SafeAreaView edges={["top"]} style={[a.flex_1, styles.safeArea]}>
       <ScreenHeader title={t("archived")} />
-      <Divider color={colors.grey19} />
 
       {/* Archived list */}
       {isLoading ? (
         <MessagesSkeleton />
       ) : isError && !data ? (
         // The load failed with nothing cached: not "no archived messages".
-        <DmView style={[a.flex_1, a.items_center, a.justify_center, a.px_40]}>
-          <Text
-            size={16}
-            weight="semibold"
-            leading="normal"
-            color="tertiary"
-            align="center"
-          >
-            {t("archived_load_error")}
-          </Text>
-          <Text
-            size={12}
-            leading="normal"
-            color="tertiary"
-            align="center"
-            style={a.mt_8}
-          >
-            {t("archived_load_error_descr")}
-          </Text>
-          <DmView style={[a.mt_20, a.px_20, a.w_full]}>
-            <Button
-              title={t("try_again")}
-              onPress={refetch}
-              isLoading={isFetching}
-              label={14}
-              labelWeight="semibold"
-              labelLeading="normal"
-            />
-          </DmView>
-        </DmView>
+        <LoadFailed
+          title={t("archived_load_error")}
+          descr={t("archived_load_error_descr")}
+          isTrying={isFetching}
+          onTryAgain={refetch}
+        />
       ) : (
         <AppFlatList
           data={archivedChats}
@@ -117,7 +89,9 @@ const ArchivedMessagesScreen: React.FC<Props> = ({ navigation }) => {
           renderItem={renderItem}
           ListEmptyComponent={renderEmpty}
           contentContainerStyle={
-            archivedChats.length === 0 ? { flex: 1 } : undefined
+            archivedChats.length === 0
+              ? { flex: 1 }
+              : { paddingBottom: bottom.scrollEnd }
           }
         />
       )}

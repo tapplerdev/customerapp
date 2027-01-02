@@ -4,8 +4,11 @@ import { useTranslation } from "react-i18next"
 
 import { MainModal } from "@tappler/shared/src/components"
 import { DmView } from "@tappler/shared/src/components/UI"
+import ModalButtons from "@tappler/shared/src/components/ModalButtons"
+import CloseIcon from "@tappler/shared/src/assets/icons/close.svg"
+import ReasonRow from "components/ReasonRow/ReasonRow"
 import CancelFeedbackIcon from "assets/icons/cancel-feedback.svg"
-import { Text, Button, a, px } from "@tappler/shared/src/ds"
+import { Text, a, color } from "@tappler/shared/src/ds"
 import styles from "./styles"
 
 type CancelState = {
@@ -71,19 +74,6 @@ const CancelJobFeedbackModal: React.FC<Props> = ({
           pop-up width in both languages. */}
       <DmView>
         <DmView style={styles.box}>
-          {/* Close X — outside modal card */}
-          {/* `disabled`, not a missing onPress: DmView swaps between a
-              touchable and a plain View on onPress, which would remount it. */}
-          <DmView
-            style={[a.self_end, a.mb_10]}
-            onPress={onClose}
-            disabled={cancel.isSubmitting}
-          >
-            <Text size={22} leading={{ fixed: px(22) }} color="inverse">
-              ✕
-            </Text>
-          </DmView>
-
           <DmView style={[styles.list, a.px_20, a.pt_24, a.pb_20]}>
             <DmView style={a.items_center}>
               <CancelFeedbackIcon width={60} height={60} />
@@ -104,30 +94,13 @@ const CancelJobFeedbackModal: React.FC<Props> = ({
             </Text>
 
             {cancel.cancelReasons.map((reason) => (
-              <DmView
+              <ReasonRow
                 key={reason}
-                style={[a.flex_row, a.items_center, a.mt_12]}
+                title={t(reason)}
+                isSelected={cancel.selectedReasons.includes(reason)}
+                role="checkbox"
                 onPress={() => cancel.toggleReason(reason)}
-              >
-                <DmView
-                  style={[
-                    styles.box2,
-                    a.border_1,
-                    a.items_center,
-                    a.justify_center,
-                    cancel.selectedReasons.includes(reason)
-                      ? styles.boxReason
-                      : styles.boxNotReason,
-                  ]}
-                >
-                  {cancel.selectedReasons.includes(reason) && (
-                    <DmView style={styles.box3} />
-                  )}
-                </DmView>
-                <Text size={13} leading="loose" style={[a.ml_10, a.flex_1]}>
-                  {t(reason)}
-                </Text>
-              </DmView>
+              />
             ))}
 
             {cancel.hasOtherSelected && (
@@ -135,7 +108,7 @@ const CancelJobFeedbackModal: React.FC<Props> = ({
                 value={cancel.otherReasonText}
                 onChangeText={cancel.setOtherReasonText}
                 placeholder={t("write_other_reason")}
-                placeholderTextColor="#999"
+                placeholderTextColor={color.text.placeholder}
                 multiline
                 style={[
                   a.mt_12,
@@ -148,18 +121,28 @@ const CancelJobFeedbackModal: React.FC<Props> = ({
               />
             )}
 
-            <DmView style={a.mt_16}>
-              <Button
-                title={t("submit")}
-                onPress={cancel.handleSubmitCancel}
-                disabled={!cancel.canSubmit}
-                isLoading={cancel.isSubmitting}
-                size="sm"
-                label="sm"
-                labelWeight="semibold"
-                labelLeading="loose"
-              />
-            </DmView>
+            <ModalButtons
+              primary={{
+                title: t("submit"),
+                onPress: cancel.handleSubmitCancel,
+                disable: !cancel.canSubmit,
+                isLoading: cancel.isSubmitting,
+              }}
+            />
+          </DmView>
+
+          {/* Close X — outside modal card */}
+          {/* `disabled`, not a missing onPress: DmView swaps between a
+              touchable and a plain View on onPress, which would remount it. */}
+          <DmView
+            style={[a.absolute, styles.close]}
+            onPress={onClose}
+            disabled={cancel.isSubmitting}
+            hitSlop={16}
+            accessibilityRole="button"
+            accessibilityLabel={t("close")}
+          >
+            <CloseIcon width={12} height={12} color={color.text.inverse} />
           </DmView>
         </DmView>
       </DmView>

@@ -113,7 +113,7 @@ const ONE_FEATURED: JobType = {
 /** Select on the first Other Pros card, read 450 ms later: the "moved" banner shows 400 ms after the press. */
 const selectFirst: Step = Object.assign(
   (root: Parameters<Step>[0], env: ParityEnv) => {
-    pressText(root, copy(env, "select_me").toUpperCase(), { nth: 0 })
+    pressText(root, copy(env, "select_me"), { nth: 0 })
   },
   { settleMs: 450 }
 )
@@ -136,14 +136,6 @@ const titled =
   (key: string): Step =>
   (root, env) => {
     pressTitled(root, copy(env, key))
-  }
-const pill =
-  (key: string): Step =>
-  (root, env) => {
-    pressContaining(
-      root,
-      `${copy(env, key)} ${env.language === "ar" ? "‹" : "›"}`
-    )
   }
 const cancelRequest: Step[] = [dots, row("cancel_service_request"), wait(500)]
 // iOS holds a card in its present until UIKit reports it (the kit's Modal doesn't:
@@ -198,8 +190,7 @@ const CASES: Case[] = [
     job: JOB_OPPORTUNITIES,
     steps: [
       otherTab,
-      (root, env) =>
-        pressText(root, copy(env, "select_me").toUpperCase(), { nth: 0 }),
+      (root, env) => pressText(root, copy(env, "select_me"), { nth: 0 }),
       wait(1500),
     ],
   },
@@ -214,8 +205,7 @@ const CASES: Case[] = [
     job: JOB_OPPORTUNITIES,
     steps: [
       otherTab,
-      (root, env) =>
-        pressText(root, copy(env, "pass").toUpperCase(), { nth: 1 }),
+      (root, env) => pressText(root, copy(env, "pass"), { nth: 1 }),
       wait(1500),
     ],
   },
@@ -227,7 +217,7 @@ const CASES: Case[] = [
   {
     state: "the find-other-pros confirmation",
     job: JOB_STRANDED,
-    steps: [pill("find_pros")],
+    steps: [row("find_pros")],
   },
   { state: "the menu", steps: [dots] },
   { state: "the menu of an ended request", job: JOB_ENDED, steps: [dots] },
@@ -429,10 +419,8 @@ describe("JobDetailScreen: presses", () => {
           source: "jobDetail",
         })
         await run(session, env, [
-          (root) =>
-            pressText(root, copy(env, "select_me").toUpperCase(), { nth: 0 }),
-          (root) =>
-            pressText(root, copy(env, "pass").toUpperCase(), { nth: 0 }),
+          (root) => pressText(root, copy(env, "select_me"), { nth: 0 }),
+          (root) => pressText(root, copy(env, "pass"), { nth: 0 }),
         ])
         const answers = sent(session, "respondToOpportunity").map((r) =>
           JSON.stringify(r.args)
@@ -451,7 +439,7 @@ describe("JobDetailScreen: presses", () => {
   it.each(PARITY_MATRIX)(
     "a refused Select puts the card back; a blocked pair's refusal says the request is no longer available [$language $platform]",
     async (env) => {
-      const selectMe = JSON.stringify(copy(env, "select_me").toUpperCase())
+      const selectMe = JSON.stringify(copy(env, "select_me"))
       const cards = (session: Session) => text(session).split(selectMe).length
       const refuse = async (answer: EndpointAnswer) => {
         const session = await open(
@@ -547,7 +535,7 @@ describe("JobDetailScreen: presses", () => {
       // The second press lands before the first refusal does.
       const selectBoth: Step = Object.assign(
         (root: Parameters<Step>[0]) => {
-          const selectMe = copy(env, "select_me").toUpperCase()
+          const selectMe = copy(env, "select_me")
           pressText(root, selectMe, { nth: 0 })
           pressText(root, selectMe, { nth: 1 })
         },
@@ -597,7 +585,7 @@ describe("JobDetailScreen: presses", () => {
       try {
         await run(session, env, [
           ...confirmCancel,
-          (root) => pressText(root, "✕"),
+          (root) => pressIcon(root, { icon: "svg:close" }),
           wait(SETTLED),
         ])
         expect(text(session)).not.toContain(copy(env, "your_opinion_matters"))
@@ -634,15 +622,11 @@ describe("JobDetailScreen: presses", () => {
         env
       )
       try {
-        await run(session, env, [
-          pill("find_pros"),
-          titled("no"),
-          wait(SETTLED),
-        ])
+        await run(session, env, [row("find_pros"), titled("no"), wait(SETTLED)])
         expect(text(session)).not.toContain(copy(env, "find_other_pros"))
         expect(sent(session, "cancelJob")).toHaveLength(0)
         await run(session, env, [
-          pill("find_pros"),
+          row("find_pros"),
           titled("yes"),
           wait(SETTLED),
         ])
@@ -671,7 +655,7 @@ describe("JobDetailScreen: presses", () => {
       )
       try {
         await run(session, env, [
-          pill("find_pros"),
+          row("find_pros"),
           titled("yes"),
           wait(SETTLED),
         ])
@@ -701,7 +685,7 @@ describe("JobDetailScreen: presses", () => {
     async (env) => {
       const session = await open({ state: "repost", job: JOB_ENDED }, env)
       try {
-        await run(session, env, [pill("repost"), wait(SETTLED)])
+        await run(session, env, [row("repost"), wait(SETTLED)])
         expect(actions(session).at(-1)!.payload?.name).toBe(
           "SearchAnimationScreen"
         )
@@ -724,7 +708,7 @@ describe("JobDetailScreen: presses", () => {
       )
       try {
         await run(session, env, [
-          pill("find_pros"),
+          row("find_pros"),
           titled("yes"),
           wait(SETTLED),
         ])
@@ -802,7 +786,7 @@ describe("JobDetailScreen: presses", () => {
         env
       )
       try {
-        await run(session, env, [pill("find_pros"), wait(SETTLED)])
+        await run(session, env, [row("find_pros"), wait(SETTLED)])
         holdModalDismiss(true)
         await run(session, env, [titled("yes")])
         if (env.platform === "ios") {

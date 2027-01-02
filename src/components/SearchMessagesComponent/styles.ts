@@ -7,6 +7,14 @@ export default StyleSheet.create({
     paddingRight: 16,
   },
   containerContainer: {
-    backgroundColor: colors.grey52,
+    backgroundColor: colors.grey26,
+    borderTopLeftRadius: 22,
+    borderTopRightRadius: 22,
+    borderBottomRightRadius: 22,
+    borderBottomLeftRadius: 22,
+    borderTopWidth: 0,
+    borderRightWidth: 0,
+    borderBottomWidth: 0,
+    borderLeftWidth: 0,
   },
 })

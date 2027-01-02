@@ -2,7 +2,13 @@
    the kit loads each render's modules in the render's registry. */
 import { describe, expect, it, jest } from "@jest/globals"
 
-import { copy, openScreen, pressText, pressTitled } from "testing/screenKit"
+import {
+  copy,
+  openScreen,
+  pressIcon,
+  pressText,
+  pressTitled,
+} from "testing/screenKit"
 import { PARITY_MATRIX } from "testing/hostTreeParity"
 
 /*
@@ -124,7 +130,7 @@ describe.each(PARITY_MATRIX)(
       const session = await open(hook({}), onClose)
       try {
         await session.act(() => {
-          pressText(session.root, "✕")
+          pressIcon(session.root, { icon: "svg:close" })
         })
         expect(onClose).toHaveBeenCalledTimes(1)
       } finally {

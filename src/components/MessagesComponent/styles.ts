@@ -1,9 +1,17 @@
 import { StyleSheet } from "react-native"
 import colors from "@tappler/shared/src/styles/colors"
+import { GUTTER, color, corners, radius } from "@tappler/shared/src/ds"
+
+export const AVATAR_SIZE = 48
+const AVATAR_GAP = 12
 
 export default StyleSheet.create({
-  avatar: { width: 40, height: 40 },
-  thumbnail: { width: 20, height: 20 },
+  avatar: {
+    width: AVATAR_SIZE,
+    height: AVATAR_SIZE,
+    borderRadius: AVATAR_SIZE / 2,
+  },
+  thumbnail: { width: 18, height: 18 },
   italic: { fontStyle: "italic" },
   container: {
     backgroundColor: colors.red,
@@ -11,49 +19,30 @@ export default StyleSheet.create({
   box: {
     backgroundColor: colors.white,
   },
-  boxWrap: {
-    paddingLeft: 16,
-    paddingRight: 16,
-    paddingBottom: 14,
+  body: {
+    marginStart: AVATAR_GAP,
   },
-  imageWrap: {
-    width: 40,
-    height: 40,
-    borderTopLeftRadius: 9999,
-    borderTopRightRadius: 9999,
-    borderBottomRightRadius: 9999,
-    borderBottomLeftRadius: 9999,
+  time: {
+    marginStart: 8,
   },
-  textWrap: {
-    width: 40,
-    height: 40,
-    borderTopLeftRadius: 9999,
-    borderTopRightRadius: 9999,
-    borderBottomRightRadius: 9999,
-    borderBottomLeftRadius: 9999,
-    backgroundColor: colors.red,
-  },
-  textWrap2: {
-    backgroundColor: colors.red,
-    borderTopLeftRadius: 9999,
-    borderTopRightRadius: 9999,
-    borderBottomRightRadius: 9999,
-    borderBottomLeftRadius: 9999,
-    width: 24,
-    height: 24,
+  count: {
+    marginStart: 8,
+    minWidth: 20,
+    height: 20,
+    paddingStart: 6,
+    paddingEnd: 6,
+    backgroundColor: color.brand.primary,
+    ...corners(radius.full),
   },
   container2: {
-    width: 20,
-    height: 20,
+    width: 18,
+    height: 18,
+    ...corners(radius.r4),
   },
   iconWrap: {
     marginRight: 4,
   },
-  box2: {
-    marginRight: 16,
-    borderTopColor: colors.grey4,
-    borderRightColor: colors.grey4,
-    borderBottomColor: colors.grey4,
-    borderLeftColor: colors.grey4,
+  divider: {
+    marginStart: GUTTER + AVATAR_SIZE + AVATAR_GAP,
   },
 })

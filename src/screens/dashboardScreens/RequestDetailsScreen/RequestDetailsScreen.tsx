@@ -13,6 +13,7 @@ import {
 import { formatJobSchedule } from "helpers/jobSchedule"
 import { formatMoney } from "store/cart/slice"
 import { HIT_SLOP_DEFAULT } from "@tappler/shared/src/styles/helpersStyles"
+import { useBottomSpace } from "@tappler/shared/src/hooks/useBottomSpace"
 import colors from "@tappler/shared/src/styles/colors"
 import LoadingOverlay from "components/LoadingOverlay/LoadingOverlay"
 
@@ -29,6 +30,7 @@ const RequestDetailsScreen: React.FC<Props> = ({ route, navigation }) => {
   const { jobId } = route.params
   const { t, i18n } = useTranslation()
   const isAr = i18n.language === "ar"
+  const bottom = useBottomSpace()
 
   const { data: job, isLoading } = useGetCustomerJobDetailsQuery(jobId)
 
@@ -154,7 +156,7 @@ const RequestDetailsScreen: React.FC<Props> = ({ route, navigation }) => {
   }
 
   return (
-    <SafeAreaView style={[a.flex_1, styles.safeArea]}>
+    <SafeAreaView edges={["top"]} style={[a.flex_1, styles.safeArea]}>
       {/* Header */}
       <DmView style={[a.flex_row, a.items_center, a.px_16, a.py_12]}>
         <DmView
@@ -176,7 +178,7 @@ const RequestDetailsScreen: React.FC<Props> = ({ route, navigation }) => {
       </DmView>
 
       <AppScrollView
-        contentContainerStyle={{ flexGrow: 1 }}
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: bottom.scrollEnd }}
         showsVerticalScrollIndicator={false}
       >
         {/* Pin on delivery, district outline on pickup — the same rule the

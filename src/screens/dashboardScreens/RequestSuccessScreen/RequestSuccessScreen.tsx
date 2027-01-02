@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next"
 import LottieView from "lottie-react-native"
 
 import { DmView } from "@tappler/shared/src/components/UI"
+import ScreenFooter from "@tappler/shared/src/components/ScreenFooter"
 import { RootStackScreenProps } from "navigation/types"
 import { useTypedSelector } from "store"
 import { useGetCustomerMeQuery } from "services/api"
@@ -124,7 +125,7 @@ const RequestSuccessScreen: React.FC<Props> = ({ route, navigation }) => {
   }
 
   return (
-    <SafeAreaView style={[a.flex_1, styles.safeArea]}>
+    <SafeAreaView edges={["top"]} style={[a.flex_1, styles.safeArea]}>
       <DmView style={[a.flex_1, a.items_center, a.justify_center, a.px_40]}>
         <LottieView
           source={successAnimation}
@@ -133,8 +134,8 @@ const RequestSuccessScreen: React.FC<Props> = ({ route, navigation }) => {
           style={styles.lottieSize}
         />
         <Text
-          size={20}
-          weight="semibold"
+          size={22}
+          weight="bold"
           leading="tight"
           align="center"
           style={a.mt_24}
@@ -144,7 +145,7 @@ const RequestSuccessScreen: React.FC<Props> = ({ route, navigation }) => {
         <Text
           size={14}
           leading="loose"
-          color="tertiary"
+          color="secondary"
           align="center"
           style={a.mt_12}
         >
@@ -157,15 +158,16 @@ const RequestSuccessScreen: React.FC<Props> = ({ route, navigation }) => {
         </Text>
       </DmView>
 
-      <DmView style={[a.px_16, a.mb_30]}>
+      <ScreenFooter>
         <Button
           title={t("done")}
           onPress={handleDone}
-          label={14}
+          size="lg"
+          shape="r5"
+          label="sm"
           labelWeight="semibold"
-          labelLeading="normal"
         />
-      </DmView>
+      </ScreenFooter>
     </SafeAreaView>
   )
 }

@@ -6,7 +6,7 @@ import {
   copy,
   openScreen,
   pressIcon,
-  pressTitled,
+  pressText,
   renderScreen,
   rowsByPlatform,
   type BackendFixtures,
@@ -182,7 +182,7 @@ describe("ArchivedMessagesScreen, a failed load", () => {
         expect(text()).not.toContain(copy(env, "no_archived_messages"))
         failing = false
         await session.act(() => {
-          pressTitled(session.root, copy(env, "try_again"))
+          pressText(session.root, copy(env, "try_again"))
         })
         expect(text()).toContain("Thanks, the tap is fixed.")
         expect(text()).not.toContain(copy(env, "archived_load_error"))

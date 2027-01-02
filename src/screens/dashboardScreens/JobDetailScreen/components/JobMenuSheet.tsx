@@ -1,5 +1,4 @@
 import React from "react"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { useTranslation } from "react-i18next"
 
 import { DmView } from "@tappler/shared/src/components/UI"
@@ -11,6 +10,7 @@ import TrashRedIcon from "assets/icons/trash-red.svg"
 import BlockIcon from "assets/icons/block.svg"
 import ComplaintIcon from "assets/icons/complaint.svg"
 import { Text, a, color } from "@tappler/shared/src/ds"
+import { useBottomSpace } from "@tappler/shared/src/hooks/useBottomSpace"
 import { jobMenuSheetStyles } from "./styles"
 
 interface Props {
@@ -50,7 +50,7 @@ const JobMenuSheet: React.FC<Props> = ({
   onReport,
 }) => {
   const { t } = useTranslation()
-  const insets = useSafeAreaInsets()
+  const bottom = useBottomSpace()
   // Same row style the pro app's sheet uses. marginStart is logical, so the gap
   // lands after the icon in both directions; textAlign "left" is swapped to the
   // right by RN under force-RTL, matching DmText's base.
@@ -77,7 +77,7 @@ const JobMenuSheet: React.FC<Props> = ({
           jobMenuSheetStyles.box,
           a.px_24,
           a.pt_20,
-          { paddingBottom: insets.bottom + 12 },
+          { paddingBottom: bottom.sheetEnd },
         ]}
       >
         {!!onShowDetails && (

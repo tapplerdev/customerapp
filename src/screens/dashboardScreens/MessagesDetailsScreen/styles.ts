@@ -1,6 +1,8 @@
 import { Platform, StyleSheet } from "react-native"
 import colors from "@tappler/shared/src/styles/colors"
-import { RULE_WEIGHT, color, shadow } from "@tappler/shared/src/ds"
+import { RULE_WEIGHT, color, radius, shadow } from "@tappler/shared/src/ds"
+
+export const HEADER_AVATAR_SIZE = 40
 
 export default StyleSheet.create({
   textCenter: { textAlign: "center" },
@@ -33,18 +35,18 @@ export default StyleSheet.create({
   },
   textInput: {
     flex: 1,
-    fontSize: 16,
-    lineHeight: 21,
-    // WhatsApp's field: one line tall while the text fits (21 + 2 × 6.5
+    fontSize: 14,
+    lineHeight: 19,
+    // WhatsApp's field: one line tall while the text fits (19 + 2 × 7.5
     // padding + 2 × 1 border = 36), a line taller per wrapped line, and
     // scrolling once it holds six. Android rounds every line up to whole
     // pixels, so six lines need a few dp more there than the exact sum.
     minHeight: 36,
-    maxHeight: 21 * 6 + 2 * 6.5 + 2 + (Platform.OS === "android" ? 4 : 0),
+    maxHeight: 19 * 6 + 2 * 7.5 + 2 + (Platform.OS === "android" ? 4 : 0),
     marginHorizontal: 8,
     paddingHorizontal: 14,
-    paddingTop: 6.5,
-    paddingBottom: 6.5,
+    paddingTop: 7.5,
+    paddingBottom: 7.5,
     borderRadius: 18,
     borderWidth: 1,
     // #E3E3E3 (grey32) has no ds token yet
@@ -60,19 +62,17 @@ export default StyleSheet.create({
     height: 70,
     borderRadius: 6,
   },
-  // The 70 box holds a 60 thumb with 5 above it and 5 to its side, where the
-  // close button sits: the odd 5s are that sum, so they stay odd.
   pendingWrapper: {
     width: 70,
     height: 70,
-    marginRight: 5,
+    marginRight: 6,
   },
   pendingThumb: {
     width: 60,
     height: 60,
     borderRadius: 8,
     overflow: "hidden",
-    marginTop: 5,
+    marginTop: 6,
   },
   pendingImage: {
     width: 60,
@@ -84,9 +84,9 @@ export default StyleSheet.create({
     right: 5,
   },
   headerAvatar: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: HEADER_AVATAR_SIZE,
+    height: HEADER_AVATAR_SIZE,
+    borderRadius: HEADER_AVATAR_SIZE / 4,
   },
   sheetAvatar: {
     width: 44,
@@ -273,23 +273,6 @@ export default StyleSheet.create({
   iconWrapRtl: {
     transform: [{ rotate: "180deg" }],
   },
-  imageWrap: {
-    width: 36,
-    height: 36,
-    borderTopLeftRadius: 9999,
-    borderTopRightRadius: 9999,
-    borderBottomRightRadius: 9999,
-    borderBottomLeftRadius: 9999,
-  },
-  textWrap3: {
-    width: 36,
-    height: 36,
-    borderTopLeftRadius: 9999,
-    borderTopRightRadius: 9999,
-    borderBottomRightRadius: 9999,
-    borderBottomLeftRadius: 9999,
-    backgroundColor: colors.red,
-  },
   row2: {
     height: 30,
   },
@@ -309,31 +292,28 @@ export default StyleSheet.create({
     marginLeft: 2,
     marginRight: 2,
   },
-  row3: {
-    marginLeft: 56,
-    borderTopWidth: RULE_WEIGHT,
-    borderRightWidth: RULE_WEIGHT,
-    borderBottomWidth: RULE_WEIGHT,
-    borderLeftWidth: RULE_WEIGHT,
-    borderTopColor: colors.black,
-    borderRightColor: colors.black,
-    borderBottomColor: colors.black,
-    borderLeftColor: colors.black,
-    borderTopLeftRadius: 5,
-    borderTopRightRadius: 5,
-    borderBottomRightRadius: 5,
-    borderBottomLeftRadius: 5,
-    height: 38,
+  offerCard: {
+    borderWidth: 1,
+    borderColor: colors.pink2,
+    borderRadius: radius.r12,
+    backgroundColor: color.brand.tintSoft,
   },
-  offerWrap: {
-    width: "40%",
-    backgroundColor: colors.red5,
+  offerCardInactive: {
+    borderColor: colors.grey32,
+    backgroundColor: colors.grey52,
   },
-  offer: {
-    letterSpacing: 0.3,
+  offerLabel: {
+    textTransform: "uppercase",
+    letterSpacing: 0.6,
   },
-  row4: {
-    width: "60%",
+  offerLabelAr: {
+    textTransform: "uppercase",
+  },
+  offerAmountRow: {
+    alignItems: "baseline",
+  },
+  offerCurrency: {
+    marginStart: 6,
   },
   row5: {
     justifyContent: "space-around",
@@ -356,10 +336,10 @@ export default StyleSheet.create({
     borderBottomLeftRadius: 12,
   },
   iconWrap3: {
-    bottom: 16,
+    bottom: 12,
     right: 16,
-    width: 36,
-    height: 36,
+    width: 40,
+    height: 40,
     borderTopLeftRadius: 9999,
     borderTopRightRadius: 9999,
     borderBottomRightRadius: 9999,
@@ -393,8 +373,5 @@ export default StyleSheet.create({
     backgroundColor: colors.white,
     borderTopLeftRadius: 12,
     borderTopRightRadius: 12,
-  },
-  mainModalTitle: {
-    marginTop: 18,
   },
 })

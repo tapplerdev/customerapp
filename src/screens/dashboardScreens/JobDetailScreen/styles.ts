@@ -1,6 +1,12 @@
 import { StyleSheet } from "react-native"
 import colors from "@tappler/shared/src/styles/colors"
-import { RULE_WEIGHT, color, shadow } from "@tappler/shared/src/ds"
+import {
+  RULE_WEIGHT,
+  color,
+  corners,
+  radius,
+  shadow,
+} from "@tappler/shared/src/ds"
 
 export default StyleSheet.create({
   profilePhoto: { width: 85, height: 85 },
@@ -33,26 +39,25 @@ export default StyleSheet.create({
   },
   rescueCard: {
     borderWidth: 1,
-    borderColor: "#ECECEF",
-    borderRadius: 14,
+    borderColor: color.border.subtle,
+    borderRadius: radius.r12,
     padding: 14,
   },
   rescueIconTile: {
-    width: 40,
-    height: 40,
-    borderRadius: 11,
-    backgroundColor: color.brand.tintFaint,
+    width: 36,
+    height: 36,
+    borderRadius: radius.r8,
+    backgroundColor: color.brand.tintSoft,
   },
-  rescuePill: {
+  rescueButton: {
+    minHeight: 40,
+    borderRadius: radius.r5,
     backgroundColor: color.brand.primary,
   },
   box: {
     width: 85,
     height: 85,
-    borderTopLeftRadius: 2,
-    borderTopRightRadius: 2,
-    borderBottomRightRadius: 2,
-    borderBottomLeftRadius: 2,
+    ...corners(radius.r10),
     backgroundColor: colors.grey8,
   },
   boxWrap: {
@@ -112,9 +117,6 @@ export default StyleSheet.create({
     marginLeft: 1,
     marginRight: 1,
   },
-  mainModalTitle: {
-    marginTop: 18,
-  },
   textWrap2: {
     top: -12,
     backgroundColor: colors.red,
@@ -125,14 +127,6 @@ export default StyleSheet.create({
     borderBottomRightRadius: 3,
     borderBottomLeftRadius: 3,
     zIndex: 10,
-  },
-  textWrap3: {
-    borderTopLeftRadius: 9999,
-    borderTopRightRadius: 9999,
-    borderBottomRightRadius: 9999,
-    borderBottomLeftRadius: 9999,
-    paddingTop: 10,
-    paddingBottom: 10,
   },
   textWrap4: {
     borderTopLeftRadius: 10,

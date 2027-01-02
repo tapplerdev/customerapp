@@ -6,7 +6,9 @@ import { MainModal } from "@tappler/shared/src/components"
 import { DmChecbox, DmView } from "@tappler/shared/src/components/UI"
 import { ChatReportReason } from "types/chat"
 import CloseIcon from "@tappler/shared/src/assets/icons/close.svg"
-import { Text, Button, a, color } from "@tappler/shared/src/ds"
+import ModalButtons from "@tappler/shared/src/components/ModalButtons"
+import ReasonRow from "components/ReasonRow/ReasonRow"
+import { Text, a, color } from "@tappler/shared/src/ds"
 import { HIT_SLOP_DEFAULT } from "@tappler/shared/src/styles/helpersStyles"
 import styles from "./styles"
 
@@ -108,29 +110,18 @@ const ReportModal: React.FC<Props> = ({
             accessibilityLabel={t("close")}
             style={a.ml_12}
           >
-            <CloseIcon width={13} height={13} />
+            <CloseIcon width={14} height={14} />
           </DmView>
         </DmView>
 
-        {/* The app's single-choice row, as the question flow draws it.
-                DmChecbox carries no role or checked state, so the row is
-                the radio a screen reader hears and it only draws here. */}
         {(Object.keys(REASONS) as ChatReportReason[]).map((key) => (
-          <DmView
+          <ReasonRow
             key={key}
+            title={t(REASONS[key])}
+            isSelected={reason === key}
+            role="radio"
             onPress={() => setReason(key)}
-            accessibilityRole="radio"
-            accessibilityState={{ checked: reason === key }}
-            style={a.mt_12}
-          >
-            <DmChecbox
-              variant="circle"
-              isChecked={reason === key}
-              title={t(REASONS[key])}
-              textType={{ size: 13, leading: "normal", weight: "regular" }}
-              textStyle={a.flex_1}
-            />
-          </DmView>
+          />
         ))}
 
         <TextInput
@@ -159,17 +150,14 @@ const ReportModal: React.FC<Props> = ({
           </DmView>
         )}
 
-        <DmView style={a.mt_16}>
-          <Button
-            title={t("send_report")}
-            onPress={handleSend}
-            disabled={!canSend}
-            isLoading={isSending}
-            size="sm"
-            label="sm"
-            labelWeight="semibold"
-          />
-        </DmView>
+        <ModalButtons
+          primary={{
+            title: t("send_report"),
+            onPress: handleSend,
+            disable: !canSend,
+            isLoading: isSending,
+          }}
+        />
       </DmView>
     </MainModal>
   )

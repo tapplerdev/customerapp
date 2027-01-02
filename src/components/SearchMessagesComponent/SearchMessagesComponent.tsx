@@ -4,7 +4,7 @@ import { Controller, useForm } from "react-hook-form"
 import { useTranslation } from "react-i18next"
 
 import SearchIcon from "assets/icons/search-red.svg"
-import { px, shadow } from "@tappler/shared/src/ds"
+import { px } from "@tappler/shared/src/ds"
 import styles from "./styles"
 
 interface Props {
@@ -32,10 +32,8 @@ const SearchMessagesComponent: React.FC<Props> = ({
           <DmInput
             isAnimText={false}
             Icon={<SearchIcon />}
-            height={39}
-            // The grey box carries the shadow: its fill is the background a
-            // shadow needs.
-            containerStyle={[styles.containerContainer, shadow.raised]}
+            height={44}
+            containerStyle={styles.containerContainer}
             inputType={{ size: 15, arabicLeading: px(19) }}
             value={searchText}
             placeholder={t("search_messages")}

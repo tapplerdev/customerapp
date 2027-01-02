@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react"
 import {
-  ActivityIndicator,
   I18nManager,
   Image as RNImage,
   Keyboard,
@@ -71,6 +70,9 @@ import CancelJobFeedbackModal from "components/CancelJobFeedbackModal/CancelJobF
 import ReportModal from "components/ReportModal"
 import SuccessModal from "components/SuccessModal"
 import { MainModal } from "@tappler/shared/src/components"
+import { useBottomSpace } from "@tappler/shared/src/hooks/useBottomSpace"
+import InitialsTile from "components/InitialsTile/InitialsTile"
+import SheetCloseButton from "components/SheetCloseButton/SheetCloseButton"
 import ErrorModal from "components/ErrorModal"
 import useCancelJob from "hooks/useCancelJob"
 import {
@@ -85,9 +87,9 @@ import MapPinMarker from "@tappler/shared/src/components/MapPinMarker"
 import LinearGradient from "react-native-linear-gradient"
 import { useTypedSelector } from "store"
 import colors from "@tappler/shared/src/styles/colors"
-import styles from "./styles"
+import styles, { HEADER_AVATAR_SIZE } from "./styles"
 import { AppFlatList, AppScrollView } from "components/scroll"
-import { Divider, Text, a, px } from "@tappler/shared/src/ds"
+import { Divider, LoadingDots, Text, a, px } from "@tappler/shared/src/ds"
 import Animated, { LayoutAnimationConfig } from "react-native-reanimated"
 import BlockedChatCard from "./components/BlockedChatCard"
 import BlockedChatNote from "./components/BlockedChatNote"
@@ -137,6 +139,7 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
   const rtlText = { textAlign: "left" } as const
   const rtlRow = { marginStart: 12, textAlign: "left" } as const
   const insets = useSafeAreaInsets()
+  const bottom = useBottomSpace()
   const { height: windowHeight } = useWindowDimensions()
 
   // Deep module hooks
@@ -368,13 +371,10 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
   }
 
   // Fixed height for the native sheet (it cannot self-measure this content —
-  // the camera-roll strip fills in after first layout): top pad 10 + header 28
-  // + photo strip 84 + divider 1 + upload row 48 + divider 1 + location row 48
-  // = 220, plus bottom inset & inactive note. Strip is 84 = the 70pt tile plus
-  // its pb-[14]; keep this in step with photoStripItem in styles.ts, and with
-  // proapp, which uses the same numbers.
+  // the camera-roll strip fills in after first layout). Keep this in step with
+  // photoStripItem in styles.ts, and with proapp, which uses the same numbers.
   const attachmentSheetHeight =
-    222 + insets.bottom + (context.isJobInactive ? 26 : 0)
+    (isAr ? 228 : 226) + bottom.sheetEnd + (context.isJobInactive ? 26 : 0)
 
   const renderAttachmentSheetContent = () => (
     <>
@@ -865,13 +865,8 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
 
   const requestSheetContent = (
     <DmView style={[a.flex_1, styles.box4, styles.sheetContentRound]}>
-      <DmView style={[a.items_end, a.px_24, a.pt_16, a.pb_2]}>
-        <DmView
-          onPress={closeRequestSheet}
-          hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-        >
-          <CloseIcon width={13} height={13} />
-        </DmView>
+      <DmView style={[a.items_start, a.px_16, a.pt_16, a.pb_2]}>
+        <SheetCloseButton onClose={closeRequestSheet} />
       </DmView>
       <AppScrollView
         showsVerticalScrollIndicator={false}
@@ -881,7 +876,7 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
         bounces={false}
         contentContainerStyle={{
           paddingHorizontal: 24,
-          paddingBottom: insets.bottom + 32,
+          paddingBottom: bottom.sheetEnd,
         }}
       >
         {/* Map hero — Airbnb's photo-hero slot, static + lazy-mounted */}
@@ -1164,37 +1159,23 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
               }}
             >
               {context.pro?.profilePhoto150 || context.pro?.profilePhoto ? (
-                <DmView style={[styles.imageWrap, a.overflow_hidden, a.mr_10]}>
-                  <FastImage
-                    source={{
-                      uri:
-                        context.pro.profilePhoto150 || context.pro.profilePhoto,
-                    }}
-                    style={styles.headerAvatar}
-                    resizeMode={FastImage.resizeMode.cover}
-                  />
-                </DmView>
+                <FastImage
+                  source={{
+                    uri:
+                      context.pro.profilePhoto150 || context.pro.profilePhoto,
+                  }}
+                  style={styles.headerAvatar}
+                  resizeMode={FastImage.resizeMode.cover}
+                />
               ) : (
-                <DmView
-                  style={[
-                    styles.textWrap3,
-                    a.items_center,
-                    a.justify_center,
-                    a.mr_10,
-                  ]}
-                >
-                  {/* In a 36 circle: the same 22 line in both languages. */}
-                  <Text
-                    size={14}
-                    weight="semibold"
-                    leading={{ fixed: px(22) }}
-                    color="inverse"
-                  >
-                    {context.proName.charAt(0)}
-                  </Text>
-                </DmView>
+                <InitialsTile
+                  name={context.proName}
+                  tintSeed={context.pro?.id}
+                  size={HEADER_AVATAR_SIZE}
+                  corner={HEADER_AVATAR_SIZE / 4}
+                />
               )}
-              <DmView style={a.flex_1}>
+              <DmView style={[a.flex_1, a.ml_10]}>
                 <Text
                   size={16}
                   weight="semibold"
@@ -1237,64 +1218,43 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
             </DmView>
           </DmView>
 
-          {/* Offer pill — the same one the pro app shows, so the two sides of a
-              negotiation render the price identically: indented 70%-width pill,
-              black hairline, red label cell, amount large enough to read at a
-              glance. Tap still opens the full negotiation trail.
-
-              The inline "History ›" is gone with the slim strip it belonged to;
-              the pro app dropped it in the same move. This is CHROME, not a
-              bubble, so it mirrors naturally under force-RTL and needs no isAr
-              pre-flipping (that rule is for message bubbles).
-
-              Label is "Offer", not the pro app's "Your offer" — over here it is
+          {/* Label is "Offer", not the pro app's "Your offer" — over here it is
               the PRO's offer, not the reader's. */}
           {context.offerAmount != null && (
             <DmView
               style={[
-                a.my_4,
-                styles.row3,
-                a.flex_row,
-                a.items_center,
-                a.overflow_hidden,
-                { width: "70%" },
+                a.mx_16,
+                a.mb_4,
+                a.px_14,
+                context.isJobInactive ? a.py_8 : a.py_12,
+                a.items_start,
+                styles.offerCard,
+                context.isJobInactive && styles.offerCardInactive,
               ]}
               onPress={() => setOfferHistoryVisible(true)}
             >
-              <DmView
-                style={[
-                  styles.offerWrap,
-                  a.h_full,
-                  a.items_center,
-                  a.justify_center,
-                ]}
+              <Text
+                size={context.isJobInactive ? 10 : 12}
+                weight="semibold"
+                leading={context.isJobInactive ? "normal" : "tight"}
+                style={isAr ? styles.offerLabelAr : styles.offerLabel}
               >
+                {t("offer")}
+              </Text>
+              <DmView style={[a.flex_row, styles.offerAmountRow]}>
                 <Text
-                  size={13}
-                  weight="semibold"
-                  leading="tight"
-                  color="inverse"
-                  style={styles.offer}
+                  size={px(context.isJobInactive ? 22 : 34)}
+                  weight="bold"
+                  leading={{ fixed: px(context.isJobInactive ? 27 : 40) }}
+                  color="brand"
                 >
-                  {t("offer")}
-                </Text>
-              </DmView>
-              <DmView
-                style={[
-                  styles.row4,
-                  a.h_full,
-                  a.flex_row,
-                  a.items_center,
-                  a.justify_center,
-                ]}
-              >
-                <Text size={22} weight="medium" leading="tight">
                   {formatMoney(context.offerAmount)}
                 </Text>
                 <Text
-                  size={11}
+                  size={context.isJobInactive ? 12 : 15}
+                  weight="semibold"
                   leading="tight"
-                  style={[a.ml_4, { marginTop: 4 }]}
+                  style={styles.offerCurrency}
                 >
                   {t("EGP")}
                 </Text>
@@ -1374,7 +1334,7 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
               </Text>
               <DmView style={a.flex_1} />
               <Text size={12} weight="semibold" leading="tight" color="brand">
-                {`${t("repost_request")} ›`}
+                {t("repost_request")}
               </Text>
             </DmView>
           )}
@@ -1416,8 +1376,8 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
               }
               ListFooterComponent={
                 isLoadingMore ? (
-                  <DmView style={[a.py_16, a.items_center]}>
-                    <ActivityIndicator size="small" color={colors.red} />
+                  <DmView style={[a.py_12, a.items_center]}>
+                    <LoadingDots color="brand" />
                   </DmView>
                 ) : null
               }
@@ -1462,7 +1422,7 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
                 styles.scrollFab,
               ]}
             >
-              <ChevronDownIcon width={16} height={16} color={colors.black} />
+              <ChevronDownIcon width={18} height={18} color={colors.black} />
             </DmView>
           )}
         </DmView>
@@ -1613,9 +1573,7 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
         height={attachmentSheetHeight}
       >
         {/* No grabber — swipe-down still dismisses (pan is on the whole sheet) */}
-        <DmView
-          style={[styles.box7, a.pt_10, { paddingBottom: insets.bottom + 2 }]}
-        >
+        <DmView style={[styles.box7, a.pt_10]}>
           {renderAttachmentSheetContent()}
         </DmView>
       </NativeActionSheet>
@@ -1719,8 +1677,6 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
           setCancelFeedbackVisible(true)
         }}
         onPressSecond={() => setCancelConfirmVisible(false)}
-        titleType={{ size: 14, leading: px(22) }}
-        titleStyle={styles.mainModalTitle}
       />
 
       <CancelJobFeedbackModal
@@ -1749,6 +1705,9 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
         titleBtnSecond={t("cancel")}
         onPress={blockReport.confirm}
         onPressSecond={blockReport.closeConfirm}
+        titleType={{ size: 18, leading: "tight", weight: "semibold" }}
+        descrType={{ size: 13, leading: "normal" }}
+        descrStyle={a.mt_10}
       />
 
       <ReportModal
@@ -1763,7 +1722,7 @@ const MessagesDetailsThread: React.FC<Props> = ({ navigation, route }) => {
       <SuccessModal
         isVisible={blockReport.isReportSentVisible}
         onClose={blockReport.closeReportSent}
-        descr={t("report_sent")}
+        title={t("report_sent")}
       />
 
       {/* The report went and its block didn't: one card says which, headed

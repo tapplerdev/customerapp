@@ -6,6 +6,7 @@ import type { ReactTestInstance } from "react-test-renderer"
 import {
   copy,
   openScreen,
+  pressText,
   pressTitled,
   rowsByPlatform,
   treeAfter,
@@ -112,7 +113,7 @@ const CASES: Case[] = [
     state: "the retry loading",
     jobs: "error",
     then: "loading",
-    steps: (env) => [(root) => pressTitled(root, copy(env, "try_again"))],
+    steps: (env) => [(root) => pressText(root, copy(env, "try_again"))],
   },
   { state: "no requests yet", jobs: [] },
   { state: "requests, the first six", jobs: FIRST },
@@ -200,7 +201,7 @@ describe("TalabatiScreen: presses", () => {
             .length
         const before = asked()
         await session.act(() => {
-          pressTitled(session.root, copy(env, "try_again"))
+          pressText(session.root, copy(env, "try_again"))
         })
         expect(asked()).toBe(before + 1)
       } finally {

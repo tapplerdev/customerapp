@@ -25,7 +25,8 @@ import MediaViewerModal from "@tappler/shared/src/components/MediaViewer/MediaVi
 import DocumentViewerModal from "@tappler/shared/src/components/DocumentViewerModal"
 
 import DocumentIcon from "assets/icons/job-details.svg"
-import { Text, a, color, useLayout } from "@tappler/shared/src/ds"
+import FileIcon from "assets/icons/my-documents.svg"
+import { Text, a, color, px, useLayout } from "@tappler/shared/src/ds"
 import { messageComponentStyles } from "./styles"
 
 // The room a bubble leaves beside it: 50 of padding on the avatar side plus
@@ -244,7 +245,7 @@ const MessageComponent: React.FC<Props> = React.memo(
                     : messageComponentStyles.textWrapOwnActionAr,
               ]}
             >
-              <Text size={10} color="tertiary">
+              <Text size={10} style={{ color: colors.grey49 }}>
                 {time}
               </Text>
             </DmView>
@@ -477,17 +478,13 @@ const MessageComponent: React.FC<Props> = React.memo(
                 },
               ]}
             >
-              <DocumentIcon
-                width={18}
-                height={18}
-                color={isMyMessage ? color.text.inverse : color.text.primary}
-              />
+              <FileIcon width={18} height={22} />
             </DmView>
             <DmView style={[a.flex_1, a.ml_10]}>
               <Text
                 size={13}
                 weight="semibold"
-                leading="loose"
+                leading={px(17)}
                 style={{ color: textColor }}
                 numberOfLines={1}
               >
@@ -498,7 +495,7 @@ const MessageComponent: React.FC<Props> = React.memo(
                 leading="tight"
                 style={[
                   a.mt_2,
-                  { color: isMyMessage ? "#AAAAAA" : color.text.tertiary },
+                  { color: isMyMessage ? colors.grey37 : colors.grey2 },
                 ]}
               >
                 {ext.toUpperCase()}
@@ -546,12 +543,7 @@ const MessageComponent: React.FC<Props> = React.memo(
             />
           </MapView>
           <DmView style={[a.px_14, a.py_6]}>
-            <Text
-              size={12}
-              weight="medium"
-              leading="tight"
-              style={{ color: linkColor }}
-            >
+            <Text size={12} color={isMyMessage ? "inverse" : "primary"}>
               {t("view_on_maps")} {"\u203A"}
             </Text>
           </DmView>
@@ -576,7 +568,7 @@ const MessageComponent: React.FC<Props> = React.memo(
                   : messageComponentStyles.textWrapNotMyMessageNotAr,
             ]}
           >
-            <Text size={10} color="tertiary">
+            <Text size={10} style={{ color: colors.grey49 }}>
               {time}
             </Text>
           </DmView>

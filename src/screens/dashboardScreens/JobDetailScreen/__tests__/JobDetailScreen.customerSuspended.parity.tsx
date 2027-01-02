@@ -60,13 +60,13 @@ describe("JobDetailScreen: a hire refused for a suspended account", () => {
         await session.act(() => {
           pressText(session.root, copy(env, "other_pros_tab"))
         })
-        const selectMe = JSON.stringify(copy(env, "select_me").toUpperCase())
+        const selectMe = JSON.stringify(copy(env, "select_me"))
         const cards = () =>
           JSON.stringify(session.tree()).split(selectMe).length
         const before = cards()
 
         await session.act(() => {
-          pressText(session.root, copy(env, "select_me").toUpperCase(), {
+          pressText(session.root, copy(env, "select_me"), {
             nth: 0,
           })
         }, 1500)

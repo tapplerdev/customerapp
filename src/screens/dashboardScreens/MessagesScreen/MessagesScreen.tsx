@@ -13,13 +13,12 @@ import { useGetChatsQuery, useArchiveChatMutation } from "services/api"
 import { useTypedSelector } from "store"
 import SearchMessagesComponent from "components/SearchMessagesComponent/SearchMessagesComponent"
 import MessagesComponent from "components/MessagesComponent/MessagesComponent"
-import colors from "@tappler/shared/src/styles/colors"
 
 import ArchivedIcon from "assets/icons/archived.svg"
 import NoMessagesIcon from "assets/icons/no-messages.svg"
 import MessagesSkeleton from "./MessagesSkeleton"
 import { AppFlatList } from "components/scroll"
-import { Divider, Text, Button, a, px } from "@tappler/shared/src/ds"
+import { Text, Button, a } from "@tappler/shared/src/ds"
 import styles from "./styles"
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>
@@ -111,13 +110,7 @@ const MessagesScreen: React.FC = () => {
         style={[a.flex_1, a.items_center, a.justify_center, styles.container]}
       >
         <NoMessagesIcon width={120} height={120} />
-        <Text
-          size={14}
-          weight="medium"
-          leading={{ fixed: px(18) }}
-          color="tertiary"
-          style={[a.mt_16, { textAlign: "center" }]}
-        >
+        <Text size={14} weight="bold" align="center" style={[a.mt_16, a.px_24]}>
           {t("you_do_not_have_any_messages")}
         </Text>
       </DmView>
@@ -127,45 +120,43 @@ const MessagesScreen: React.FC = () => {
 
   return (
     <SafeAreaView edges={["top"]} style={[a.flex_1, styles.safeArea]}>
-      {/* Header: 56 tall in both languages, as a stack header's bar */}
-      <DmView style={[a.items_center, a.py_12]}>
-        <Text size={18} weight="semibold" leading={{ fixed: px(32) }}>
+      {/* Header */}
+      <DmView style={[a.px_16, a.justify_center, styles.titleRow]}>
+        <Text
+          size={30}
+          weight="bold"
+          leading="tight"
+          accessibilityRole="header"
+          maxFontSizeMultiplier={1.3}
+        >
           {t("messages")}
         </Text>
       </DmView>
       {!isAuth ? (
-        <>
-          <Divider color={colors.grey19} />
-          <DmView style={[a.flex_1, a.items_center, a.justify_center, a.px_40]}>
-            <Text
-              size={16}
-              weight="semibold"
-              leading="tight"
-              color="tertiary"
-              align="center"
-            >
-              {t("login_to_view_messages")}
-            </Text>
-            <Text
-              size={12}
-              leading="tight"
-              color="tertiary"
-              align="center"
-              style={a.mt_8}
-            >
-              {t("login_to_view_messages_descr")}
-            </Text>
-            <DmView style={[a.mt_20, a.px_20, a.w_full]}>
-              <Button
-                title={t("log_In")}
-                onPress={() => navigation.navigate("SignInEmailScreen")}
-                label={14}
-                labelWeight="semibold"
-                labelLeading="loose"
-              />
-            </DmView>
+        <DmView style={[a.flex_1, a.items_center, a.justify_center, a.px_24]}>
+          <Text size={14} weight="bold" align="center">
+            {t("login_to_view_messages")}
+          </Text>
+          <Text
+            size={13}
+            leading="normal"
+            color="secondary"
+            align="center"
+            style={a.mt_6}
+          >
+            {t("login_to_view_messages_descr")}
+          </Text>
+          <DmView style={[a.mt_20, a.px_20, a.w_full]}>
+            <Button
+              title={t("log_In")}
+              onPress={() => navigation.navigate("SignInEmailScreen")}
+              size="lg"
+              shape="r5"
+              label="sm"
+              labelWeight="semibold"
+            />
           </DmView>
-        </>
+        </DmView>
       ) : (
         <>
           {/* Search */}
@@ -217,11 +208,6 @@ const MessagesScreen: React.FC = () => {
                 keyExtractor={(item) => String(item.chat.id)}
                 renderItem={renderItem}
                 ListEmptyComponent={renderEmpty}
-                getItemLayout={(_, index) => ({
-                  length: 64,
-                  offset: 64 * index,
-                  index,
-                })}
                 contentContainerStyle={
                   filteredChats.length === 0 ? { flex: 1 } : undefined
                 }
