@@ -11,9 +11,6 @@
       "@lodev09/react-native-true-sheet": [
         "node_modules/@lodev09/react-native-true-sheet/lib/typescript/src/index.d.ts"
       ],
-      "@lodev09/react-native-true-sheet/reanimated": [
-        "node_modules/@lodev09/react-native-true-sheet/lib/typescript/src/reanimated/index.d.ts"
-      ],
       "@notifee/react-native": [
         "node_modules/@notifee/react-native/dist/index.d.ts"
       ],

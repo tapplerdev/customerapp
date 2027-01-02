@@ -41,7 +41,7 @@ import {
  * own bottom inset, none and a home indicator past it. Next is disabled until
  * the card is answered. The listing's own test lets the flow open by itself and
  * finishes it. Then the presses: a place, an answer, Next, Back, the close X and
- * Done, each handing over what was picked, and that a swipe down is refused.
+ * Done, each handing over what was picked, and what a swipe down does.
  */
 
 const load = () => {
@@ -272,15 +272,16 @@ describe.each(PARITY_MATRIX)(
       }
     })
 
-    it("a swipe down is refused (the sheet intercepts back): nothing is committed or closed", async () => {
+    it("a swipe down commits and closes on iOS; Android, whose back the flow takes, refuses it", async () => {
       const onClose = jest.fn()
+      const isRefused = env.platform === "android"
       const session = await open({ onClose })
       try {
         await run(session, [place("at_my_location")])
         await session.act(() => {
-          closeSheetAsUser(session.root, { refused: true })
+          closeSheetAsUser(session.root, { refused: isRefused })
         })
-        expect(onClose).not.toHaveBeenCalled()
+        expect(onClose).toHaveBeenCalledTimes(isRefused ? 0 : 1)
       } finally {
         session.unmount()
       }

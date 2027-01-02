@@ -21,18 +21,6 @@ jest.mock("@lodev09/react-native-true-sheet", () =>
   require("./src/testing/trueSheet").trueSheet()
 )
 
-// The sheet's OWN reanimated entry, mocked separately: it is a different
-// module specifier, so the mock above does not cover it, and the real one
-// drags in ReanimatedTrueSheet + its provider. tappler-shared's NativeSheet
-// imports useReanimatedPositionChangeHandler from it (NativeSheet.tsx:4).
-//
-// NOTE what this costs. Their mock returns a bare jest.fn() for
-// useReanimatedPositionChangeHandler, so THE WORKLET BODY NEVER RUNS under
-// test — nothing here can assert that a drag moves the dim.
-jest.mock("@lodev09/react-native-true-sheet/reanimated", () =>
-  require("@lodev09/react-native-true-sheet/reanimated/mock")
-)
-
 // react-native-reanimated 4 cannot be imported under jest at all: its index
 // pulls native initializers, and its OWN shipped mock re-enters that same
 // index, so it does not stand alone either. Mocked at the boundary with the
@@ -40,8 +28,6 @@ jest.mock("@lodev09/react-native-true-sheet/reanimated", () =>
 // Text, ScrollView, FlatList, Image and createAnimatedComponent, with
 // `entering`/`exiting`/`layout` dropped as the library drops them, shared
 // values, and the animation functions answering with their end value.
-// NativeSheet's `Animated.createAnimatedComponent(TrueSheet)` hands its ref
-// through to the sheet's own instance, where the tests look for it.
 jest.mock("react-native-reanimated", () =>
   require("./src/testing/screenKit/nativeMocks").reanimated()
 )

@@ -31,7 +31,7 @@ describe("tappler-shared's pop-up slot between tests", () => {
       const onGrant = () => undefined
       slot.fileRequest(slot.nextPopupKey(), { eligible: true, onGrant })
       slot.fileRequest(slot.nextPopupKey(), { eligible: true, onGrant })
-      sheets.markSheetPresenting(1)
+      sheets.markSheetPresenting("sheet")
       expect(slot.popupSlotSnapshot()).toMatchObject({
         holder: { state: "granted" },
         blocked: true,
