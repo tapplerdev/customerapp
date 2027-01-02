@@ -45,10 +45,13 @@ const TalabatiScreen: React.FC = () => {
   const { isAuth } = useTypedSelector((store) => store.auth)
 
   const { data, isLoading, refetch, isFetching, isError } =
-    useGetCustomerJobsQuery(undefined, {
-      skip: !isAuth,
-      pollingInterval: 30000, // Poll every 30s for new pro responses
-    })
+    useGetCustomerJobsQuery(
+      { perPage: 100 },
+      {
+        skip: !isAuth,
+        pollingInterval: 30000, // Poll every 30s for new pro responses
+      }
+    )
 
   const jobs = data?.data || []
 
