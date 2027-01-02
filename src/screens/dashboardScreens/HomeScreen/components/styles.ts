@@ -6,14 +6,13 @@ export default StyleSheet.create({
     zIndex: 10,
   },
   textWrap: {
-    top: -8,
-    right: -8,
+    top: -10,
+    right: -12,
     backgroundColor: colors.red,
     borderTopLeftRadius: 9999,
     borderTopRightRadius: 9999,
     borderBottomRightRadius: 9999,
     borderBottomLeftRadius: 9999,
-    width: 20,
     height: 20,
   },
 })

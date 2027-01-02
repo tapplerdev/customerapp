@@ -1,6 +1,6 @@
 import { StyleSheet } from "react-native"
 import colors from "@tappler/shared/src/styles/colors"
-import { RULE_WEIGHT, color, radius } from "@tappler/shared/src/ds"
+import { color, radius } from "@tappler/shared/src/ds"
 
 /** The photo tile in My Information: a square, 96 across. */
 const PHOTO = 96
@@ -23,16 +23,5 @@ export default StyleSheet.create({
   safeArea: {
     backgroundColor: colors.white,
   },
-  input: {
-    fontSize: 14,
-    lineHeight: 22,
-    color: colors.black,
-    borderBottomWidth: RULE_WEIGHT,
-    borderBottomColor: colors.grey19,
-  },
-  text: {
-    color: colors.grey15,
-    borderBottomWidth: RULE_WEIGHT,
-    borderBottomColor: colors.grey19,
-  },
+  locked: { color: colors.grey15 },
 })

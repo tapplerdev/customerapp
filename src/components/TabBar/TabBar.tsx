@@ -1,4 +1,5 @@
 import React from "react"
+import { Platform } from "react-native"
 
 import { DmView } from "@tappler/shared/src/components/UI"
 import { BottomTabBarProps } from "@react-navigation/bottom-tabs"
@@ -7,6 +8,8 @@ import styles from "./styles"
 import { TFunction } from "i18next"
 import { Text, a, px, shadow, useLayout } from "@tappler/shared/src/ds"
 
+const LABELS_END = 31
+
 const TabBar = ({
   state,
   navigation,
@@ -14,7 +17,7 @@ const TabBar = ({
   insets,
   t,
 }: BottomTabBarProps & { t: TFunction }): React.JSX.Element => {
-  const { width } = useLayout()
+  const { width, isLittlePhone } = useLayout()
   // Four tabs share the window less 48 of side room.
   const itemWidth = (width - 48) / 4
   return (
@@ -25,9 +28,9 @@ const TabBar = ({
         shadow.bar,
         {
           paddingBottom:
-            insets.bottom > 31
-              ? insets.bottom - (insets.bottom - 31)
-              : 31 - insets.bottom,
+            Platform.OS === "android"
+              ? Math.max(LABELS_END, insets.bottom)
+              : LABELS_END,
         },
       ]}
     >
@@ -55,9 +58,9 @@ const TabBar = ({
               {!!options.tabBarIcon &&
                 options.tabBarIcon({ focused, color: "", size: 24 })}
               <Text
-                size={11}
+                size={isLittlePhone ? 10 : 11}
                 weight={focused ? "semibold" : "medium"}
-                leading={px(18)}
+                leading={isLittlePhone ? "normal" : px(18)}
                 style={[a.mt_2, styles.text, focused && styles.textFocused]}
               >
                 {t(route.name)}

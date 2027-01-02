@@ -13,6 +13,7 @@ import ChevronRightIcon from "assets/icons/chevron-right.svg"
 import { AppScrollView } from "components/scroll"
 import { Divider, Text, a, px } from "@tappler/shared/src/ds"
 import { ScreenHeader } from "@tappler/shared/src/ds/ScreenHeader"
+import { useBottomSpace } from "@tappler/shared/src/hooks/useBottomSpace"
 import styles from "./styles"
 
 type Props = RootStackScreenProps<"MySavedAddressesScreen">
@@ -23,6 +24,7 @@ const MySavedAddressesScreen: React.FC<Props> = ({ route, navigation }) => {
   const selectionOpenerKey = route.params?.openerKey
   const { t, i18n } = useTranslation()
   const isAr = i18n.language === "ar"
+  const bottom = useBottomSpace()
 
   const { data: customerData } = useGetCustomerMeQuery()
   const savedAddresses = customerData?.addresses || []
@@ -60,10 +62,13 @@ const MySavedAddressesScreen: React.FC<Props> = ({ route, navigation }) => {
   return (
     <SafeAreaView edges={["top"]} style={[a.flex_1, styles.safeArea]}>
       <ScreenHeader title={t("my_saved_addresses")} />
-      <Divider color={colors.grey19} />
 
       <AppScrollView
-        contentContainerStyle={{ paddingTop: 4, flexGrow: 1 }}
+        contentContainerStyle={{
+          paddingTop: 4,
+          flexGrow: 1,
+          paddingBottom: bottom.scrollEnd,
+        }}
         showsVerticalScrollIndicator={false}
       >
         {/* Saved Address Cards */}
@@ -120,10 +125,14 @@ const MySavedAddressesScreen: React.FC<Props> = ({ route, navigation }) => {
               <DmView
                 style={isAr ? { transform: [{ rotate: "180deg" }] } : undefined}
               >
-                <ChevronRightIcon width={18} height={18} color={colors.red} />
+                <ChevronRightIcon
+                  width={18}
+                  height={18}
+                  color={colors.grey20}
+                />
               </DmView>
             </DmView>
-            <Divider color={colors.grey19} style={[{ marginStart: 16 }]} />
+            <Divider color={colors.grey19} style={{ marginEnd: 16 }} />
           </DmView>
         ))}
 

@@ -4,16 +4,15 @@ import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { useTranslation } from "react-i18next"
 
 import { DmView } from "@tappler/shared/src/components/UI"
-import { HIT_SLOP_DEFAULT } from "@tappler/shared/src/styles/helpersStyles"
 import colors from "@tappler/shared/src/styles/colors"
 import { RootStackScreenProps } from "navigation/types"
 
-import CloseIcon from "@tappler/shared/src/assets/icons/close.svg"
+import SheetCloseButton from "components/SheetCloseButton/SheetCloseButton"
 import LucideSend from "assets/icons/lucide-send.svg"
 import LucideBell from "assets/icons/lucide-bell.svg"
 import LucideMessage from "assets/icons/lucide-message-circle.svg"
 import LucideTag from "assets/icons/lucide-tag.svg"
-import { Text, a, color, px, shadow } from "@tappler/shared/src/ds"
+import { Button, Text, a, color, px } from "@tappler/shared/src/ds"
 import dsStyles from "./styles"
 
 type Props = RootStackScreenProps<"AuthGateScreen">
@@ -61,13 +60,7 @@ const AuthGateScreen: React.FC<Props> = ({ navigation }) => {
 
       {/* Close button */}
       <DmView style={[a.absolute, dsStyles.boxWrap]}>
-        <DmView
-          onPress={() => navigation.goBack()}
-          style={[dsStyles.iconWrap, a.items_center, a.justify_center]}
-          hitSlop={HIT_SLOP_DEFAULT}
-        >
-          <CloseIcon width={12} height={12} color={colors.black} />
-        </DmView>
+        <SheetCloseButton onClose={() => navigation.goBack()} />
       </DmView>
 
       {/* Hero icon */}
@@ -133,33 +126,24 @@ const AuthGateScreen: React.FC<Props> = ({ navigation }) => {
 
       {/* CTAs */}
       <DmView style={[a.px_16, a.pb_16]}>
-        <DmView
+        <Button
+          size="lg"
+          shape="r5"
+          label="sm"
+          labelWeight="semibold"
+          title={t("sign_up")}
           onPress={handleSignUp}
-          style={[
-            dsStyles.signUpWrap,
-            a.items_center,
-            a.justify_center,
-            shadow.raised,
-          ]}
-        >
-          <Text size={16} weight="bold" leading="tight" color="inverse">
-            {t("sign_up")}
-          </Text>
-        </DmView>
-        <DmView
+        />
+        <Button
+          variant="bordered"
+          size="lg"
+          shape="r5"
+          label="sm"
+          labelWeight="semibold"
+          style={a.mt_10}
+          title={t("log_in")}
           onPress={handleLogIn}
-          style={[
-            dsStyles.logInWrap,
-            a.items_center,
-            a.justify_center,
-            a.mt_10,
-            a.border_1,
-          ]}
-        >
-          <Text size={16} weight="bold" leading="tight" color="brand">
-            {t("log_in")}
-          </Text>
-        </DmView>
+        />
 
         <Text
           size={12}

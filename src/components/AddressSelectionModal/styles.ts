@@ -8,14 +8,11 @@ export default StyleSheet.create({
   },
   scrollWrap: {
     backgroundColor: colors.white,
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
+    borderTopLeftRadius: 12,
+    borderTopRightRadius: 12,
   },
   box2: {
     height: 1,
     backgroundColor: colors.grey5,
-  },
-  chooseAnotherAddress: {
-    marginTop: 4,
   },
 })

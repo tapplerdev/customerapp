@@ -5,4 +5,10 @@ export default StyleSheet.create({
   safeArea: {
     backgroundColor: colors.white,
   },
+  row: {
+    height: 50,
+  },
+  separator: {
+    marginEnd: 16,
+  },
 })

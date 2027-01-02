@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { PanGestureHandler, State } from "react-native-gesture-handler"
 import FastImage from "react-native-fast-image"
 
+import InitialsTile from "components/InitialsTile/InitialsTile"
 import { messageBannerEventBus } from "events/messageBannerEventBus"
 import { navigateFromRef, navigationRef } from "navigation/navigationRef"
 import { setActiveChat } from "services/chatCache"
@@ -308,6 +309,15 @@ const InAppMessageBanner: React.FC = () => {
                     resizeMode={FastImage.resizeMode.cover}
                   />
                 </DmView>
+              ) : banner.kind === "message" ? (
+                <DmView style={a.mr_12}>
+                  <InitialsTile
+                    name={banner.title}
+                    tintSeed={banner.chatPreview.chat.pro?.id}
+                    size={40}
+                    corner={20}
+                  />
+                </DmView>
               ) : (
                 <DmView
                   style={[
@@ -333,13 +343,12 @@ const InAppMessageBanner: React.FC = () => {
                     a.flex_row,
                     a.items_center,
                     a.justify_between,
-                    a.mb_2,
+                    a.mb_4,
                   ]}
                 >
                   <Text
                     size={15}
                     weight="semibold"
-                    leading="loose"
                     style={a.flex_1}
                     numberOfLines={1}
                   >
@@ -357,12 +366,7 @@ const InAppMessageBanner: React.FC = () => {
                     now
                   </Text>
                 </DmView>
-                <Text
-                  size={13}
-                  leading="loose"
-                  color="secondary"
-                  numberOfLines={2}
-                >
+                <Text size={13} color="secondary" numberOfLines={2}>
                   {banner.body}
                 </Text>
               </DmView>

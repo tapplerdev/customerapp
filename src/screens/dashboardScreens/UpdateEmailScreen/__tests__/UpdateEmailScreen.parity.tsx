@@ -72,7 +72,7 @@ const type =
 const send: Step = (root, env) => pressTitled(root, copy(env, "change_email"))
 const ok: Step = (root, env) => pressTitled(root, copy(env, "OK"))
 
-const FILLED = [type(0, "New.Address@Example.com"), type(1, "secret123")]
+const FILLED = [type(1, "New.Address@Example.com"), type(2, "secret123")]
 
 // The screen's save button is an ActionBtn turned into a ds Button by the conversion: Button's own height and accessibility props, on the rows that draw it.
 const BUTTON: ParityAllowance[] = ["buttonHeight", "buttonAccessibility"]
@@ -86,13 +86,13 @@ type Case = {
 const CASES: Case[] = [
   { label: "as opened" },
   { label: "no email on file", who: NO_EMAIL },
-  { label: "not an email", steps: [type(0, "abc")] },
+  { label: "not an email", steps: [type(1, "abc")] },
   {
     label: "the same email as now, in other letters",
-    steps: [type(0, "Customer.Parity@Example.com"), type(1, "secret123")],
+    steps: [type(1, "Customer.Parity@Example.com"), type(2, "secret123")],
   },
-  { label: "email typed, no password", steps: [type(0, "new@example.com")] },
-  { label: "password typed, no email", steps: [type(1, "secret123")] },
+  { label: "email typed, no password", steps: [type(1, "new@example.com")] },
+  { label: "password typed, no email", steps: [type(2, "secret123")] },
   { label: "both filled and valid", steps: FILLED },
   { label: "sent, pending", steps: [...FILLED, send] },
   {
@@ -162,7 +162,7 @@ describe("UpdateEmailScreen presses", () => {
         expect(() =>
           pressTitled(session.root, copy(env, "change_email"))
         ).toThrow()
-        await run(session, env, [type(0, "abc"), type(1, "secret123")])
+        await run(session, env, [type(1, "abc"), type(2, "secret123")])
         expect(() =>
           pressTitled(session.root, copy(env, "change_email"))
         ).toThrow()

@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next"
 import { I18nManager } from "react-native"
 
 import LogoutDoorIcon from "assets/icons/logout-door.svg"
-import { a, px } from "@tappler/shared/src/ds"
+import { a } from "@tappler/shared/src/ds"
 import styles from "./styles"
 
 interface Props {
@@ -31,13 +31,11 @@ const LogoutModal: React.FC<Props> = ({
   return (
     <MainModal
       isVisible={isVisible}
-      modalStyle={styles.containerModal}
       onClose={onClose}
       onModalHide={onModalHide}
       onPressSecond={onClose}
       title={t("are_you_sure_logout")}
-      titleType={{ size: 13, leading: px(25), weight: "medium" }}
-      titleStyle={styles.containerTitle}
+      titleStyle={a.mt_10}
       isBtnsTwo
       titleBtn={t("yes")}
       titleBtnSecond={t("no")}
@@ -47,11 +45,10 @@ const LogoutModal: React.FC<Props> = ({
             !I18nManager.isRTL ? { transform: [{ scaleX: -1 }] } : undefined
           }
         >
-          <LogoutDoorIcon width={36} height={42} />
+          <LogoutDoorIcon />
         </DmView>
       }
-      radius={10}
-      cardStyle={[a.m_0, a.px_40, styles.containerCard]}
+      cardStyle={[a.py_22, styles.containerCard]}
       onPress={onPress}
       isLoading={isLoading}
     />

@@ -159,29 +159,29 @@ const AuthWelcomeScreen: React.FC<Props> = () => {
           <Button
             icon={<EmailIcon width={22} height={22} />}
             title={t("sign_in_with_email")}
-            shape="r10"
             variant="white"
+            paddingX={16}
             label="sm"
-            labelLeading="normal"
+            labelLeading="loose"
             onPress={handleEmail}
           />
           <Button
             icon={<FacebookIcon width={22} height={22} />}
             title={t("sign_in_with_facebook")}
-            shape="r10"
             variant="white"
+            paddingX={16}
             label="sm"
-            labelLeading="normal"
+            labelLeading="loose"
             style={a.mt_10}
             onPress={handleFacebook}
           />
           <Button
             icon={<GoogleIcon width={22} height={22} />}
             title={t("sign_in_with_google")}
-            shape="r10"
             variant="white"
+            paddingX={16}
             label="sm"
-            labelLeading="normal"
+            labelLeading="loose"
             style={a.mt_10}
             onPress={handleGoogle}
           />
@@ -190,10 +190,10 @@ const AuthWelcomeScreen: React.FC<Props> = () => {
             <Button
               icon={<GuestIcon width={22} height={22} />}
               title={t("continue_as_guest")}
-              shape="r10"
               variant="white"
+              paddingX={16}
               label="sm"
-              labelLeading="normal"
+              labelLeading="loose"
               style={styles.button}
               onPress={handleGuest}
             />
@@ -201,10 +201,10 @@ const AuthWelcomeScreen: React.FC<Props> = () => {
             <Button
               title={t("dont_have_an_account")}
               description={t("create_an_account")}
-              shape="r10"
               variant="white"
+              paddingX={16}
               label="sm"
-              labelLeading="normal"
+              labelLeading="loose"
               style={styles.button}
               onPress={() => navigation.navigate("RegisterScreen")}
             />

@@ -6,7 +6,8 @@ import { RootStackScreenProps } from "navigation/types"
 
 import LocationRedIcon from "@tappler/shared/src/assets/icons/location-red.svg"
 import styles from "./styles"
-import { Text, Button, a } from "@tappler/shared/src/ds"
+import ModalButtons from "@tappler/shared/src/components/ModalButtons"
+import { Text, a } from "@tappler/shared/src/ds"
 
 type Props = RootStackScreenProps<"SaveAddressSheetScreen">
 
@@ -73,30 +74,13 @@ const SaveAddressSheetScreen: React.FC<Props> = ({ route, navigation }) => {
         )}
       </DmView>
 
-      <DmView style={[a.flex_row, a.mt_20]}>
-        <DmView style={[a.flex_1, a.mr_10]}>
-          <Button
-            title={t("no_thanks")}
-            onPress={() => navigation.goBack()}
-            size="md"
-            shape="r10"
-            variant="white"
-            label="sm"
-            labelLeading="loose"
-          />
-        </DmView>
-        <DmView style={a.flex_1}>
-          <Button
-            title={t("save")}
-            onPress={handleSave}
-            size="md"
-            shape="r10"
-            label="sm"
-            labelWeight="semibold"
-            labelLeading="loose"
-          />
-        </DmView>
-      </DmView>
+      <ModalButtons
+        secondary={{
+          title: t("no_thanks"),
+          onPress: () => navigation.goBack(),
+        }}
+        primary={{ title: t("save"), onPress: handleSave }}
+      />
     </DmView>
   )
 }

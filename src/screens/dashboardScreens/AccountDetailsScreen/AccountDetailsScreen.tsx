@@ -11,9 +11,8 @@ import AccountDeleteIcon from "assets/icons/Account_Delete_account.svg"
 
 import AccountMenuItem from "screens/dashboardScreens/AccountScreen/components/AccountMenuItem"
 import { RootStackScreenProps } from "navigation/types"
-import colors from "@tappler/shared/src/styles/colors"
 import { useLazyGetCustomerMeQuery } from "services/api"
-import { Divider, a } from "@tappler/shared/src/ds"
+import { a } from "@tappler/shared/src/ds"
 import { ScreenHeader } from "@tappler/shared/src/ds/ScreenHeader"
 import styles from "./styles"
 
@@ -31,10 +30,9 @@ const AccountDetailsScreen: React.FC<Props> = ({ navigation }) => {
   return (
     <SafeAreaView edges={["top"]} style={[a.flex_1, styles.safeArea]}>
       <ScreenHeader title={t("account_details")} />
-      <Divider color={colors.grey19} />
 
       {/* Menu Items */}
-      <DmView>
+      <DmView style={a.mt_10}>
         <AccountMenuItem
           Icon={AccountMyInfoIcon}
           label={t("my_information")}

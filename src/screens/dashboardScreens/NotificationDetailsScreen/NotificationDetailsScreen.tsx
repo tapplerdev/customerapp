@@ -3,15 +3,15 @@ import { SafeAreaView } from "react-native-safe-area-context"
 import { useTranslation } from "react-i18next"
 
 import { DmView } from "@tappler/shared/src/components/UI"
-import colors from "@tappler/shared/src/styles/colors"
 
 import { useMarkNotificationAsReadMutation } from "services/api"
 import { useTypedSelector } from "store"
 import { RootStackScreenProps } from "navigation/types"
 
 import { AppScrollView } from "components/scroll"
-import { Divider, Text, a, px } from "@tappler/shared/src/ds"
+import { Text, a, px } from "@tappler/shared/src/ds"
 import { ScreenHeader } from "@tappler/shared/src/ds/ScreenHeader"
+import { useBottomSpace } from "@tappler/shared/src/hooks/useBottomSpace"
 import styles from "./styles"
 
 type Props = RootStackScreenProps<"NotificationDetailsScreen">
@@ -21,6 +21,7 @@ type Props = RootStackScreenProps<"NotificationDetailsScreen">
 const NotificationDetailsScreen: React.FC<Props> = ({ route }) => {
   const { notification } = route.params
   const { t } = useTranslation()
+  const bottom = useBottomSpace()
   const { user } = useTypedSelector((store) => store.auth)
 
   const [markAsRead] = useMarkNotificationAsReadMutation()
@@ -35,10 +36,12 @@ const NotificationDetailsScreen: React.FC<Props> = ({ route }) => {
   return (
     <SafeAreaView edges={["top"]} style={[a.flex_1, styles.safeArea]}>
       <ScreenHeader title={t("notifications")} />
-      <Divider color={colors.grey19} />
 
       <AppScrollView
-        contentContainerStyle={{ flexGrow: 1, paddingBottom: 40 }}
+        contentContainerStyle={{
+          flexGrow: 1,
+          paddingBottom: bottom.scrollEnd,
+        }}
         showsVerticalScrollIndicator={false}
       >
         <DmView style={a.px_16}>

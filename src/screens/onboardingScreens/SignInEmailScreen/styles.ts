@@ -15,7 +15,7 @@ export default StyleSheet.create({
     marginStart: -8,
   },
   logInToYourAccount: {
-    marginTop: 88,
+    marginTop: 70,
   },
   forgotYourPasswordWrap: {
     marginTop: 22,

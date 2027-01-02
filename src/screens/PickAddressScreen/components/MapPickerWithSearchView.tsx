@@ -32,6 +32,7 @@ import { SHOULD_IGNORE_START_TEXT_ADDRESS } from "utils/constants"
 import colors from "@tappler/shared/src/styles/colors"
 import { AppFlatList } from "components/scroll"
 import { Text, Button, a, px, shadow } from "@tappler/shared/src/ds"
+import { useBottomSpace } from "@tappler/shared/src/hooks/useBottomSpace"
 import { mapPickerWithSearchViewStyles } from "./styles"
 
 interface Props {
@@ -101,6 +102,7 @@ const MapPickerWithSearchView: React.FC<Props> = ({
 }) => {
   const { t, i18n } = useTranslation()
   const insets = useSafeAreaInsets()
+  const bottom = useBottomSpace()
 
   const [selectedRegion, setSelectedRegion] = useState<Region | null>(null)
   const [resolvedAddress, setResolvedAddress] =
@@ -512,16 +514,12 @@ const MapPickerWithSearchView: React.FC<Props> = ({
       {/* Confirm button (hidden while searching) */}
       {!isSearchMode && (
         <DmView
-          style={[
-            a.w_full,
-            a.px_16,
-            a.pt_40,
-            { paddingBottom: Math.max(insets.bottom + 10, 30) },
-          ]}
+          style={[a.w_full, a.px_16, a.pt_40, { paddingBottom: bottom.footer }]}
         >
           <Button
             onPress={onConfirmAddress}
             size="sm"
+            shape="r5"
             label="sm"
             labelWeight="semibold"
             labelLeading={px(21)}

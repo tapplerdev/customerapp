@@ -11,14 +11,14 @@ export default StyleSheet.create({
     paddingRight: GUTTER,
   },
   box: {
-    paddingTop: 60,
+    paddingTop: 20,
     paddingLeft: GUTTER,
     paddingRight: GUTTER,
   },
   box2: {
     paddingLeft: GUTTER,
     paddingRight: GUTTER,
-    paddingTop: 56,
+    paddingTop: 20,
   },
   row2: {
     borderTopColor: colors.grey7,

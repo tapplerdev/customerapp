@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useRef } from "react"
 import { Platform } from "react-native"
 import { DmView } from "@tappler/shared/src/components/UI"
 import NativeActionSheet from "components/NativeActionSheet/NativeActionSheet"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { useTranslation } from "react-i18next"
 import { useTypedSelector } from "store"
 import { useGetCustomerMeQuery } from "services/api"
@@ -12,6 +11,7 @@ import LocationIcon from "@tappler/shared/src/assets/icons/location-red.svg"
 import SearchIcon from "assets/icons/search-red.svg"
 import { AppScrollView } from "components/scroll"
 import { Text, a, px } from "@tappler/shared/src/ds"
+import { useBottomSpace } from "@tappler/shared/src/hooks/useBottomSpace"
 import styles from "./styles"
 
 interface AddressInfo {
@@ -36,7 +36,7 @@ const AddressSelectionModal: React.FC<Props> = ({
   onSelectNewLocation,
   onViewAllAddresses,
 }) => {
-  const insets = useSafeAreaInsets()
+  const bottom = useBottomSpace()
   const { t } = useTranslation()
   const { guestLocation, isAuth } = useTypedSelector((store) => store.auth)
   const { data: customerData } = useGetCustomerMeQuery(undefined, {
@@ -104,16 +104,12 @@ const AddressSelectionModal: React.FC<Props> = ({
           other sheet its rounded top (see styleSheetContainer in
           TapplerSheetHostView.kt). Without this the panel read as a square-edged
           white block next to the rounded Filters and question sheets.
-
-          28 to match, not a smaller number picked by eye — CORNER_RADIUS_DIP in
-          TapplerSheetHostView.kt is 28, and so is sheetContentRound on the JS
-          side.
         */}
       <DmView
         style={[
           styles.scrollWrap,
           a.overflow_hidden,
-          { paddingBottom: insets.bottom + 2, maxHeight: 550 },
+          { paddingBottom: bottom.sheetEnd, maxHeight: 550 },
         ]}
       >
         <AppScrollView showsVerticalScrollIndicator={false}>
@@ -128,7 +124,7 @@ const AddressSelectionModal: React.FC<Props> = ({
                   {lastUsedAddress.address}
                 </Text>
                 {(lastUsedAddress.city || lastUsedAddress.governorate) && (
-                  <Text size={11} leading="loose" color="tertiary">
+                  <Text size={11} leading="loose">
                     {lastUsedAddress.city ? `${lastUsedAddress.city}, ` : ""}
                     {lastUsedAddress.governorate || ""}
                   </Text>
@@ -152,7 +148,7 @@ const AddressSelectionModal: React.FC<Props> = ({
                   {saved.address.streetAddress || ""}
                 </Text>
                 {(saved.address.city || saved.address.governorate) && (
-                  <Text size={11} leading="loose" color="tertiary">
+                  <Text size={11} leading="loose">
                     {saved.address.city ? `${saved.address.city}, ` : ""}
                     {saved.address.governorate || ""}
                   </Text>
@@ -164,23 +160,25 @@ const AddressSelectionModal: React.FC<Props> = ({
 
           {/* New Location */}
           <DmView
-            style={[a.p_18, a.flex_row, a.items_center, a.justify_between]}
+            style={[
+              a.px_18,
+              a.py_12,
+              a.flex_row,
+              a.items_center,
+              a.justify_between,
+            ]}
             onPress={onSelectNewLocation}
           >
             <DmView style={a.flex_1}>
               <Text size={12} weight="bold">
                 {t("new_location")}
               </Text>
-              <Text
-                size={12}
-                color="tertiary"
-                style={styles.chooseAnotherAddress}
-              >
+              <Text size={12} style={a.mt_4}>
                 {t("choose_another_address")}
               </Text>
             </DmView>
             <DmView style={a.mr_18}>
-              <SearchIcon width={16} height={16} />
+              <SearchIcon width={16} height={16} strokeWidth={2.5} />
             </DmView>
           </DmView>
         </AppScrollView>

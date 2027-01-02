@@ -20,7 +20,7 @@ import { setGuestLocation } from "store/auth/slice"
 import LocationIcon from "assets/icons/precision-location.svg"
 import SearchIcon from "assets/icons/search-red.svg"
 import HiThereIcon from "assets/icons/hi-there.svg"
-import { LoadingDots, Text, a, shadow } from "@tappler/shared/src/ds"
+import { LoadingDots, Text, a } from "@tappler/shared/src/ds"
 import dsStyles from "./styles"
 
 type Props = RootStackScreenProps<"GuestLocationScreen">
@@ -137,13 +137,7 @@ const GuestLocationScreen: React.FC<Props> = ({ navigation, route }) => {
             // The dots are hidden from screen readers and the label leaves
             // the tree while it locates.
             accessibilityLabel={loading ? t("enable_your_location") : undefined}
-            style={[
-              dsStyles.row,
-              shadow.raised,
-              a.flex_row,
-              a.items_center,
-              a.justify_center,
-            ]}
+            style={[dsStyles.row, a.flex_row, a.items_center, a.justify_center]}
           >
             {loading ? (
               <LoadingDots color="inverse" />
@@ -167,7 +161,6 @@ const GuestLocationScreen: React.FC<Props> = ({ navigation, route }) => {
             onPress={handleChoose}
             style={[
               dsStyles.row2,
-              shadow.raised,
               a.mt_14,
               a.flex_row,
               a.items_center,

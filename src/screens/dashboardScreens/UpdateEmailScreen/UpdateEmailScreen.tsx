@@ -1,34 +1,29 @@
 import React, { useCallback, useState } from "react"
-import { TextInput } from "react-native"
-import { DmView } from "@tappler/shared/src/components/UI"
+import { DmInput, DmView } from "@tappler/shared/src/components/UI"
 import { useTranslation } from "react-i18next"
 import { SafeAreaView } from "react-native-safe-area-context"
 
 import EmailExistIcon from "assets/icons/email-exist.svg"
 import { RootStackScreenProps } from "navigation/types"
-import colors from "@tappler/shared/src/styles/colors"
-import { takeFontStyles } from "@tappler/shared/src/helpers/helpers"
 import { useTypedSelector } from "store"
 import { useUpdateCustomerMutation } from "services/api"
 import ErrorModal from "components/ErrorModal"
 import SuccessModal from "components/SuccessModal"
 import { AppScrollView } from "components/scroll"
-import { Divider, Text, Button, a, px, GUTTER } from "@tappler/shared/src/ds"
+import { Text, Button, a, GUTTER } from "@tappler/shared/src/ds"
 import { ScreenHeader } from "@tappler/shared/src/ds/ScreenHeader"
+import { useBottomSpace } from "@tappler/shared/src/hooks/useBottomSpace"
 import styles from "./styles"
 
-const disabledLookSubtleInverse = {
-  surface: "subtle",
-  label: "inverse",
-} as const
+const MAX_LENGTH = 1000
 
 type Props = RootStackScreenProps<"UpdateEmailScreen">
 
 const isValidEmail = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
 
 const UpdateEmailScreen: React.FC<Props> = ({ navigation }) => {
-  const { t, i18n } = useTranslation()
-  const isAr = i18n.language === "ar"
+  const { t } = useTranslation()
+  const bottom = useBottomSpace()
 
   const user = useTypedSelector((store) => store.auth.user)
   const currentEmail = user?.email || ""
@@ -52,6 +47,11 @@ const UpdateEmailScreen: React.FC<Props> = ({ navigation }) => {
     isValidEmail(newEmail) &&
     newEmail.toLowerCase() === currentEmail.toLowerCase()
   const hasClientError = showEmailFormatError || showSameEmailError
+  const newEmailError = showEmailFormatError
+    ? t("invalid_email_format")
+    : showSameEmailError
+      ? t("same_email_error")
+      : undefined
 
   const handleSave = async () => {
     if (hasClientError) return
@@ -86,103 +86,65 @@ const UpdateEmailScreen: React.FC<Props> = ({ navigation }) => {
   return (
     <SafeAreaView edges={["top"]} style={[a.flex_1, styles.safeArea]}>
       <ScreenHeader title={t("change_email_address")} onBack={onGoBack} />
-      <Divider color={colors.grey19} />
 
       <AppScrollView
         contentContainerStyle={{
           flexGrow: 1,
           paddingHorizontal: GUTTER,
-          paddingTop: 24,
+          paddingTop: 20,
+          paddingBottom: bottom.footer,
         }}
         showsVerticalScrollIndicator={false}
       >
         {/* Your current email address */}
-        <DmView style={a.mb_20}>
-          <DmView style={a.flex_row}>
-            <Text size={11} weight="bold" leading="tight" style={a.mb_6}>
-              {t("your_current_email_address")}
-            </Text>
-          </DmView>
-          <DmView style={a.flex_row}>
-            <Text size={14} leading="loose" style={[styles.text, a.pb_8]}>
-              {currentEmail}
-            </Text>
-          </DmView>
-          <Divider color={colors.grey19} />
-        </DmView>
+        <DmInput
+          value={currentEmail}
+          placeholder={t("your_current_email_address")}
+          editable={false}
+          style={styles.locked}
+          containerStyle={a.mb_10}
+        />
 
         {/* Your new email address */}
-        <DmView style={a.mb_20}>
-          <DmView style={a.flex_row}>
-            <Text size={11} weight="bold" leading="tight" style={a.mb_6}>
-              {t("your_new_email_address")}
-            </Text>
-          </DmView>
-          <TextInput
+        <DmView style={a.mb_10}>
+          <DmInput
             value={newEmail}
             onChangeText={setNewEmail}
+            placeholder={t("your_new_email_address")}
+            maxLength={MAX_LENGTH}
             keyboardType="email-address"
             autoCapitalize="none"
             textContentType="none"
             autoComplete="off"
-            style={[
-              styles.input,
-              a.pb_8,
-              takeFontStyles("font-custom400 leading-[16px]", i18n.language),
-              {
-                textAlign: isAr ? "right" : "left",
-                writingDirection: isAr ? "rtl" : "ltr",
-                minHeight: 36,
-              },
-            ]}
+            error={newEmailError}
           />
-          {showEmailFormatError && (
+          {!!newEmailError && (
             <Text size={11} leading="tight" color="brand" style={a.mt_4}>
-              {t("invalid_email_format")}
-            </Text>
-          )}
-          {showSameEmailError && (
-            <Text size={11} leading="tight" color="brand" style={a.mt_4}>
-              {t("same_email_error")}
+              {newEmailError}
             </Text>
           )}
         </DmView>
 
         {/* Your Password */}
-        <DmView style={a.mb_20}>
-          <DmView style={a.flex_row}>
-            <Text size={11} weight="bold" leading="tight" style={a.mb_6}>
-              {t("your_password")}
-            </Text>
-          </DmView>
-          <TextInput
-            value={password}
-            onChangeText={setPassword}
-            secureTextEntry
-            textContentType="oneTimeCode"
-            autoComplete="off"
-            style={[
-              styles.input,
-              a.pb_8,
-              takeFontStyles("font-custom400 leading-[16px]", i18n.language),
-              {
-                textAlign: isAr ? "right" : "left",
-                writingDirection: isAr ? "rtl" : "ltr",
-              },
-            ]}
-          />
-        </DmView>
+        <DmInput
+          value={password}
+          onChangeText={setPassword}
+          placeholder={t("your_password")}
+          maxLength={MAX_LENGTH}
+          secureTextEntry
+          textContentType="oneTimeCode"
+          autoComplete="off"
+          containerStyle={a.mb_10}
+        />
 
         {/* Change Email Button */}
-        {/* A centred column, 16 inside the fields on each side. */}
-        <DmView style={[a.px_16, a.mt_32]}>
+        <DmView style={a.mt_32}>
           <Button
             onPress={handleSave}
-            size="sm"
+            size="lg"
+            shape="r5"
             label="sm"
             labelWeight="semibold"
-            labelLeading={px(21)}
-            disabledLook={disabledLookSubtleInverse}
             style={a.w_full}
             title={t("change_email")}
             disabled={!isFilled || hasClientError || isLoading}

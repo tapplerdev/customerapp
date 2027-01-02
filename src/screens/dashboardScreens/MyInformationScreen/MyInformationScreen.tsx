@@ -1,31 +1,26 @@
 import React, { useMemo, useState } from "react"
-import { TextInput } from "react-native"
-import { DmChecbox, DmView } from "@tappler/shared/src/components/UI"
+import { DmChecbox, DmInput, DmView } from "@tappler/shared/src/components/UI"
 import { useTranslation } from "react-i18next"
 import { SafeAreaView } from "react-native-safe-area-context"
 
 import { RootStackScreenProps } from "navigation/types"
-import colors from "@tappler/shared/src/styles/colors"
-import { takeFontStyles } from "@tappler/shared/src/helpers/helpers"
 import { useTypedSelector } from "store"
 import { useUpdateCustomerMutation } from "services/api"
 import ErrorModal from "components/ErrorModal"
 import { AppScrollView } from "components/scroll"
-import { Divider, Text, Button, a, px, GUTTER } from "@tappler/shared/src/ds"
+import { Text, Button, a, GUTTER } from "@tappler/shared/src/ds"
 import { ScreenHeader } from "@tappler/shared/src/ds/ScreenHeader"
+import { useBottomSpace } from "@tappler/shared/src/hooks/useBottomSpace"
 import ProfilePhotoPicker from "./components/ProfilePhotoPicker"
 import styles from "./styles"
 
-const disabledLookSubtleInverse = {
-  surface: "subtle",
-  label: "inverse",
-} as const
+const MAX_LENGTH = 1000
 
 type Props = RootStackScreenProps<"MyInformationScreen">
 
 const MyInformationScreen: React.FC<Props> = ({ navigation }) => {
-  const { t, i18n } = useTranslation()
-  const isAr = i18n.language === "ar"
+  const { t } = useTranslation()
+  const bottom = useBottomSpace()
   const user = useTypedSelector((store) => store.auth.user)
 
   const [firstName, setFirstName] = useState(user?.firstName || "")
@@ -59,78 +54,52 @@ const MyInformationScreen: React.FC<Props> = ({ navigation }) => {
   return (
     <SafeAreaView edges={["top"]} style={[a.flex_1, styles.safeArea]}>
       <ScreenHeader title={t("my_information")} />
-      <Divider color={colors.grey19} />
 
       <AppScrollView
-        contentContainerStyle={{ paddingHorizontal: GUTTER, paddingTop: 24 }}
+        contentContainerStyle={{
+          paddingHorizontal: GUTTER,
+          paddingTop: 20,
+          paddingBottom: bottom.footer,
+        }}
         showsVerticalScrollIndicator={false}
       >
         <ProfilePhotoPicker />
 
         {/* First Name */}
-        <DmView style={a.mb_20}>
-          <DmView style={a.flex_row}>
-            <Text size={11} weight="bold" leading="tight" style={a.mb_6}>
-              {t("first_name")}
-            </Text>
-          </DmView>
-          <TextInput
-            value={firstName}
-            onChangeText={setFirstName}
-            style={[
-              styles.input,
-              a.pb_8,
-              takeFontStyles("font-custom400 leading-[16px]", i18n.language),
-              {
-                textAlign: isAr ? "right" : "left",
-                writingDirection: isAr ? "rtl" : "ltr",
-              },
-            ]}
-          />
-        </DmView>
+        <DmInput
+          value={firstName}
+          onChangeText={setFirstName}
+          placeholder={t("first_name")}
+          maxLength={MAX_LENGTH}
+          autoCapitalize="sentences"
+          containerStyle={a.mb_10}
+        />
 
         {/* Last Name */}
-        <DmView style={a.mb_20}>
-          <DmView style={a.flex_row}>
-            <Text size={11} weight="bold" leading="tight" style={a.mb_6}>
-              {t("last_name")}
-            </Text>
-          </DmView>
-          <TextInput
-            value={lastName}
-            onChangeText={setLastName}
-            style={[
-              styles.input,
-              a.pb_8,
-              takeFontStyles("font-custom400 leading-[16px]", i18n.language),
-              {
-                textAlign: isAr ? "right" : "left",
-                writingDirection: isAr ? "rtl" : "ltr",
-              },
-            ]}
-          />
-        </DmView>
+        <DmInput
+          value={lastName}
+          onChangeText={setLastName}
+          placeholder={t("last_name")}
+          maxLength={MAX_LENGTH}
+          autoCapitalize="sentences"
+          containerStyle={a.mb_10}
+        />
 
         {/* Email Address */}
-        <DmView style={a.mb_20}>
-          <DmView style={[a.flex_row, a.items_center, a.justify_between]}>
-            <DmView style={a.flex_row}>
-              <Text size={11} weight="bold" leading="tight" style={a.mb_6}>
-                {t("email_address")}
-              </Text>
-            </DmView>
+        <DmInput
+          value={user?.email || ""}
+          placeholder={t("email_address")}
+          editable={false}
+          style={styles.locked}
+          containerStyle={a.mb_20}
+          IconRight={
             <DmView onPress={() => navigation.navigate("UpdateEmailScreen")}>
-              <Text size={13} weight="medium" leading="loose" color="brand">
+              <Text size={13} weight="semibold" leading="tight" color="brand">
                 {t("change")}
               </Text>
             </DmView>
-          </DmView>
-          <DmView style={a.flex_row}>
-            <Text size={14} leading="loose" style={[styles.text, a.pb_8]}>
-              {user?.email || ""}
-            </Text>
-          </DmView>
-        </DmView>
+          }
+        />
 
         {/* Gender */}
         <DmView style={a.mb_28}>
@@ -161,11 +130,10 @@ const MyInformationScreen: React.FC<Props> = ({ navigation }) => {
         {/* Save Button */}
         <Button
           onPress={handleSave}
-          size="sm"
+          size="lg"
+          shape="r5"
           label="sm"
           labelWeight="semibold"
-          labelLeading={px(21)}
-          disabledLook={disabledLookSubtleInverse}
           style={a.w_full}
           title={t("save")}
           disabled={!hasChanges || isLoading}

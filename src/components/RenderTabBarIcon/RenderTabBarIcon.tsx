@@ -45,7 +45,7 @@ const RenderTabBarIcon: React.FC<Props> = ({ type, focused, badge }) => {
             a.px_4,
           ]}
         >
-          <Text size={10} weight="bold" color="inverse">
+          <Text size={badge > 99 ? 9 : 10} weight="bold" color="inverse">
             {badge > 99 ? "99+" : badge}
           </Text>
         </DmView>

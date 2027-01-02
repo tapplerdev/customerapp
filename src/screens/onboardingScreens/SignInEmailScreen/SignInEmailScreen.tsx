@@ -17,6 +17,7 @@ import ChevronLeftIcon from "assets/icons/chevron-left.svg"
 import HideIcon from "assets/icons/hide-password.svg"
 import { AppKeyboardAwareScrollView } from "components/scroll"
 import { Text, Button, a, GUTTER } from "@tappler/shared/src/ds"
+import { useBottomSpace } from "@tappler/shared/src/hooks/useBottomSpace"
 import styles from "./styles"
 
 type Props = RootStackScreenProps<"SignInEmailScreen">
@@ -25,6 +26,7 @@ const SignInEmailScreen: React.FC<Props> = ({ route, navigation }) => {
   const returnTo = (route.params as any)?.returnTo
   const { t, i18n } = useTranslation()
   const isAr = i18n.language === "ar"
+  const bottom = useBottomSpace()
   const dispatch = useDispatch()
 
   const [isPasswordVisible, setPasswordVisible] = useState(true)
@@ -117,11 +119,14 @@ const SignInEmailScreen: React.FC<Props> = ({ route, navigation }) => {
   }
 
   return (
-    <SafeAreaView style={[a.flex_1, styles.safeArea]}>
+    <SafeAreaView
+      edges={["top", "left", "right"]}
+      style={[a.flex_1, styles.safeArea]}
+    >
       <AppKeyboardAwareScrollView
         contentContainerStyle={{
           flexGrow: 1,
-          paddingBottom: 28,
+          paddingBottom: bottom.scrollEnd,
           paddingHorizontal: GUTTER,
         }}
         showsVerticalScrollIndicator={false}

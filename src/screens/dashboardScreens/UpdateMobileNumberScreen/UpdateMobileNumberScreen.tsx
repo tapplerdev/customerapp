@@ -76,8 +76,7 @@ const UpdateMobileNumberScreen: React.FC<Props> = ({ navigation }) => {
 
   return (
     <SafeAreaView edges={["top"]} style={[a.flex_1, styles.safeArea]}>
-      {/* Header - just back chevron, no title */}
-      <ScreenHeader onBack={onGoBack} />
+      <ScreenHeader title={t("update_mobile_number")} onBack={onGoBack} />
 
       {/* Current mobile number */}
       <DmView style={[a.flex_row, a.items_center, styles.row, a.mt_10]}>
@@ -91,13 +90,8 @@ const UpdateMobileNumberScreen: React.FC<Props> = ({ navigation }) => {
         </Text>
       </DmView>
 
-      {/* Title & Subtitle */}
+      {/* Subtitle */}
       <DmView style={styles.box}>
-        <DmView style={a.flex_row}>
-          <Text size={20} weight="semibold" leading="tight" style={a.pb_10}>
-            {t("update_mobile_number")}
-          </Text>
-        </DmView>
         <DmView style={a.flex_row}>
           <Text size={11} leading={px(22)}>
             {t("we_will_send_you_a_verification_code")}

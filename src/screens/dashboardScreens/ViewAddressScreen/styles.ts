@@ -5,7 +5,4 @@ export default StyleSheet.create({
   safeArea: {
     backgroundColor: colors.white,
   },
-  mainModalTitle: {
-    marginTop: 18,
-  },
 })

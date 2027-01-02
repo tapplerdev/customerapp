@@ -1,31 +1,26 @@
 import React, { useCallback, useState } from "react"
-import { TextInput } from "react-native"
-import { DmView } from "@tappler/shared/src/components/UI"
+import { DmInput, DmView } from "@tappler/shared/src/components/UI"
 import { useTranslation } from "react-i18next"
 import { SafeAreaView } from "react-native-safe-area-context"
 
 import PasswordErrorIcon from "assets/icons/password-error.svg"
 import { RootStackScreenProps } from "navigation/types"
-import colors from "@tappler/shared/src/styles/colors"
-import { takeFontStyles } from "@tappler/shared/src/helpers/helpers"
 import { useUpdateCustomerMutation } from "services/api"
 import ErrorModal from "components/ErrorModal"
 import SuccessModal from "components/SuccessModal"
 import { AppScrollView } from "components/scroll"
-import { Divider, Text, Button, a, px, GUTTER } from "@tappler/shared/src/ds"
+import { Text, Button, a, GUTTER } from "@tappler/shared/src/ds"
 import { ScreenHeader } from "@tappler/shared/src/ds/ScreenHeader"
+import { useBottomSpace } from "@tappler/shared/src/hooks/useBottomSpace"
 import styles from "./styles"
 
-const disabledLookSubtleInverse = {
-  surface: "subtle",
-  label: "inverse",
-} as const
+const MAX_LENGTH = 1000
 
 type Props = RootStackScreenProps<"ChangePasswordScreen">
 
 const ChangePasswordScreen: React.FC<Props> = ({ navigation }) => {
-  const { t, i18n } = useTranslation()
-  const isAr = i18n.language === "ar"
+  const { t } = useTranslation()
+  const bottom = useBottomSpace()
 
   const [currentPassword, setCurrentPassword] = useState("")
   const [newPassword, setNewPassword] = useState("")
@@ -82,63 +77,39 @@ const ChangePasswordScreen: React.FC<Props> = ({ navigation }) => {
   return (
     <SafeAreaView edges={["top"]} style={[a.flex_1, styles.safeArea]}>
       <ScreenHeader title={t("change_password")} onBack={onGoBack} />
-      <Divider color={colors.grey19} />
 
       <AppScrollView
         contentContainerStyle={{
           flexGrow: 1,
           paddingHorizontal: GUTTER,
-          paddingTop: 24,
+          paddingTop: 20,
+          paddingBottom: bottom.footer,
         }}
         showsVerticalScrollIndicator={false}
       >
         {/* Current Password */}
-        <DmView style={a.mb_20}>
-          <DmView style={a.flex_row}>
-            <Text size={11} weight="bold" leading="tight" style={a.mb_6}>
-              {t("current_password")}
-            </Text>
-          </DmView>
-          <TextInput
-            value={currentPassword}
-            onChangeText={setCurrentPassword}
-            secureTextEntry
-            textContentType="oneTimeCode"
-            autoComplete="off"
-            style={[
-              styles.input,
-              a.pb_8,
-              takeFontStyles("font-custom400 leading-[16px]", i18n.language),
-              {
-                textAlign: isAr ? "right" : "left",
-                writingDirection: isAr ? "rtl" : "ltr",
-              },
-            ]}
-          />
-        </DmView>
+        <DmInput
+          value={currentPassword}
+          onChangeText={setCurrentPassword}
+          placeholder={t("current_password")}
+          maxLength={MAX_LENGTH}
+          secureTextEntry
+          textContentType="oneTimeCode"
+          autoComplete="off"
+          containerStyle={a.mb_10}
+        />
 
         {/* Enter New Password */}
-        <DmView style={a.mb_20}>
-          <DmView style={a.flex_row}>
-            <Text size={11} weight="bold" leading="tight" style={a.mb_6}>
-              {t("enter_new_password")}
-            </Text>
-          </DmView>
-          <TextInput
+        <DmView style={a.mb_10}>
+          <DmInput
             value={newPassword}
             onChangeText={setNewPassword}
+            placeholder={t("enter_new_password")}
+            maxLength={MAX_LENGTH}
             secureTextEntry
             textContentType="oneTimeCode"
             autoComplete="off"
-            style={[
-              styles.input,
-              a.pb_8,
-              takeFontStyles("font-custom400 leading-[16px]", i18n.language),
-              {
-                textAlign: isAr ? "right" : "left",
-                writingDirection: isAr ? "rtl" : "ltr",
-              },
-            ]}
+            error={showMinLengthError ? t("password_min_length") : undefined}
           />
           {showMinLengthError && (
             <Text size={11} leading="tight" color="brand" style={a.mt_4}>
@@ -148,27 +119,16 @@ const ChangePasswordScreen: React.FC<Props> = ({ navigation }) => {
         </DmView>
 
         {/* Repeat new Password */}
-        <DmView style={a.mb_20}>
-          <DmView style={a.flex_row}>
-            <Text size={11} weight="bold" leading="tight" style={a.mb_6}>
-              {t("repeat_new_password")}
-            </Text>
-          </DmView>
-          <TextInput
+        <DmView style={a.mb_10}>
+          <DmInput
             value={repeatPassword}
             onChangeText={setRepeatPassword}
+            placeholder={t("repeat_new_password")}
+            maxLength={MAX_LENGTH}
             secureTextEntry
             textContentType="oneTimeCode"
             autoComplete="off"
-            style={[
-              styles.input,
-              a.pb_8,
-              takeFontStyles("font-custom400 leading-[16px]", i18n.language),
-              {
-                textAlign: isAr ? "right" : "left",
-                writingDirection: isAr ? "rtl" : "ltr",
-              },
-            ]}
+            error={showMismatchError ? t("passwords_do_not_match") : undefined}
           />
           {showMismatchError && (
             <Text size={11} leading="tight" color="brand" style={a.mt_4}>
@@ -178,15 +138,13 @@ const ChangePasswordScreen: React.FC<Props> = ({ navigation }) => {
         </DmView>
 
         {/* Send Button */}
-        {/* A centred column, 16 inside the fields on each side. */}
-        <DmView style={[a.px_16, a.mt_32]}>
+        <DmView style={a.mt_32}>
           <Button
             onPress={handleSave}
-            size="sm"
+            size="lg"
+            shape="r5"
             label="sm"
             labelWeight="semibold"
-            labelLeading={px(21)}
-            disabledLook={disabledLookSubtleInverse}
             style={a.w_full}
             title={t("send")}
             disabled={!isFilled || hasClientError || isLoading}

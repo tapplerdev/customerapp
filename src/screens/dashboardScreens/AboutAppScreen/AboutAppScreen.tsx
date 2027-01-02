@@ -26,10 +26,9 @@ const AboutAppScreen: React.FC<Props> = () => {
   return (
     <SafeAreaView edges={["top"]} style={[a.flex_1, styles.safeArea]}>
       <ScreenHeader title={t("about_app")} />
-      <Divider color={colors.grey19} />
 
       {/* Menu Items */}
-      <DmView>
+      <DmView style={a.mt_16}>
         {menuItems.map((item, index) => (
           <DmView key={item.key} onPress={() => {}}>
             <DmView
@@ -38,11 +37,11 @@ const AboutAppScreen: React.FC<Props> = () => {
                 a.items_center,
                 a.justify_between,
                 a.px_16,
-                a.py_16,
+                styles.row,
               ]}
             >
               <DmView style={a.flex_row}>
-                <Text size={13} weight="medium" leading="loose">
+                <Text size={13} weight="medium" leading="tight">
                   {t(item.labelKey)}
                 </Text>
               </DmView>
@@ -53,10 +52,16 @@ const AboutAppScreen: React.FC<Props> = () => {
                     : undefined
                 }
               >
-                <ChevronRightIcon width={18} height={18} color={colors.red} />
+                <ChevronRightIcon
+                  width={18}
+                  height={18}
+                  color={colors.grey20}
+                />
               </DmView>
             </DmView>
-            {index < menuItems.length - 1 && <Divider color={colors.grey19} />}
+            {index < menuItems.length - 1 && (
+              <Divider color={colors.grey19} style={styles.separator} />
+            )}
           </DmView>
         ))}
       </DmView>

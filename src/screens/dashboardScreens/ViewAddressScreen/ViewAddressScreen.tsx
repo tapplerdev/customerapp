@@ -8,17 +8,21 @@ import DeleteIcon from "assets/icons/Delete.svg"
 import { RootStackScreenProps } from "navigation/types"
 import { useDeleteCustomerAddressMutation } from "services/api"
 import colors from "@tappler/shared/src/styles/colors"
-import { HIT_SLOP_DEFAULT } from "@tappler/shared/src/styles/helpersStyles"
 import { AppScrollView } from "components/scroll"
 import ErrorModal from "components/ErrorModal"
-import { Divider, Text, a, px } from "@tappler/shared/src/ds"
-import { ScreenHeader } from "@tappler/shared/src/ds/ScreenHeader"
+import { Divider, Text, a } from "@tappler/shared/src/ds"
+import {
+  ScreenHeader,
+  ScreenHeaderAction,
+} from "@tappler/shared/src/ds/ScreenHeader"
+import { useBottomSpace } from "@tappler/shared/src/hooks/useBottomSpace"
 import styles from "./styles"
 
 type Props = RootStackScreenProps<"ViewAddressScreen">
 
 const ViewAddressScreen: React.FC<Props> = ({ route, navigation }) => {
   const { t } = useTranslation()
+  const bottom = useBottomSpace()
   const { addressId, name, streetAddress, city, governorate, type } =
     route.params
 
@@ -55,20 +59,23 @@ const ViewAddressScreen: React.FC<Props> = ({ route, navigation }) => {
       <ScreenHeader
         title={name}
         right={
-          <DmView
+          <ScreenHeaderAction
             onPress={() => setDeleteModalVisible(true)}
-            hitSlop={HIT_SLOP_DEFAULT}
+            label={t("delete")}
           >
-            <Text size={14} weight="semibold" leading="loose" color="brand">
+            <Text size={13} weight="semibold" leading="tight" color="brand">
               {t("delete")}
             </Text>
-          </DmView>
+          </ScreenHeaderAction>
         }
       />
-      <Divider color={colors.grey19} />
 
       <AppScrollView
-        contentContainerStyle={{ flexGrow: 1, paddingTop: 20 }}
+        contentContainerStyle={{
+          flexGrow: 1,
+          paddingTop: 20,
+          paddingBottom: bottom.scrollEnd,
+        }}
         showsVerticalScrollIndicator={false}
       >
         {/* Place Nick Name */}
@@ -158,8 +165,6 @@ const ViewAddressScreen: React.FC<Props> = ({ route, navigation }) => {
         onClose={() => setDeleteModalVisible(false)}
         Icon={<DeleteIcon width={48} height={48} />}
         title={t("confirm_delete_address")}
-        titleType={{ size: 14, leading: px(22) }}
-        titleStyle={styles.mainModalTitle}
         isBtnsTwo
         titleBtn={t("yes")}
         titleBtnSecond={t("no")}

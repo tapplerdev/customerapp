@@ -4,7 +4,11 @@ import { useForm, Controller } from "react-hook-form"
 import { useTranslation } from "react-i18next"
 import { useDispatch } from "react-redux"
 
-import { DmAuthInput, DmView } from "@tappler/shared/src/components/UI"
+import {
+  DmAuthInput,
+  DmChecbox,
+  DmView,
+} from "@tappler/shared/src/components/UI"
 import ErrorModal from "components/ErrorModal"
 import { describeSignInFailure } from "utils/authErrors"
 import { RootStackScreenProps } from "navigation/types"
@@ -22,6 +26,7 @@ import FlagEgyptIcon from "assets/icons/flag-egypt.svg"
 import { AppKeyboardAwareScrollView } from "components/scroll"
 import { Divider, Text, Button, a } from "@tappler/shared/src/ds"
 import { ScreenHeader } from "@tappler/shared/src/ds/ScreenHeader"
+import { useBottomSpace } from "@tappler/shared/src/hooks/useBottomSpace"
 
 type Props = RootStackScreenProps<"RegisterScreen">
 
@@ -40,6 +45,7 @@ const RegisterScreen: React.FC<Props> = ({ route, navigation }) => {
   const returnTo = (route.params as any)?.returnTo
   const { t } = useTranslation()
   const dispatch = useDispatch()
+  const bottom = useBottomSpace()
 
   const [isPasswordVisible, setPasswordVisible] = useState(true)
   const [isErrorModalVisible, setErrorModalVisible] = useState(false)
@@ -147,11 +153,14 @@ const RegisterScreen: React.FC<Props> = ({ route, navigation }) => {
   }
 
   return (
-    <SafeAreaView style={[a.flex_1, styles.safeArea]}>
+    <SafeAreaView
+      edges={["top", "left", "right"]}
+      style={[a.flex_1, styles.safeArea]}
+    >
       <AppKeyboardAwareScrollView
         contentContainerStyle={{
           flexGrow: 1,
-          paddingBottom: 28,
+          paddingBottom: bottom.scrollEnd,
         }}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
@@ -159,10 +168,9 @@ const RegisterScreen: React.FC<Props> = ({ route, navigation }) => {
         <DmView>
           {/* Header */}
           <ScreenHeader title={t("register_a_new_account")} />
-          <Divider color={colors.grey19} />
 
           {/* Form */}
-          <DmView style={[a.mt_24, styles.box3]}>
+          <DmView style={[a.mt_20, styles.box3]}>
             <Controller
               control={control}
               rules={{ required: true }}
@@ -287,44 +295,19 @@ const RegisterScreen: React.FC<Props> = ({ route, navigation }) => {
               {t("gender")}
             </Text>
             <DmView style={[a.flex_row, a.mt_10]}>
-              <DmView
-                style={[a.flex_row, a.items_center, a.mr_30]}
+              <DmChecbox
+                title={t("female")}
                 onPress={() => setValue("gender", "female")}
-              >
-                <DmView
-                  style={[
-                    styles.box6,
-                    a.border_1,
-                    a.items_center,
-                    a.justify_center,
-                  ]}
-                >
-                  {selectedGender === "female" && (
-                    <DmView style={styles.box7} />
-                  )}
-                </DmView>
-                <Text size={14} leading="loose" style={a.ml_8}>
-                  {t("female")}
-                </Text>
-              </DmView>
-              <DmView
-                style={[a.flex_row, a.items_center]}
+                isChecked={selectedGender === "female"}
+                style={a.mr_30}
+                textType={{ size: 14, leading: "loose", weight: "regular" }}
+              />
+              <DmChecbox
+                title={t("male")}
                 onPress={() => setValue("gender", "male")}
-              >
-                <DmView
-                  style={[
-                    styles.box6,
-                    a.border_1,
-                    a.items_center,
-                    a.justify_center,
-                  ]}
-                >
-                  {selectedGender === "male" && <DmView style={styles.box7} />}
-                </DmView>
-                <Text size={14} leading="loose" style={a.ml_8}>
-                  {t("male")}
-                </Text>
-              </DmView>
+                isChecked={selectedGender === "male"}
+                textType={{ size: 14, leading: "loose", weight: "regular" }}
+              />
             </DmView>
           </DmView>
 
@@ -332,8 +315,9 @@ const RegisterScreen: React.FC<Props> = ({ route, navigation }) => {
           <DmView style={styles.buttonWrap}>
             <Button
               size="md"
-              loadingSurface={isFormReady ? "brand" : undefined}
-              style={a.mt_40}
+              label="sm"
+              labelWeight="semibold"
+              style={a.mt_32}
               onPress={() => handleSubmit(() => onSubmit())()}
               title={t("register")}
               isLoading={isLoading}

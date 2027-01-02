@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react"
-import { ActivityIndicator, RefreshControl } from "react-native"
+import { RefreshControl } from "react-native"
 import Animated, { FadeIn } from "react-native-reanimated"
 import { SafeAreaView } from "react-native-safe-area-context"
 import { useTranslation } from "react-i18next"
@@ -20,8 +20,12 @@ import { RootStackScreenProps } from "navigation/types"
 import NotificationItem from "./components/NotificationItem"
 import NotificationsSkeleton from "./NotificationsSkeleton"
 import { AppFlatList } from "components/scroll"
-import { Divider, Text, a } from "@tappler/shared/src/ds"
-import { ScreenHeader } from "@tappler/shared/src/ds/ScreenHeader"
+import { LoadingDots, Text, a } from "@tappler/shared/src/ds"
+import {
+  ScreenHeader,
+  ScreenHeaderAction,
+} from "@tappler/shared/src/ds/ScreenHeader"
+import { useBottomSpace } from "@tappler/shared/src/hooks/useBottomSpace"
 import styles from "./styles"
 
 const PER_PAGE = 20
@@ -33,6 +37,7 @@ type Props = RootStackScreenProps<"NotificationsScreen">
 
 const NotificationsScreen: React.FC<Props> = ({ navigation }) => {
   const { t } = useTranslation()
+  const bottom = useBottomSpace()
   const isFocused = useIsFocused()
 
   const { data, refetch, isLoading, isFetching } = useGetNotificationsQuery({
@@ -144,30 +149,24 @@ const NotificationsScreen: React.FC<Props> = ({ navigation }) => {
   const renderFooter = useCallback(() => {
     if (!isLoadingMore) return null
     return (
-      <DmView style={a.py_20}>
-        <ActivityIndicator size="small" color={colors.red} />
+      <DmView style={[a.mt_12, a.items_center]}>
+        <LoadingDots color="brand" />
       </DmView>
     )
   }, [isLoadingMore])
 
   const renderEmpty = useCallback(
     () => (
-      <DmView style={[a.flex_1, a.items_center, a.justify_center, a.px_40]}>
-        <Text
-          size={16}
-          weight="semibold"
-          leading="tight"
-          color="tertiary"
-          align="center"
-        >
+      <DmView style={[a.flex_1, a.items_center, a.justify_center, a.px_24]}>
+        <Text size={14} weight="bold" align="center">
           {t("no_notifications_yet")}
         </Text>
         <Text
-          size={12}
-          leading="tight"
-          color="tertiary"
+          size={13}
+          leading="normal"
+          color="secondary"
           align="center"
-          style={a.mt_8}
+          style={a.mt_6}
         >
           {t("no_notifications_yet_descr")}
         </Text>
@@ -182,21 +181,18 @@ const NotificationsScreen: React.FC<Props> = ({ navigation }) => {
         title={t("notifications")}
         right={
           unreadCount > 0 ? (
-            <DmView onPress={handleMarkAll} style={a.py_4}>
-              <Text
-                size={11}
-                weight="semibold"
-                leading="tight"
-                color="brand"
-                style={{ opacity: isMarkingAll ? 0.4 : 1 }}
-              >
+            <ScreenHeaderAction
+              onPress={handleMarkAll}
+              label={t("mark_all_read")}
+              disabled={isMarkingAll}
+            >
+              <Text size={13} weight="semibold" leading="tight" color="brand">
                 {t("mark_all_read")}
               </Text>
-            </DmView>
+            </ScreenHeaderAction>
           ) : undefined
         }
       />
-      <Divider color={colors.grey19} />
 
       {isLoading ? (
         <NotificationsSkeleton />
@@ -215,7 +211,7 @@ const NotificationsScreen: React.FC<Props> = ({ navigation }) => {
             contentContainerStyle={
               allNotifications.length === 0
                 ? { flex: 1 }
-                : { paddingBottom: 20 }
+                : { paddingBottom: bottom.scrollEnd }
             }
             showsVerticalScrollIndicator={false}
             refreshControl={
