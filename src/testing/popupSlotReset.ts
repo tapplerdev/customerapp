@@ -2,12 +2,12 @@
 // (components/NativeSheet/sheetPresence.ts) are module stores. What a test
 // leaves in them would hold every later pop-up of its file back: a pop-up
 // still up when the test ends keeps the slot, and one unmounted while up
-// holds it as dismissing for 2 s on a fake clock the next test replaces, so
+// holds it as dismissing for 1 s on a fake clock the next test replaces, so
 // the release never runs. jest.setup.js hands each registry's copy of the
 // two modules (the real ones) here as it loads, since the parity kit loads
 // the app once per platform registry and a file can hold several, and empties
 // them all after every test and when a kit session unmounts (engine.tsx).
-// With the slot off nothing files there, so emptying them changes nothing.
+// With the slot off nothing asks there, so emptying them changes nothing.
 
 import { appendFileSync } from "fs"
 import { expect } from "@jest/globals"
@@ -38,12 +38,13 @@ export const trackSheetPresence = (sheets: SheetModule) => {
   return sheets
 }
 
-// Opt in with POPUP_SLOT_LEAKS=<file>: before each reset, a holder that isn't
-// dismissing (a pop-up still granted, presenting or shown when its test or
-// its session ended) is appended to that file as a JSON line, with the test
-// and where the reset ran. One that is dismissing is a pop-up unmounted while
-// up, which the reset is there for. The reset empties the store either way.
-const reportLeakedHolders = (at: string) => {
+// Opt in with POPUP_SLOT_LEAKS=<file>: before each reset, a pop-up that has
+// the turn and isn't dismissing (still granted, presenting or shown when its
+// test or its session ended) is appended to that file as a JSON line, with
+// the test and where the reset ran. One that is dismissing is a pop-up
+// unmounted while up, which the reset is there for. The reset empties the
+// store either way.
+const reportLeakedTurns = (at: string) => {
   // Not `process.env.POPUP_SLOT_LEAKS`: react-native-dotenv replaces that
   // with its value when babel transforms the file, and jest caches the
   // transform, so a later run would write where an earlier one asked.
@@ -52,23 +53,24 @@ const reportLeakedHolders = (at: string) => {
   if (!file) return
   const { testPath, currentTestName } = expect.getState()
   copies().slots.forEach((slot) => {
-    const { holder, waiting, blocked } = slot.popupSlotSnapshot()
-    if (!holder || holder.state === "dismissing") return
+    const { current, waiting, isSheetUp } = slot.popupSlotSnapshot()
+    if (!current || current.state === "dismissing") return
     const row = {
       testPath,
       test: currentTestName,
       at,
-      holder,
+      current,
       waiting,
-      blocked,
+      isSheetUp,
     }
     appendFileSync(file, `${JSON.stringify(row)}\n`)
   })
 }
 
-// The slot first, so a sheet's clear finds no request to hand it to.
+// The slot first, so a sheet's clear finds no waiting pop-up to give the turn
+// to.
 export const resetPopupSlots = (at = "the test's own reset") => {
-  reportLeakedHolders(at)
+  reportLeakedTurns(at)
   const { slots, sheets } = copies()
   slots.forEach((slot) => slot.resetPopupSlotForTests())
   sheets.forEach((presence) =>

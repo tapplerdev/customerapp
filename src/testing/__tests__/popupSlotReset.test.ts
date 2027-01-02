@@ -25,16 +25,16 @@ const current = load()
 const copies = () => [before, current]
 
 describe("tappler-shared's pop-up slot between tests", () => {
-  it("a test leaves the slot held, a request waiting and a sheet presenting, in two registries", () => {
+  it("a test leaves the slot held, a pop-up waiting and a sheet presenting, in two registries", () => {
     expect(current.slot).not.toBe(before.slot)
     copies().forEach(({ slot, sheets }) => {
-      const onGrant = () => undefined
-      slot.fileRequest(slot.nextPopupKey(), { eligible: true, onGrant })
-      slot.fileRequest(slot.nextPopupKey(), { eligible: true, onGrant })
+      const onTurn = () => undefined
+      slot.askForTurn(slot.newPopupId(), { isReadyForTurn: true, onTurn })
+      slot.askForTurn(slot.newPopupId(), { isReadyForTurn: true, onTurn })
       sheets.markSheetPresenting(1)
       expect(slot.popupSlotSnapshot()).toMatchObject({
-        holder: { state: "granted" },
-        blocked: true,
+        current: { state: "granted" },
+        isSheetUp: true,
       })
       expect(slot.popupSlotSnapshot().waiting).toHaveLength(1)
     })
@@ -43,9 +43,9 @@ describe("tappler-shared's pop-up slot between tests", () => {
   it("the next test finds both empty in both registries", () => {
     copies().forEach(({ slot, sheets }) => {
       expect(slot.popupSlotSnapshot()).toEqual({
-        holder: null,
+        current: null,
         waiting: [],
-        blocked: false,
+        isSheetUp: false,
       })
       expect(sheets.sheetsPresenting()).toEqual([])
     })
