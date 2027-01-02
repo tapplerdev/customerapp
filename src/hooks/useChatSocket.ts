@@ -73,7 +73,9 @@ export const useChatSocket = () => {
         }
       }
       if (step.refetch) {
-        dispatch(api.util.invalidateTags(["Chats", "Notifications"]))
+        dispatch(
+          api.util.invalidateTags(["Chats", "ChatMessages", "Notifications"])
+        )
       }
       if (step.disconnect) {
         WebSocketService.disconnect()
@@ -218,7 +220,14 @@ export const useChatSocket = () => {
   useEffect(() => {
     if (!isAuth) return
     const reconcile = () =>
-      dispatch(api.util.invalidateTags(["Chats", "Jobs", "Notifications"]))
+      dispatch(
+        api.util.invalidateTags([
+          "Chats",
+          "ChatMessages",
+          "Jobs",
+          "Notifications",
+        ])
+      )
     WebSocketService.on("connected", reconcile)
     WebSocketService.on("reconnected", reconcile)
     return () => {
