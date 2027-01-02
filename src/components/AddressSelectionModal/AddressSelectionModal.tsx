@@ -192,17 +192,13 @@ const AddressSelectionModal: React.FC<Props> = ({
   // react-native-modal fallback on Android; that branch is gone from
   // NativeActionSheet. transparentBackground keeps the container clear so the
   // header floats on the dim, which is also why the white content section below
-  // has to round its own top corners. The 0.85 dim that makes that white header
-  // legible is one of the six redundant hand-passed values — NativeActionSheet
-  // already derives exactly that from transparentBackground; it is kept only
-  // because it states the intent where it sits.
+  // has to round its own top corners.
   // Short/self-sizing, so it keeps the short-sheet push-back.
   return (
     <NativeActionSheet
       isVisible={isVisible}
       onClose={onClose}
       transparentBackground
-      dimOpacity={0.85}
     >
       {sheetContent}
     </NativeActionSheet>

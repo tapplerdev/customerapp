@@ -51,10 +51,6 @@ export const PER_ROW: Record<string, string> = {
   "events/questionFlowEventBus": "listeners",
   "events/messageBannerEventBus": "listeners",
   "@tappler/shared/src/events/AddressBus": "listeners",
-  "@tappler/shared/src/components/NativeSheet/dimStore":
-    "the dim stack, its listeners and id counter",
-  "@tappler/shared/src/components/NativeSheet/dimProgress":
-    "the dim's owner and progress values",
 }
 
 /** Where a PER_ROW name's source is. */

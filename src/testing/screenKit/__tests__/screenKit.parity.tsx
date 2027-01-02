@@ -628,7 +628,7 @@ describe("the sheet stand-in draws what true-sheet hands its native views", () =
         detentIndex: -1,
         cornerRadius: 40,
         backgroundColor: "#FFFFFF",
-        dimmed: false,
+        dimOpacity: 0.4,
       })
       expect(closed.children).toEqual([])
       await session.act(() => {
@@ -668,8 +668,8 @@ describe("the sheet stand-in draws what true-sheet hands its native views", () =
   })
 
   // shared's NativeSheet hands true-sheet dismissible={false} for
-  // dismissable={false} and for every interceptBackPress sheet
-  // (NativeSheet.tsx:514), and the library then refuses the drag and fires
+  // dismissable={false} and, on Android, for an interceptBackPress sheet,
+  // and the library then refuses the drag and fires
   // onDismissAttempt instead (TrueSheet.types.ts:736). QuestionFlowSheet
   // commits from onDismissed, so a "swipe" the kit let through drew a commit
   // the device refuses (review M5).
@@ -685,6 +685,7 @@ describe("the sheet stand-in draws what true-sheet hands its native views", () =
     "a sheet that isn't dismissible refuses the customer's swipe: %s",
     async (_label, locked, attempts) => {
       const session = await openScreen(sheetProbe, {
+        platform: "android",
         navigation: "none",
         props: { open: true, ...locked },
       })

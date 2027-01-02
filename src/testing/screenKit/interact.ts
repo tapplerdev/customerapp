@@ -430,9 +430,8 @@ export type CloseSheetOptions = FireOptions & {
  * A sheet that isn't dismissible throws (review M5): the device refuses the
  * swipe, and the dim's tap does nothing, so no customer closes it this way.
  * shared's NativeSheet hands true-sheet `dismissible={false}` for
- * `dismissable={false}` and for every `interceptBackPress` sheet
- * (NativeSheet.tsx:514), QuestionFlowSheet's among them. Close such a sheet
- * with its own controls; `{ refused: true }` draws the refused swipe.
+ * `dismissable={false}` and, on Android, for an `interceptBackPress` sheet
+ * (QuestionFlowSheet's). Close such a sheet with its own controls; `{ refused: true }` draws the refused swipe.
  */
 export const closeSheetAsUser = (
   root: ReactTestInstance,
@@ -452,7 +451,7 @@ export const closeSheetAsUser = (
   if (!dismissible && !options.refused) {
     throw new Error(
       "close a sheet: it isn't dismissible (dismissible={false}: shared's NativeSheet passes that for " +
-        "dismissable={false} and for every interceptBackPress sheet), so the device refuses a customer's swipe: " +
+        "dismissable={false} and, on Android, for an interceptBackPress sheet), so the device refuses a customer's swipe: " +
         "the sheet stays up and reports onDismissAttempt, and a tap on the dim does nothing. Close it with its own " +
         "controls (pressTitled, pressText, pressIcon), or pass { refused: true } to draw the refused swipe."
     )

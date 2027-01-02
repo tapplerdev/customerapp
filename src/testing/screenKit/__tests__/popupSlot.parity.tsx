@@ -31,7 +31,7 @@ describe("screenKit: the pop-up slot across sessions", () => {
           const onGrant = () => undefined
           slot.fileRequest(slot.nextPopupKey(), { eligible: true, onGrant })
           slot.fileRequest(slot.nextPopupKey(), { eligible: true, onGrant })
-          sheetsHere().markSheetPresenting(1)
+          sheetsHere().markSheetPresenting("sheet")
           return () => null
         },
         { platform, navigation: "none" }

@@ -128,16 +128,6 @@ jest.mock("@tappler/shared/src/events/AddressBus", () =>
     "@tappler/shared/src/events/AddressBus"
   )
 )
-jest.mock("@tappler/shared/src/components/NativeSheet/dimStore", () =>
-  require("testing/screenKit/rowState").perRow(
-    "@tappler/shared/src/components/NativeSheet/dimStore"
-  )
-)
-jest.mock("@tappler/shared/src/components/NativeSheet/dimProgress", () =>
-  require("testing/screenKit/rowState").perRow(
-    "@tappler/shared/src/components/NativeSheet/dimProgress"
-  )
-)
 
 // ---------------------------------------------------------------------------
 // Libraries' own jest mocks, where they ship one.
