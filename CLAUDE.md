@@ -86,7 +86,7 @@ const { data: pro, isLoading } = useGetProProfileQuery({ proId, serviceCategoryI
 
 ### Lists
 - `FlashList` (v1) for large lists (ProsListingScreen) — requires `estimatedItemSize`
-- `FlatList` with `getItemLayout` for fixed-height lists (MessagesScreen, CategoriesScreen)
+- `FlatList` with `getItemLayout` for fixed-height lists (CategoriesScreen)
 - Wrap `renderItem` in `useCallback` for list components
 - `React.memo` on list item components (ProCard, MessagesComponent, MessageComponent)
 

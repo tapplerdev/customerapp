@@ -20,10 +20,10 @@
   ],
   "totals": {
     "className": 0,
-    "px": 127,
-    "legacy": 28,
+    "px": 96,
+    "legacy": 19,
     "familySystem": 0,
-    "colorLiteral": 50,
+    "colorLiteral": 39,
     "thinLine": 0,
     "primitives": 0,
     "bridge": 1,
@@ -34,32 +34,19 @@
   },
   "directories": {
     "src": {
-      "px": 127,
-      "legacy": 28,
-      "colorLiteral": 50,
+      "px": 96,
+      "legacy": 19,
+      "colorLiteral": 39,
       "bridge": 1
     },
     "src/components": {
-      "px": 34,
-      "legacy": 12,
-      "colorLiteral": 23,
+      "px": 30,
+      "legacy": 10,
+      "colorLiteral": 20,
       "bridge": 1
     },
     "src/components/AddressSelectionModal": {
       "px": 3
-    },
-    "src/components/CalendarTimeSheet": {
-      "px": 2,
-      "legacy": 1
-    },
-    "src/components/CancelJobFeedbackModal": {
-      "px": 1,
-      "legacy": 1,
-      "colorLiteral": 1
-    },
-    "src/components/ChipButton": {
-      "px": 1,
-      "legacy": 1
     },
     "src/components/FoodMenuItemRow": {
       "px": 2
@@ -71,33 +58,27 @@
     "src/components/ImageWithTextButton": {
       "colorLiteral": 1
     },
-    "src/components/LeaveReviewModal": {
-      "px": 2,
-      "legacy": 2
-    },
     "src/components/LoadingOverlay": {
       "colorLiteral": 1
     },
-    "src/components/LogoutModal": {
-      "px": 1
-    },
     "src/components/MessageComponent": {
-      "colorLiteral": 6
-    },
-    "src/components/MessagesComponent": {
       "px": 1,
-      "legacy": 1
+      "colorLiteral": 5
     },
     "src/components/OfferHistorySheet": {
       "px": 7,
       "legacy": 4,
       "colorLiteral": 11
     },
+    "src/components/OfferUpdateCard": {
+      "px": 4,
+      "legacy": 4
+    },
     "src/components/OrderBill": {
       "px": 4
     },
     "src/components/ProCardBase": {
-      "px": 4,
+      "px": 2,
       "legacy": 1
     },
     "src/components/ScaleableDistinctLabelComponent": {
@@ -107,10 +88,10 @@
     "src/components/SearchBar": {
       "colorLiteral": 1
     },
-    "src/components/SearchLocationModal": {
-      "colorLiteral": 1
-    },
     "src/components/SearchMessagesComponent": {
+      "px": 1
+    },
+    "src/components/SheetFooter": {
       "px": 1
     },
     "src/components/SuccessModal": {
@@ -123,9 +104,9 @@
       "px": 1
     },
     "src/screens": {
-      "px": 93,
-      "legacy": 16,
-      "colorLiteral": 27
+      "px": 66,
+      "legacy": 9,
+      "colorLiteral": 19
     },
     "src/screens/PickAddressScreen": {
       "px": 4,
@@ -136,38 +117,22 @@
       "colorLiteral": 1
     },
     "src/screens/dashboardScreens": {
-      "px": 87,
-      "legacy": 16,
-      "colorLiteral": 26
-    },
-    "src/screens/dashboardScreens/AddNewAddressScreen": {
-      "px": 1
-    },
-    "src/screens/dashboardScreens/AllQuestionsScreen": {
-      "px": 1
+      "px": 60,
+      "legacy": 9,
+      "colorLiteral": 18
     },
     "src/screens/dashboardScreens/AuthGateScreen": {
       "px": 1
     },
-    "src/screens/dashboardScreens/CategoriesScreen": {
-      "colorLiteral": 1
-    },
-    "src/screens/dashboardScreens/ChangePasswordScreen": {
-      "px": 1
-    },
-    "src/screens/dashboardScreens/DeleteAccountScreen": {
-      "px": 2
-    },
     "src/screens/dashboardScreens/FiltersScreen": {
-      "px": 2,
-      "legacy": 1,
-      "colorLiteral": 5
+      "px": 1,
+      "legacy": 1
     },
     "src/screens/dashboardScreens/FoodCartScreen": {
       "px": 3
     },
     "src/screens/dashboardScreens/FoodCheckoutScreen": {
-      "px": 6
+      "px": 7
     },
     "src/screens/dashboardScreens/FoodItemScreen": {
       "px": 5
@@ -182,9 +147,9 @@
       "px": 2
     },
     "src/screens/dashboardScreens/JobDetailScreen": {
-      "px": 14,
+      "px": 8,
       "legacy": 1,
-      "colorLiteral": 5
+      "colorLiteral": 4
     },
     "src/screens/dashboardScreens/JobDetailScreen/components": {
       "px": 6
@@ -194,13 +159,6 @@
       "legacy": 5,
       "colorLiteral": 6
     },
-    "src/screens/dashboardScreens/MessagesScreen": {
-      "px": 2,
-      "legacy": 2
-    },
-    "src/screens/dashboardScreens/MyInformationScreen": {
-      "px": 1
-    },
     "src/screens/dashboardScreens/MySavedAddressesScreen": {
       "px": 2
     },
@@ -208,22 +166,21 @@
       "px": 2
     },
     "src/screens/dashboardScreens/ProsListingScreen": {
-      "px": 4,
+      "px": 2,
       "colorLiteral": 3
     },
     "src/screens/dashboardScreens/ProsListingScreen/components": {
-      "px": 1,
+      "px": 2,
       "colorLiteral": 1
     },
     "src/screens/dashboardScreens/QuestionStepScreen": {
-      "px": 2
+      "px": 1
     },
     "src/screens/dashboardScreens/RequestDetailsScreen": {
       "px": 4
     },
     "src/screens/dashboardScreens/RequestSummaryScreen": {
-      "px": 4,
-      "legacy": 1
+      "px": 2
     },
     "src/screens/dashboardScreens/ReviewFormScreen": {
       "px": 1,
@@ -237,25 +194,17 @@
       "colorLiteral": 1
     },
     "src/screens/dashboardScreens/ServiceRequestDetailsScreen": {
-      "px": 3
+      "px": 1
     },
     "src/screens/dashboardScreens/TalabatiScreen": {
-      "px": 4,
-      "legacy": 4,
-      "colorLiteral": 2
+      "colorLiteral": 1
     },
     "src/screens/dashboardScreens/TapplyAIScreen": {
       "px": 1,
       "colorLiteral": 1
     },
-    "src/screens/dashboardScreens/UpdateEmailScreen": {
-      "px": 1
-    },
     "src/screens/dashboardScreens/UpdateMobileNumberScreen": {
       "px": 3
-    },
-    "src/screens/dashboardScreens/ViewAddressScreen": {
-      "px": 1
     },
     "src/screens/onboardingScreens": {
       "px": 2
@@ -268,19 +217,6 @@
     "src/components/AddressSelectionModal/AddressSelectionModal.tsx": {
       "px": 3
     },
-    "src/components/CalendarTimeSheet/CalendarTimeSheet.tsx": {
-      "px": 2,
-      "legacy": 1
-    },
-    "src/components/CancelJobFeedbackModal/CancelJobFeedbackModal.tsx": {
-      "px": 1,
-      "legacy": 1,
-      "colorLiteral": 1
-    },
-    "src/components/ChipButton/ChipButton.tsx": {
-      "px": 1,
-      "legacy": 1
-    },
     "src/components/FoodMenuItemRow/FoodMenuItemRow.tsx": {
       "px": 2
     },
@@ -291,33 +227,27 @@
     "src/components/ImageWithTextButton/ImageWithTextButton.tsx": {
       "colorLiteral": 1
     },
-    "src/components/LeaveReviewModal/LeaveReviewModal.tsx": {
-      "px": 2,
-      "legacy": 2
-    },
     "src/components/LoadingOverlay/styles.ts": {
       "colorLiteral": 1
     },
-    "src/components/LogoutModal/LogoutModal.tsx": {
-      "px": 1
-    },
     "src/components/MessageComponent/MessageComponent.tsx": {
-      "colorLiteral": 6
-    },
-    "src/components/MessagesComponent/MessagesComponent.tsx": {
       "px": 1,
-      "legacy": 1
+      "colorLiteral": 5
     },
     "src/components/OfferHistorySheet/OfferHistorySheet.tsx": {
       "px": 7,
       "legacy": 4,
       "colorLiteral": 11
     },
+    "src/components/OfferUpdateCard/OfferUpdateCard.tsx": {
+      "px": 4,
+      "legacy": 4
+    },
     "src/components/OrderBill/OrderBill.tsx": {
       "px": 4
     },
     "src/components/ProCardBase/ProCardBase.tsx": {
-      "px": 4,
+      "px": 2,
       "legacy": 1
     },
     "src/components/ScaleableDistinctLabelComponent/ScaleableDistinctLabelComponent.tsx": {
@@ -327,10 +257,10 @@
     "src/components/SearchBar/SearchBar.tsx": {
       "colorLiteral": 1
     },
-    "src/components/SearchLocationModal/SearchLocationModal.tsx": {
-      "colorLiteral": 1
-    },
     "src/components/SearchMessagesComponent/SearchMessagesComponent.tsx": {
+      "px": 1
+    },
+    "src/components/SheetFooter/SheetFooter.tsx": {
       "px": 1
     },
     "src/components/SuccessModal/SuccessModal.tsx": {
@@ -352,34 +282,18 @@
     "src/screens/PickAddressScreen/components/SearchView.tsx": {
       "px": 1
     },
-    "src/screens/dashboardScreens/AddNewAddressScreen/AddNewAddressScreen.tsx": {
-      "px": 1
-    },
-    "src/screens/dashboardScreens/AllQuestionsScreen/AllQuestionsScreen.tsx": {
-      "px": 1
-    },
     "src/screens/dashboardScreens/AuthGateScreen/AuthGateScreen.tsx": {
       "px": 1
     },
-    "src/screens/dashboardScreens/CategoriesScreen/CategoriesScreen.tsx": {
-      "colorLiteral": 1
-    },
-    "src/screens/dashboardScreens/ChangePasswordScreen/ChangePasswordScreen.tsx": {
-      "px": 1
-    },
-    "src/screens/dashboardScreens/DeleteAccountScreen/DeleteAccountScreen.tsx": {
-      "px": 2
-    },
     "src/screens/dashboardScreens/FiltersScreen/FiltersScreen.tsx": {
-      "px": 2,
-      "legacy": 1,
-      "colorLiteral": 5
+      "px": 1,
+      "legacy": 1
     },
     "src/screens/dashboardScreens/FoodCartScreen/FoodCartScreen.tsx": {
       "px": 3
     },
     "src/screens/dashboardScreens/FoodCheckoutScreen/FoodCheckoutScreen.tsx": {
-      "px": 6
+      "px": 7
     },
     "src/screens/dashboardScreens/FoodItemScreen/FoodItemScreen.tsx": {
       "px": 5
@@ -391,7 +305,7 @@
       "px": 2
     },
     "src/screens/dashboardScreens/JobDetailScreen/JobDetailScreen.tsx": {
-      "px": 8,
+      "px": 2,
       "legacy": 1,
       "colorLiteral": 3
     },
@@ -399,7 +313,7 @@
       "px": 6
     },
     "src/screens/dashboardScreens/JobDetailScreen/styles.ts": {
-      "colorLiteral": 2
+      "colorLiteral": 1
     },
     "src/screens/dashboardScreens/MessagesDetailsScreen/MessagesDetailsScreen.tsx": {
       "px": 9,
@@ -408,13 +322,6 @@
     "src/screens/dashboardScreens/MessagesDetailsScreen/styles.ts": {
       "colorLiteral": 6
     },
-    "src/screens/dashboardScreens/MessagesScreen/MessagesScreen.tsx": {
-      "px": 2,
-      "legacy": 2
-    },
-    "src/screens/dashboardScreens/MyInformationScreen/MyInformationScreen.tsx": {
-      "px": 1
-    },
     "src/screens/dashboardScreens/MySavedAddressesScreen/MySavedAddressesScreen.tsx": {
       "px": 2
     },
@@ -422,27 +329,25 @@
       "px": 2
     },
     "src/screens/dashboardScreens/ProsListingScreen/ProsListingScreen.tsx": {
-      "px": 3,
       "colorLiteral": 1
     },
     "src/screens/dashboardScreens/ProsListingScreen/components/ProCard.tsx": {
       "colorLiteral": 1
     },
     "src/screens/dashboardScreens/ProsListingScreen/components/TooltipComponent.tsx": {
-      "px": 1
+      "px": 2
     },
     "src/screens/dashboardScreens/ProsListingScreen/styles.ts": {
       "colorLiteral": 1
     },
     "src/screens/dashboardScreens/QuestionStepScreen/QuestionStepScreen.tsx": {
-      "px": 2
+      "px": 1
     },
     "src/screens/dashboardScreens/RequestDetailsScreen/RequestDetailsScreen.tsx": {
       "px": 4
     },
     "src/screens/dashboardScreens/RequestSummaryScreen/RequestSummaryScreen.tsx": {
-      "px": 4,
-      "legacy": 1
+      "px": 2
     },
     "src/screens/dashboardScreens/ReviewFormScreen/ReviewFormScreen.tsx": {
       "px": 1,
@@ -456,28 +361,17 @@
       "colorLiteral": 1
     },
     "src/screens/dashboardScreens/ServiceRequestDetailsScreen/ServiceRequestDetailsScreen.tsx": {
-      "px": 3
+      "px": 1
     },
     "src/screens/dashboardScreens/TalabatiScreen/TalabatiScreen.tsx": {
-      "px": 4,
-      "legacy": 4,
-      "colorLiteral": 1
-    },
-    "src/screens/dashboardScreens/TalabatiScreen/styles.ts": {
       "colorLiteral": 1
     },
     "src/screens/dashboardScreens/TapplyAIScreen/TapplyAIScreen.tsx": {
       "px": 1,
       "colorLiteral": 1
     },
-    "src/screens/dashboardScreens/UpdateEmailScreen/UpdateEmailScreen.tsx": {
-      "px": 1
-    },
     "src/screens/dashboardScreens/UpdateMobileNumberScreen/UpdateMobileNumberScreen.tsx": {
       "px": 3
-    },
-    "src/screens/dashboardScreens/ViewAddressScreen/ViewAddressScreen.tsx": {
-      "px": 1
     },
     "src/screens/onboardingScreens/WelcomeScreen/WelcomeScreen.tsx": {
       "px": 2
