@@ -261,4 +261,44 @@ describe("MapPickerView", () => {
       }
     }
   )
+
+  it.each(
+    rowsByPlatform(
+      [
+        {
+          pin: "moved",
+          steps: [
+            (root) =>
+              fireHost(root, "MapView", "onRegionChangeComplete", [REGION, {}]),
+          ] as Step[],
+          at: { lat: REGION.latitude, lng: REGION.longitude },
+        },
+        { pin: "left where the map opened", steps: [], at: POSITION },
+      ],
+      PARITY_MATRIX
+    )
+  )(
+    "Confirm gives the nearest address at the pin's own position, the pin $pin [$env.language $env.platform]",
+    async ({ steps, at, env }) => {
+      const onSelectedAddress = jest.fn()
+      const session = await openScreen(
+        MAP,
+        optionsFor(
+          env,
+          { initPosition: POSITION, onSelectedAddress },
+          { reverse: [SECOND, EGYPT] }
+        )
+      )
+      try {
+        for (const step of [...steps, confirm]) {
+          await session.act(() => step(session.root, env), 1000)
+        }
+        expect(onSelectedAddress.mock.calls).toEqual([
+          [{ ...SECOND, position: at }],
+        ])
+      } finally {
+        session.unmount()
+      }
+    }
+  )
 })
