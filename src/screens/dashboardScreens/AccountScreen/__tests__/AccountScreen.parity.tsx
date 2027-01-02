@@ -186,4 +186,46 @@ describe("AccountScreen presses", () => {
       expect(JSON.stringify(no)).not.toBe(JSON.stringify(yes))
     }
   )
+
+  it.each(rowsByPlatform([{}], PARITY_MATRIX))(
+    "signing in again on the same tab shows no sign-out card, and a second sign-out works [$env.language $env.platform]",
+    async ({ env }) => {
+      const session = await openScreen(load, {
+        ...options("signed in", env),
+        api: { ...screenState("data").api, logout: { data: null } },
+      })
+      const asksToSignOut = () =>
+        JSON.stringify(session.tree()).includes(
+          copy(env, "are_you_sure_logout")
+        )
+      const isAuth = () => session.store.getState().auth.isAuth
+      const signOutWithYes = async () => {
+        await session.act(() => openLogout(session.root, env))
+        expect(asksToSignOut()).toBe(true)
+        await session.act(() => pressYes(session.root, env), 1500)
+        expect(isAuth()).toBe(false)
+      }
+      const signIn = () =>
+        session.act(() => {
+          const { setIsAuth, setTokens } = require("store/auth/slice")
+          session.store.dispatch(setIsAuth(true))
+          session.store.dispatch(
+            setTokens({ token: "again", refreshToken: "again" })
+          )
+        }, 1000)
+      try {
+        await signOutWithYes()
+        await signIn()
+        expect(JSON.stringify(session.tree())).toContain(copy(env, "logout"))
+        expect(asksToSignOut()).toBe(false)
+
+        await signOutWithYes()
+        expect(
+          session.requests().filter((r) => r.endpoint === "logout")
+        ).toHaveLength(2)
+      } finally {
+        session.unmount()
+      }
+    }
+  )
 })

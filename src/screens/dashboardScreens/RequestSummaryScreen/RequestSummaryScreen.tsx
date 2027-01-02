@@ -159,10 +159,6 @@ const RequestSummaryScreen: React.FC<Props> = ({ route, navigation }) => {
         }),
         ...(notes && { orderNotes: notes }),
       }
-      console.log(
-        "[RequestSummary] Submitting job payload:",
-        JSON.stringify(jobPayload, null, 2)
-      )
       const job = await createJob({ ...jobPayload, idempotencyKey }).unwrap()
       // Sent again with this visit's key after a timeout or a 5xx, with a pro
       // taken off in between, the first attempt having landed: the server
@@ -175,10 +171,6 @@ const RequestSummaryScreen: React.FC<Props> = ({ route, navigation }) => {
       }
       navigation.navigate("RequestSuccessScreen", { address })
     } catch (error: any) {
-      console.log(
-        "[RequestSummary] Job creation error:",
-        JSON.stringify(error?.data || error, null, 2)
-      )
       // A suspended account: the app-wide pop-up says so.
       if (customerSuspensionOf(error)) return
       const refused = jobRequestRefusalOf(error)

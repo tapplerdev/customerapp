@@ -250,6 +250,29 @@ describe("TalabatiScreen: presses", () => {
   )
 
   it.each(PARITY_MATRIX)(
+    "asks for 100 requests, on opening and on a pull [$language $platform]",
+    async (env) => {
+      const session = await open({ state: "hundred", jobs: FIRST }, env)
+      try {
+        await session.act(() => {
+          pull(session.root, env)
+        })
+        expect(
+          session
+            .requests()
+            .filter((r) => r.endpoint === "getCustomerJobs")
+            .map((r) => r.args)
+        ).toEqual([
+          "/jobs/customer-jobs?perPage=100",
+          "/jobs/customer-jobs?perPage=100",
+        ])
+      } finally {
+        session.unmount()
+      }
+    }
+  )
+
+  it.each(PARITY_MATRIX)(
     "Leave a review goes to the form for one pro, to the picker for several [$language $platform]",
     async (env) => {
       const one = await open({ state: "one", jobs: ONE_REVIEW }, env)

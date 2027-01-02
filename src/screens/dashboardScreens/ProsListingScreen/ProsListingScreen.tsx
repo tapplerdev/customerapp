@@ -471,6 +471,7 @@ const ProsListingContent: React.FC<Props> = ({ route, navigation }) => {
       // server just refused a pro this list showed, and the same arguments
       // may already be cached with that pro in them.
       network?: boolean
+      coords?: { lat: number; lon: number }
     }) => {
       // 'pos' in opts distinguishes "explicitly cleared" (Reset all → back to
       // the ANY-MODE serveability list) from "not provided" (keep the current
@@ -495,7 +496,7 @@ const ProsListingContent: React.FC<Props> = ({ route, navigation }) => {
           "venue" in opts ? opts.venue : currentFixedLocationId,
           placeOfService
         ),
-        coords: address?.coords,
+        coords: "coords" in opts ? opts.coords : address?.coords,
       })
 
       const f = opts.filters ?? currentFilters
@@ -832,37 +833,9 @@ const ProsListingContent: React.FC<Props> = ({ route, navigation }) => {
       // back to an existing basket showed the address the customer had just
       // moved away from.
       if (newAddress) dispatch(setBrowsingAddress(newAddress))
-      // remoteOrOnline/fixedLocations must not send coords — the backend DTO
-      // validator 400s on customerAddress for those modes — and a fixed
-      // location goes out only with its venue (utils/fixedLocation).
-      setIsRefetching(true)
-      getPros(
-        {
-          categoryId,
-          ...listingPlace({
-            placeOfService: currentPlaceOfService,
-            fixedLocationId: venueFor(
-              currentFixedLocationId,
-              currentPlaceOfService
-            ),
-            coords: newAddress?.coords,
-          }),
-          ...currentFilters,
-        },
-        true
-      )
-        .unwrap()
-        .finally(() => setIsRefetching(false))
+      doRefetch({ coords: newAddress?.coords })
     },
-    [
-      categoryId,
-      currentPlaceOfService,
-      currentFixedLocationId,
-      venueFor,
-      currentFilters,
-      getPros,
-      dispatch,
-    ]
+    [doRefetch, dispatch]
   )
 
   // ...and the same address flowing back UP. Checkout can change it too (its

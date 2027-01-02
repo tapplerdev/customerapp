@@ -245,12 +245,39 @@ describe("PickAddressScreen presses", () => {
             address: "12 Tahrir Street",
             city: "Dokki",
             governorate: "Giza",
-            coords: { lat: 30.0444, lon: 31.2357 },
+            coords: { lat: REGION.latitude, lon: REGION.longitude },
             openerKey: "MessagesDetailsScreen-2Vb7",
           },
         ])
         expect(session.navigation.actions).toEqual([
           expect.objectContaining({ type: "GO_BACK" }),
+        ])
+      } finally {
+        session.unmount()
+      }
+    }
+  )
+
+  it.each(envs)(
+    "Confirm with the pin where the map opened picks that point, not the nearest address's [$env.language $env.platform]",
+    async ({ env }) => {
+      const session = await openScreen(
+        load,
+        optionsFor(env, { reverse: [SECOND] })
+      )
+      try {
+        const {
+          addressEventBus,
+        } = require("@tappler/shared/src/events/AddressBus")
+        const picked: unknown[] = []
+        addressEventBus.on("address:pick", (info: unknown) => picked.push(info))
+        await run(session, env, [confirm, wait(1000)])
+        expect(picked).toEqual([
+          expect.objectContaining({
+            address: "Nile Corniche",
+            city: "Maadi",
+            coords: { lat: 30.0444, lon: 31.2357 },
+          }),
         ])
       } finally {
         session.unmount()

@@ -10,11 +10,13 @@ import {
   pressText,
   rowsByPlatform,
   treeAfter,
+  type BackendFixtures,
+  type EndpointAnswer,
   type RenderScreenOptions,
   type Step,
 } from "testing/screenKit"
 import { guestState, screenState } from "testing/screenKit/states"
-import { DATA, ERROR } from "testing/screenKit/fixtures/api"
+import { DATA, ERROR, SERVER_ERROR } from "testing/screenKit/fixtures/api"
 import {
   HOURS_AGO,
   NOTIFICATION_READ,
@@ -470,6 +472,74 @@ describe.each(PARITY_MATRIX)(
         session.unmount()
       }
     })
+  }
+)
+
+const failsOnce = (endpoint: keyof typeof DATA): BackendFixtures => {
+  let calls = 0
+  return {
+    [endpoint]: () => {
+      calls += 1
+      return calls === 1 ? SERVER_ERROR : (DATA[endpoint] as EndpointAnswer)
+    },
+  }
+}
+
+describe.each(PARITY_MATRIX)(
+  "HomeScreen after the preset failed to load [$language $platform]",
+  (env: ParityEnv) => {
+    const open = (failing: BackendFixtures) =>
+      openScreen(load, {
+        ...SIGNED,
+        api: { ...DATA, ...failing },
+        lang: env.language,
+        platform: env.platform,
+        route: { name: "home" },
+      })
+    const [first] = PRESET.sections
+    const sectionTitle = env.language === "ar" ? first.titleAr : first.titleEn
+
+    it.each([
+      {
+        name: "asks for the preset and the missing services again",
+        failing: () => ({
+          ...failsOnce("getActivePreset"),
+          ...failsOnce("getServices"),
+        }),
+        servicesAsked: 2,
+      },
+      {
+        name: "asks for the preset only, the services being there",
+        failing: () => failsOnce("getActivePreset"),
+        servicesAsked: 1,
+      },
+    ])(
+      "says so, and Try again $name, then draws the sections",
+      async ({ failing, servicesAsked }) => {
+        const session = await open(failing())
+        const asked = (endpoint: string) =>
+          session.requests().filter((r) => r.endpoint === endpoint).length
+        try {
+          const failed = JSON.stringify(session.tree())
+          expect(failed).toContain(copy(env, "an_error_occurred"))
+          expect(failed).not.toContain(sectionTitle)
+          expect(asked("getActivePreset")).toBe(1)
+          expect(asked("getServices")).toBe(1)
+
+          await session.act(() => {
+            pressText(session.root, copy(env, "try_again"))
+          })
+
+          expect(asked("getActivePreset")).toBe(2)
+          expect(asked("getServices")).toBe(servicesAsked)
+          const drawn = JSON.stringify(session.tree())
+          expect(drawn).toContain(sectionTitle)
+          expect(drawn).not.toContain(copy(env, "an_error_occurred"))
+        } finally {
+          session.unmount()
+        }
+      }
+    )
   }
 )
 

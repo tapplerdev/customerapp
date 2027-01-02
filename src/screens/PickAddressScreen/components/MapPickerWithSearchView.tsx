@@ -343,7 +343,7 @@ const MapPickerWithSearchView: React.FC<Props> = ({
         isEgyptCountry(add.address.countryCode)
       )
       if (egyAddressRs.length > 0) {
-        onSelectedAddress?.(egyAddressRs[0])
+        onSelectedAddress?.({ ...egyAddressRs[0], position })
       } else {
         setLocationError(t("your_location_is_outside"))
         setAddressConfirming(false)

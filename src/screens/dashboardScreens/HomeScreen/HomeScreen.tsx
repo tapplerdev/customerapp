@@ -7,6 +7,7 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 
 import { DmView } from "@tappler/shared/src/components/UI"
 
+import LoadFailed from "components/LoadFailed/LoadFailed"
 import SearchBar from "components/SearchBar"
 
 import { useGetActivePresetQuery, useGetServicesQuery } from "services/api"
@@ -17,16 +18,21 @@ import HomeHeader from "./components/HomeHeader"
 import PresetSection from "./components/PresetSection"
 import HomeSkeletonScreen from "screens/HomeSkeletonScreen/HomeSkeletonScreen"
 import { AppScrollView } from "components/scroll"
-import { Text, a as atoms } from "@tappler/shared/src/ds"
+import { a as atoms } from "@tappler/shared/src/ds"
 import styles from "./styles"
 
 const HomeScreen: React.FC = () => {
-  const { i18n } = useTranslation()
+  const { t, i18n } = useTranslation()
   const isAr = i18n.language === "ar"
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>()
-  const { data: preset, isLoading, isError } = useGetActivePresetQuery()
-  const { data: servicesData } = useGetServicesQuery()
+  const {
+    data: preset,
+    isLoading,
+    isFetching,
+    refetch: refetchPreset,
+  } = useGetActivePresetQuery()
+  const { data: servicesData, refetch: refetchServices } = useGetServicesQuery()
 
   const handleItemPress = useCallback(
     (item: PresetSectionItemType) => {
@@ -77,37 +83,14 @@ const HomeScreen: React.FC = () => {
         <DmView style={styles.box} />
 
         {!sections || sections.length === 0 ? (
-          <DmView
-            style={[
-              atoms.flex_1,
-              atoms.items_center,
-              atoms.justify_center,
-              atoms.px_40,
-            ]}
-          >
-            <Text
-              size={16}
-              weight="semibold"
-              leading="tight"
-              color="tertiary"
-              align="center"
-            >
-              {isError
-                ? "Failed to load home content"
-                : "No content available yet"}
-            </Text>
-            <Text
-              size={12}
-              leading="tight"
-              color="tertiary"
-              align="center"
-              style={atoms.mt_8}
-            >
-              {isError
-                ? "Please check your connection and try again."
-                : "An admin needs to publish an active CMS preset."}
-            </Text>
-          </DmView>
+          <LoadFailed
+            title={t("an_error_occurred")}
+            isTrying={isFetching}
+            onTryAgain={() => {
+              refetchPreset()
+              if (!servicesData) refetchServices()
+            }}
+          />
         ) : (
           <AppScrollView
             showsVerticalScrollIndicator={false}

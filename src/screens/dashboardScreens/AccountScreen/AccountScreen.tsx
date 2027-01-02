@@ -62,7 +62,10 @@ const AccountScreen: React.FC = () => {
     setSigningOut(true)
     setTimeout(() => {
       // Backend + Firebase first, then the local sign-out (services/session).
-      void signOut()
+      void signOut().finally(() => {
+        setSigningOut(false)
+        closeLogoutModal()
+      })
     }, 300)
   }
 

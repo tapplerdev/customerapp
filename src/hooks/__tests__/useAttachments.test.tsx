@@ -1,4 +1,4 @@
-import { describe, expect, it, jest } from "@jest/globals"
+import { beforeEach, describe, expect, it, jest } from "@jest/globals"
 import React from "react"
 import TestRenderer, { act } from "react-test-renderer"
 
@@ -16,18 +16,31 @@ jest.mock("react-native-image-crop-picker", () => ({}))
 jest.mock("react-native-fast-image", () => ({ preload: () => undefined }))
 jest.mock("@tappler/shared/src/hooks/permissionHooks", () => ({
   requestCameraPermission: () => Promise.resolve(true),
-  requestGalleryPermission: () => Promise.resolve(true),
+  requestGalleryPermission: () => mockGallery(),
 }))
 jest.mock("utils/openPermissionAlert", () => ({
-  openPermissionAlert: () => undefined,
+  openPermissionAlert: () => mockPermissionAlert(),
 }))
 
-const mockUpload = jest.fn<() => Promise<{ storageKey: string }>>()
-const mockSend = jest.fn<() => Promise<unknown>>()
+type Photo = { path: string; mime?: string; filename?: string }
+type Sent = { text?: string; files?: string[]; idempotencyKey?: string }
+const mockGallery = jest.fn<() => Promise<boolean>>()
+const mockPermissionAlert = jest.fn()
+const mockUpload = jest.fn<(file: Photo) => Promise<{ storageKey: string }>>()
+const mockSend = jest.fn<(message: Sent) => Promise<unknown>>()
 jest.mock("services/api", () => ({
-  useUploadFileMutation: () => [() => ({ unwrap: () => mockUpload() })],
-  useSendMessageMutation: () => [() => ({ unwrap: () => mockSend() })],
+  useUploadFileMutation: () => [
+    (file: Photo) => ({ unwrap: () => mockUpload(file) }),
+  ],
+  useSendMessageMutation: () => [
+    (message: Sent) => ({ unwrap: () => mockSend(message) }),
+  ],
 }))
+
+beforeEach(() => {
+  jest.resetAllMocks()
+  mockGallery.mockResolvedValue(true)
+})
 
 const useAttachments = require("../useAttachments").default
 
@@ -66,7 +79,28 @@ const open = async () => {
     return error
   }
   const pending = () => latest.current.pending
-  return { sent, removed, replaced, send, pending }
+  const addPhoto = (path: string) =>
+    act(async () => {
+      latest.current.add({ path, mime: "image/jpeg", filename: "other.jpg" })
+    })
+  const removePhoto = (index: number) =>
+    act(async () => {
+      latest.current.remove(index)
+    })
+  const loadRecentPhotos = () =>
+    act(async () => {
+      await latest.current.loadRecentPhotos()
+    })
+  return {
+    sent,
+    removed,
+    replaced,
+    send,
+    pending,
+    addPhoto,
+    removePhoto,
+    loadRecentPhotos,
+  }
 }
 
 describe("a photo send", () => {
@@ -121,5 +155,108 @@ describe("a photo send", () => {
     expect(chat.pending()).toEqual([
       { path: "file:///photo.jpg", mime: "image/jpeg", filename: "photo.jpg" },
     ])
+  })
+})
+
+describe("a failed photo send, sent again", () => {
+  const UUID =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
+  const messages = () => mockSend.mock.calls.map(([message]) => message)
+  const uploaded = () => mockUpload.mock.calls.map(([file]) => file.path)
+  const uploadsGo = () =>
+    mockUpload.mockImplementation(async (file) => ({
+      storageKey: `${file.path}#${mockUpload.mock.calls.length}`,
+    }))
+  const failOnce = async (text: string) => {
+    uploadsGo()
+    mockSend.mockRejectedValueOnce({ status: "TIMEOUT_ERROR" })
+    mockSend.mockResolvedValue({ id: 99, files: [] })
+    const chat = await open()
+    await chat.send(text)
+    return chat
+  }
+
+  it("the same photos and text go out with the same key and files", async () => {
+    const chat = await failOnce("hi")
+
+    await chat.send("hi")
+
+    const [first, second] = messages()
+    expect(first.idempotencyKey).toMatch(UUID)
+    expect(first.files).toEqual(["file:///photo.jpg#1"])
+    expect(second).toEqual(first)
+    expect(chat.pending()).toEqual([])
+  })
+
+  it("the same photos are not uploaded a second time", async () => {
+    const chat = await failOnce("hi")
+
+    await chat.send("hi")
+
+    expect(messages()).toHaveLength(2)
+    expect(uploaded()).toEqual(["file:///photo.jpg"])
+  })
+
+  it("an upload that failed is tried again, and its message goes with a key", async () => {
+    mockUpload.mockRejectedValueOnce({ status: "FETCH_ERROR" })
+    mockSend.mockResolvedValue({ id: 99, files: [] })
+    const chat = await open()
+    await chat.send("hi")
+    expect(messages()).toEqual([])
+    uploadsGo()
+
+    await chat.send("hi")
+
+    expect(uploaded()).toEqual(["file:///photo.jpg", "file:///photo.jpg"])
+    expect(messages()).toHaveLength(1)
+    expect(messages()[0].idempotencyKey).toMatch(UUID)
+  })
+
+  it("another text is a new message with a new key", async () => {
+    const chat = await failOnce("hi")
+
+    await chat.send("hi there")
+
+    const [first, second] = messages()
+    expect(second.text).toBe("hi there")
+    expect(second.idempotencyKey).toMatch(UUID)
+    expect(second.idempotencyKey).not.toBe(first.idempotencyKey)
+  })
+
+  it("another photo is a new message with a new key and its own upload", async () => {
+    const chat = await failOnce("hi")
+    await chat.removePhoto(0)
+    await chat.addPhoto("file:///other.jpg")
+
+    await chat.send("hi")
+
+    const [first, second] = messages()
+    expect(second.idempotencyKey).toMatch(UUID)
+    expect(second.idempotencyKey).not.toBe(first.idempotencyKey)
+    expect(second.files).toEqual(["file:///other.jpg#2"])
+  })
+
+  it("the same photo and text after a send that went is a new message", async () => {
+    const chat = await failOnce("hi")
+    await chat.send("hi")
+    await chat.addPhoto("file:///photo.jpg")
+
+    await chat.send("hi")
+
+    const [, second, third] = messages()
+    expect(third.idempotencyKey).toMatch(UUID)
+    expect(third.idempotencyKey).not.toBe(second.idempotencyKey)
+  })
+})
+
+describe("the recent photos", () => {
+  it("a refused permission opens no card", async () => {
+    mockGallery.mockResolvedValue(false)
+    const chat = await open()
+
+    await chat.loadRecentPhotos()
+
+    expect(mockGallery).toHaveBeenCalledTimes(1)
+    expect(mockPermissionAlert).not.toHaveBeenCalled()
   })
 })

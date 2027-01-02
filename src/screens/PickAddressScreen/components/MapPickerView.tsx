@@ -87,7 +87,7 @@ const MapPickerView: React.FC<Props> = ({
       )
 
       if (egyAddressRs.length > 0) {
-        onSelectedAddress?.(egyAddressRs[0])
+        onSelectedAddress?.({ ...egyAddressRs[0], position: postion })
       } else {
         setLocationError(t("your_location_is_outside"))
         setAddressConfirming(false)

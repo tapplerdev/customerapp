@@ -7,6 +7,7 @@ import {
   jest,
 } from "@jest/globals"
 import React from "react"
+import { AppState, LayoutAnimation } from "react-native"
 import { Provider } from "react-redux"
 import TestRenderer, { act } from "react-test-renderer"
 import { configureStore } from "@reduxjs/toolkit"
@@ -32,10 +33,6 @@ jest.mock("@react-native-firebase/messaging", () => ({
 // read the typed selector from it, so the test hands them its own store.
 jest.mock("store", () => ({
   useTypedSelector: require("react-redux").useSelector,
-}))
-
-jest.mock("helpers/layoutAnimation", () => ({
-  scheduleLayoutAnimation: () => undefined,
 }))
 
 // Connected, so the open thread's 10 s poll is off, as in the app with a live
@@ -87,11 +84,27 @@ const READ_AT = at(30)
 
 /** Each chat's first page, newest first, as the backend pages them. */
 let pages: Record<number, Msg[]> = {}
+let asked: string[] = []
+let appStateHandlers: ((next: string) => void)[] = []
 
 beforeEach(() => {
   pages = { [CHAT_ID]: [msg(2, "customer"), msg(1, "pro")] }
+  asked = []
+  appStateHandlers = []
+  jest.spyOn(AppState, "addEventListener").mockImplementation(((
+    _event: string,
+    handler: (next: string) => void
+  ) => {
+    appStateHandlers.push(handler)
+    return {
+      remove: () => {
+        appStateHandlers = appStateHandlers.filter((h) => h !== handler)
+      },
+    }
+  }) as typeof AppState.addEventListener)
   ;(global as any).fetch = jest.fn(async (input: any) => {
     const url = typeof input === "string" ? input : input.url
+    asked.push(url)
     const chat = Number(url.match(/\/chats\/(\d+)\/messages/)?.[1])
     const page = pages[chat] ?? []
     const body = chat
@@ -108,6 +121,7 @@ let cleanup: (() => void) | undefined
 afterEach(() => {
   cleanup?.()
   cleanup = undefined
+  jest.restoreAllMocks()
 })
 
 const flush = async (rounds = 4) => {
@@ -190,6 +204,32 @@ const open = async () => {
       socketEvent("message.created", { ...msg(id, "pro"), chatId: CHAT_ID }),
     receipts: (batch: Partial<Msg>[]) =>
       socketEvent("message.updatedMany", batch),
+    takeDown: async (optimisticId: number) => {
+      await act(async () => {
+        latest.current.removeOptimisticMessage(optimisticId)
+      })
+      await flush()
+    },
+    socketIs: async (event: "connected" | "reconnected") => {
+      await act(async () => {
+        mockHandlers[event]?.forEach((h) => h(undefined))
+      })
+      await flush()
+    },
+    appGoes: async (...states: string[]) => {
+      for (const next of states) {
+        await act(async () => {
+          ;[...appStateHandlers].forEach((h) => h(next))
+        })
+      }
+      await flush()
+    },
+    hasMore: () => latest.current.hasMore,
+    timesMarkedRead: () =>
+      asked.filter((url) => url.includes(`/chats/${CHAT_ID}/messages/mark`))
+        .length,
+    pagesAsked: () =>
+      asked.filter((url) => url.includes(`/chats/${CHAT_ID}/messages?`)).length,
     /** The same screen handed another chat (the in-app banner does this). */
     switchTo: async (chatId: number) => {
       await act(async () => {
@@ -278,5 +318,82 @@ describe("an open conversation", () => {
 
     expect(chat.readAt(2)).toBeNull()
     expect(chat.ids()).toEqual([2, 1])
+  })
+})
+
+describe("an open conversation that missed a message", () => {
+  const openAndMiss = async () => {
+    const chat = await open()
+    const before = chat.pagesAsked()
+    pages[CHAT_ID] = [msg(4, "pro"), ...pages[CHAT_ID]]
+    return { chat, before }
+  }
+
+  it.each(["connected", "reconnected"] as const)(
+    "asks for its messages again when the socket is %s",
+    async (event) => {
+      const { chat, before } = await openAndMiss()
+      expect(chat.ids()).toEqual([2, 1])
+
+      await chat.socketIs(event)
+
+      expect(chat.pagesAsked()).toBe(before + 1)
+      expect(chat.ids()).toEqual([4, 2, 1])
+    }
+  )
+
+  it("asks once and marks the chat read on a return from the background", async () => {
+    const { chat, before } = await openAndMiss()
+    const read = chat.timesMarkedRead()
+
+    await chat.appGoes("background", "active")
+    await chat.socketIs("connected")
+
+    expect(chat.pagesAsked()).toBe(before + 1)
+    expect(chat.timesMarkedRead()).toBe(read + 1)
+  })
+})
+
+describe("the newest page over what is on screen", () => {
+  const range = (from: number, to: number) =>
+    Array.from({ length: from - to + 1 }, (_, i) => msg(from - i, "pro"))
+
+  it("keeps the older messages of a chat that grew past one page", async () => {
+    pages[CHAT_ID] = range(18, 1)
+    const chat = await open()
+    for (const id of [19, 20, 21, 22, 23, 24]) await chat.proReplies(id)
+    expect(chat.ids()).toHaveLength(24)
+    pages[CHAT_ID] = range(25, 6)
+
+    await chat.socketIs("connected")
+
+    expect(chat.ids()).toEqual(range(25, 1).map((m) => m.id))
+  })
+
+  it("starts again from the newest page when nothing joins the two", async () => {
+    pages[CHAT_ID] = range(18, 1)
+    const chat = await open()
+    expect(chat.hasMore()).toBe(false)
+    pages[CHAT_ID] = range(60, 41)
+
+    await chat.socketIs("connected")
+
+    expect(chat.ids()).toEqual(range(60, 41).map((m) => m.id))
+    expect(chat.hasMore()).toBe(true)
+  })
+})
+
+describe("the thread's list", () => {
+  it("never schedules a layout animation, whatever lands in it or leaves it", async () => {
+    const configureNext = jest.spyOn(LayoutAnimation, "configureNext")
+    const chat = await open()
+
+    await chat.proReplies(60)
+    await chat.send(-61, msg(61, "customer"))
+    await chat.send(-62)
+    await chat.takeDown(-62)
+
+    expect(chat.ids()).toEqual([61, 60, 2, 1])
+    expect(configureNext).not.toHaveBeenCalled()
   })
 })
